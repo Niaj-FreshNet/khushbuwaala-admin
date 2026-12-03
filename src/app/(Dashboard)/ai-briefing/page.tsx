@@ -3,28 +3,31 @@
 // AI Daily Briefing. Phone: one column, "now" first (alerts, actions), then the day's briefing.
 // Wide screens (xl): the briefing on the left, the live watch and actions in a rail on the right.
 import { useState } from 'react';
-import { Activity, ClipboardList, Megaphone, Sparkles, Zap } from 'lucide-react';
+import { Activity, ClipboardList, Megaphone, PhoneCall, Sparkles, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/redux/store/hooks/useAuth';
-import { useGetAiActionsQuery, useGetAiBriefingQuery, useGetAiBriefingsQuery, useGetAiPulseQuery } from '@/redux/store/api/aiBriefing/aiBriefingApi';
+import { useGetAiActionsQuery, useGetAiBriefingQuery, useGetAiBriefingsQuery, useGetAiGrowthQuery, useGetAiPulseQuery } from '@/redux/store/api/aiBriefing/aiBriefingApi';
 import AiActions from './_components/AiActions';
 import AiPulse from './_components/AiPulse';
 import Briefing, { POST_STATUS } from './_components/Briefing';
+import Growth from './_components/Growth';
 import { TONE, dhakaToday, jumpTo, prettyDay, type Tone } from './_components/parts';
 
 type Tile = { id: string; icon: LucideIcon; label: string; value: string; sub: string; tone: Tone };
 
 function Glance({ tiles }: { tiles: Tile[] }) {
   return (
-    <nav aria-label="Jump to a section" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-      {tiles.map((t) => (
+    <nav aria-label="Jump to a section" className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-5">
+      {tiles.map((t, i) => (
         <button
           key={t.id}
           type="button"
           onClick={() => jumpTo(t.id)}
           className={cn(
             'flex min-w-0 flex-col gap-1 rounded-xl border p-3 text-left shadow-sm transition hover:shadow-md active:scale-[0.98]',
+            // five tiles: on a phone the last one takes the whole row
+            i === tiles.length - 1 && tiles.length % 2 === 1 && 'col-span-2 md:col-span-1',
             TONE[t.tone].tile,
           )}
         >
@@ -32,8 +35,8 @@ function Glance({ tiles }: { tiles: Tile[] }) {
             <t.icon className={cn('h-4 w-4 shrink-0', TONE[t.tone].icon)} />
             <span className="truncate">{t.label}</span>
           </span>
-          <span className="truncate text-xl font-bold leading-tight text-gray-900 sm:text-2xl">{t.value}</span>
-          <span className="truncate text-xs text-gray-500">{t.sub}</span>
+          <span className="truncate text-xl font-bold leading-tight text-gray-900 md:text-lg xl:text-2xl">{t.value}</span>
+          <span className="line-clamp-2 text-xs text-gray-500">{t.sub}</span>
         </button>
       ))}
     </nav>
@@ -52,6 +55,7 @@ export default function AiBriefingPage() {
   const { data: b } = useGetAiBriefingQuery(selected);
   const { data: pulse } = useGetAiPulseQuery(undefined, { pollingInterval: 5 * 60_000 });
   const { data: open } = useGetAiActionsQuery('open', { pollingInterval: 60_000 });
+  const { data: growth } = useGetAiGrowthQuery(undefined, { pollingInterval: 10 * 60_000 });
 
   const fresh = (pulse?.alerts ?? []).filter((a) => a.status === 'OPEN');
   const urgent = fresh.filter((a) => a.severity === 'CRITICAL').length;
@@ -59,6 +63,8 @@ export default function AiBriefingPage() {
   const tasksOpen = b?.tasks.filter((t) => t.status === 'OPEN').length ?? 0;
   const tasksDone = b?.tasks.filter((t) => t.status === 'DONE').length ?? 0;
   const post = b ? POST_STATUS[b.pagePostStatus] : null;
+  const calls = growth?.calls.counts;
+  const toCall = calls ? calls.FRESH + calls.OLDER : 0;
 
   const tiles: Tile[] = [
     {
@@ -93,6 +99,14 @@ export default function AiBriefingPage() {
       sub: b?.pagePostProduct || (b ? 'for this day' : 'no briefing'),
       tone: post?.tone ?? 'gray',
     },
+    {
+      id: 'growth',
+      icon: PhoneCall,
+      label: 'Grow sales',
+      value: growth ? String(toCall) : '–',
+      sub: growth ? `orders to call · ${growth.refills.total} refills due` : 'loading',
+      tone: calls?.FRESH ? 'amber' : toCall ? 'blue' : growth ? 'green' : 'gray',
+    },
   ];
 
   return (
@@ -112,8 +126,9 @@ export default function AiBriefingPage() {
           <AiPulse />
           <AiActions isSuperAdmin={isSuperAdmin} />
         </div>
-        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+        <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-start-1">
           <Briefing isSuperAdmin={isSuperAdmin} list={list ?? []} listLoading={listLoading} selected={selected} today={today} onSelect={setDay} />
+          <Growth isSuperAdmin={isSuperAdmin} />
         </div>
       </div>
     </div>

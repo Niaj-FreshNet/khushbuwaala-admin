@@ -139,3 +139,91 @@ export type AiPulseCheck = {
 };
 
 export type AiPulseView = { latest: AiPulseCheck | null; alerts: AiAlert[]; cleared: AiAlert[] };
+
+// ---------------------------------------------------------------- growth lists (stage 3)
+
+export type GrowthKind = 'CALL' | 'REFILL' | 'RESTOCK' | 'BUNDLE';
+export type GrowthFollow = { outcome: string; note: string | null; at: string; byName: string | null; hideUntil: string | null; tries: number };
+
+export type GrowthSettings = {
+  refillMinDays: number;
+  refillMaxDays: number;
+  coverDays: number;
+  leadDays: number;
+  bundlePercent: number;
+  refillCode: string;
+  confirmMessage: string;
+  refillMessage: string;
+};
+
+export type GrowthCallGroup = 'FRESH' | 'OLDER' | 'STALE';
+export type GrowthCall = {
+  id: string;
+  invoice: string;
+  orderTime: string;
+  days: number;
+  group: GrowthCallGroup;
+  status: string;
+  isPaid: boolean;
+  method: string | null;
+  amount: number;
+  name: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  area: string | null;
+  address: string | null;
+  customerNote: string | null;
+  items: string[];
+  last: GrowthFollow | null;
+};
+
+export type GrowthRefill = {
+  ref: string;
+  name: string | null;
+  phone: string;
+  whatsapp: string;
+  lastAt: string;
+  days: number;
+  orders: number;
+  spent: number;
+  products: string[];
+  last: GrowthFollow | null;
+};
+
+export type GrowthRestock = {
+  id: string;
+  name: string;
+  supplier: string | null;
+  stock: number;
+  used30: number;
+  unit?: string;
+  perDay: number;
+  daysLeft: number | null;
+  suggest: number | null;
+  level: 'FIX' | 'NOW' | 'SOON';
+  last: GrowthFollow | null;
+};
+
+export type GrowthBundlePart = { productId: string; name: string; slug: string; image: string; variantId: string; size: number; unit: string; price: number };
+export type GrowthBundle = {
+  ref: string;
+  reason: 'TOGETHER' | 'SAME_BUYER' | 'MOVE_SLOW';
+  count: number;
+  parts: GrowthBundlePart[];
+  full: number;
+  price: number;
+  saving: number;
+  aboveCost: boolean | null;
+  cost?: number | null; // Super Admin only
+  margin?: number | null; // Super Admin only
+  last: GrowthFollow | null;
+};
+
+export type GrowthView = {
+  generatedAt: string;
+  settings: GrowthSettings;
+  calls: { rows: GrowthCall[]; counts: Record<GrowthCallGroup, number> };
+  refills: { rows: GrowthRefill[]; total: number };
+  restock: { coverDays: number; leadDays: number; rows: GrowthRestock[]; supplierText: string };
+  bundles: { percent: number; rows: GrowthBundle[] };
+};

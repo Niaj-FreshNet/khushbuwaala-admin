@@ -49,9 +49,13 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 - API in `aiBriefingApi.ts`: `getAiPulse` (`/ai/pulse`, tag `AiPulse`, polls every 5 minutes) and `ackAiAlert`. The worker decides every alert and figure; the page shows them as given.
 
 ## AI briefing page layout (2026-12-03)
-- `page.tsx`: four tap-to-jump tiles at the top (Live watch, Actions, Tasks, Page post; section ids `watch`, `actions`, `tasks`, `post`), then one column on phones and tablets with the "now" part first (`AiPulse`, `AiActions`); from `xl` the day's briefing is on the left and live watch + actions form the right-hand rail. The tiles reuse the sections' RTK queries (no extra requests).
+- `page.tsx`: five tap-to-jump tiles at the top (Live watch, Actions, Tasks, Page post, Grow sales; section ids `watch`, `actions`, `tasks`, `post`, `growth`; two columns on phones, five from `md`), then one column on phones and tablets with the "now" part first (`AiPulse`, `AiActions`); from `xl` the day's briefing is on the left and live watch + actions form the right-hand rail. The tiles reuse the sections' RTK queries (no extra requests).
 - `_components/Briefing.tsx`: day picker, tasks, Page post, decisions, briefing text and figures. `_components/parts.tsx`: shared `Section` (a `@container`, so inner layouts use container variants like `@md:` rather than screen breakpoints), `Card`, `Chip`, `TONE` colours, Dhaka date helpers.
 - `AiActions.tsx`: History, Audit and Limits open in a right-hand `Sheet` (full width on phones); only the sheet body scrolls so its close button stays visible. Fresh alerts are sorted urgent → warning → note.
+
+## Grow sales (Phase 3 stage 3, 2026-12-03)
+- `_components/Growth.tsx`, under the briefing in the left column: four tabs. **Calls** (unbooked website orders by age, with Call, WhatsApp with the confirmation message, Book courier and Cancel order behind a confirm, and outcome pills), **Refills** (WhatsApp with the refill message, then "Yes, mark sent" in the toast), **Restock** (amounts per product, a copyable list per supplier) and **Bundles** (idea cards: price, saving, margin for Super Admin; Copy / Keep / Dismiss). Settings (Super Admin) open in a Sheet.
+- API in `aiBriefingApi.ts`: `getAiGrowth` (tag `AiGrowth`, also refreshed by `Order`), `addGrowthFollowUp`, `saveGrowthSettings`. Nothing on this page sends a message: WhatsApp links only open the chat with the text filled in.
 
 ## Storefront content (2026-11-23)
 - `/storefront` ("Home page content", ADMIN + SUPER_ADMIN): announcement bar, hero banners and home page product rows. API: `src/redux/store/api/storefront/storefrontApi.ts` → backend `/api/storefront/settings`. The backend checks every save and names what is wrong; show its message.

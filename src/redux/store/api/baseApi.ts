@@ -95,6 +95,7 @@ export const baseApi = createApi({
     "AiBriefing",
     "AiAction",
     "AiPulse",
+    "AiGrowth",
   ],
   endpoints: () => ({}),
 });

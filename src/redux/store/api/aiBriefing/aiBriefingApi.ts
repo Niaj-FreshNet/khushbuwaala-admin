@@ -12,6 +12,9 @@ import type {
   AiPulseView,
   AiTask,
   AiTaskStatus,
+  GrowthKind,
+  GrowthSettings,
+  GrowthView,
 } from '@/types/aiBriefing.types';
 
 // An executed action can add an expense, change a discount or the finance figures.
@@ -95,6 +98,21 @@ export const aiBriefingApi = baseApi.injectEndpoints({
       transformResponse: (res: ApiEnvelope<AiAlert>) => res.data,
       invalidatesTags: ['AiPulse'],
     }),
+    // Growth lists. They are worked out from orders and stock, so booking or cancelling an order refreshes them too.
+    getAiGrowth: builder.query<GrowthView, void>({
+      query: () => '/ai/growth',
+      transformResponse: (res: ApiEnvelope<GrowthView>) => res.data,
+      providesTags: ['AiGrowth', 'Order'],
+    }),
+    addGrowthFollowUp: builder.mutation<unknown, { kind: GrowthKind; ref: string; outcome: string; note?: string }>({
+      query: (body) => ({ url: '/ai/growth/follow-ups', method: 'POST', body }),
+      invalidatesTags: ['AiGrowth'],
+    }),
+    saveGrowthSettings: builder.mutation<GrowthSettings, Partial<GrowthSettings>>({
+      query: (body) => ({ url: '/ai/growth/settings', method: 'PATCH', body }),
+      transformResponse: (res: ApiEnvelope<GrowthSettings>) => res.data,
+      invalidatesTags: ['AiGrowth'],
+    }),
     revertAiAction: builder.mutation<AiAction, string>({
       query: (id) => ({ url: `/ai/actions/${id}/revert`, method: 'POST' }),
       transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
@@ -121,4 +139,7 @@ export const {
   useRevertAiActionMutation,
   useGetAiPulseQuery,
   useAckAiAlertMutation,
+  useGetAiGrowthQuery,
+  useAddGrowthFollowUpMutation,
+  useSaveGrowthSettingsMutation,
 } = aiBriefingApi;
