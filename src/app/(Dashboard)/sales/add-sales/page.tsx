@@ -22,7 +22,7 @@ export default function AddSalesPage() {
 
   return (
     <div className="w-full">
-      <div className="sticky top-0 z-20 bg-gray-50/95 px-2 pt-2 pb-1.5 backdrop-blur sm:px-3">
+      <div className="z-20 md:sticky md:top-0 bg-gray-50/95 px-2 pt-2 pb-1.5 backdrop-blur sm:px-3">
         <div
           role="tablist"
           aria-label="Kind of sale"

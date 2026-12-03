@@ -568,7 +568,7 @@ const AddSalesPage = () => {
                     <div
                         role="radiogroup"
                         aria-label="Order platform"
-                        className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        className="grid grid-cols-3 gap-1.5 sm:-mx-0.5 sm:flex sm:overflow-x-auto sm:px-0.5 sm:pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
                         {PLATFORMS.map((p) => {
                             const Icon = p.icon;
@@ -581,7 +581,7 @@ const AddSalesPage = () => {
                                     aria-checked={on}
                                     onClick={() => setPlatform(on && p.value !== 'SHOWROOM' ? 'SHOWROOM' : p.value)}
                                     className={cn(
-                                        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition',
+                                        'inline-flex h-10 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-medium transition sm:h-9 sm:justify-start sm:px-3.5',
                                         on
                                             ? 'border-green-600 bg-green-600 text-white shadow-xs'
                                             : 'border-gray-200 bg-white text-gray-700 hover:border-green-300 hover:bg-green-50/50'
@@ -810,7 +810,7 @@ const AddSalesPage = () => {
                                 onClick={addRow}
                                 className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-green-300 text-sm font-semibold text-green-700 hover:bg-green-50 transition"
                             >
-                                <Plus className="h-4 w-4" /> Add another item <span className="text-xs text-gray-400 font-normal">(Ctrl + +)</span>
+                                <Plus className="h-4 w-4" /> Add another item <span className="hidden text-xs text-gray-400 font-normal md:inline">(Ctrl + +)</span>
                             </button>
                         </div>
                     </section>

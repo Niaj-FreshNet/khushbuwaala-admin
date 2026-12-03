@@ -52,7 +52,7 @@ function OrdersHub() {
 
   return (
     <div className="w-full">
-      <div className="sticky top-0 z-20 -mx-0 bg-gray-50/95 px-2 pt-2 pb-1.5 backdrop-blur sm:px-3">
+      <div className="z-20 md:sticky md:top-0 -mx-0 bg-gray-50/95 px-2 pt-2 pb-1.5 backdrop-blur sm:px-3">
         <div role="tablist" aria-label="Which orders" className="grid w-full grid-cols-3 gap-1 rounded-xl border border-gray-200 bg-white p-1 shadow-2xs sm:inline-grid sm:w-auto sm:min-w-[420px]">
           {TABS.map(({ key, label, type, Icon }) => {
             const active = tab === key;

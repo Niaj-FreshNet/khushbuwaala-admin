@@ -511,7 +511,7 @@ const BulkSalesPage = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const saveLabel = `Save bulk sale · ৳${money(grandTotal)}`;
+  const saveLabel = `Save wholesale sale · ৳${money(grandTotal)}`;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24 lg:pb-6">
@@ -520,7 +520,7 @@ const BulkSalesPage = () => {
           <div>
             <h1 className="text-lg font-semibold text-gray-900 sm:text-xl">New wholesale sale</h1>
             <p className="text-xs text-gray-500">
-              Processed by {user?.name ?? '—'} (Wholesale Entry)
+              Sold by {user?.name ?? '—'}
               <span className="hidden sm:inline"> · Press Ctrl + Enter to save</span>
             </p>
           </div>
@@ -531,13 +531,13 @@ const BulkSalesPage = () => {
 
         <section className="mb-3 rounded-xl border bg-white p-2.5 shadow-sm">
           <div className="mb-1.5 flex items-baseline justify-between">
-            <h2 className="text-xs font-semibold text-gray-700">Where did the bulk order come from?</h2>
+            <h2 className="text-xs font-semibold text-gray-700">Where did the order come from?</h2>
             <span className="text-[11px] text-gray-400">Default: Showroom</span>
           </div>
           <div
             role="radiogroup"
             aria-label="Order platform"
-            className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="grid grid-cols-3 gap-1.5 sm:-mx-0.5 sm:flex sm:overflow-x-auto sm:px-0.5 sm:pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {PLATFORMS.map((p) => {
               const Icon = p.icon;
@@ -550,7 +550,7 @@ const BulkSalesPage = () => {
                   aria-checked={on}
                   onClick={() => setPlatform(on && p.value !== 'SHOWROOM' ? 'SHOWROOM' : p.value)}
                   className={cn(
-                    'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition',
+                    'inline-flex h-10 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-medium transition sm:h-9 sm:justify-start sm:px-3.5',
                     on
                       ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
                       : 'border-gray-200 bg-white text-gray-700 hover:border-orange-300 hover:bg-orange-50'
@@ -576,7 +576,7 @@ const BulkSalesPage = () => {
           <section className="self-start rounded-xl border bg-white shadow-sm">
             <div className="flex items-center justify-between border-b px-3 py-2">
               <h2 className="text-sm font-semibold text-gray-800">
-                Bulk Items <span className="font-normal text-gray-400">({active.length})</span>
+                Items <span className="font-normal text-gray-400">({active.length})</span>
               </h2>
               <Button type="button" size="sm" variant="outline" onClick={addRow} className="h-8">
                 <Plus className="mr-1 h-4 w-4" /> Add item
@@ -993,7 +993,7 @@ const BulkSalesPage = () => {
             ) : (
               <Receipt className="mr-2 h-4 w-4" />
             )}
-            {submitting ? 'Saving…' : 'Save bulk sale'}
+            {submitting ? 'Saving…' : 'Save wholesale sale'}
           </Button>
         </div>
       </div>
