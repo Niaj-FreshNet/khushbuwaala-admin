@@ -32,11 +32,18 @@ const niceRole = (role?: string) =>
     role ? role.toLowerCase().split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : "";
 
 function Avatar({ user, size }: { user: MenuUser; size: number }) {
+    // a fixed round frame: the picture inside is fetched at twice the size for sharp screens,
+    // so it must never set the size itself
     return user?.imageUrl ? (
-        <Thumb src={user.imageUrl} alt={user?.name || ""} className="rounded-full border border-stone-200 object-cover shadow-xs" size={size} />
+        <span
+            className="block shrink-0 overflow-hidden rounded-full border border-stone-200 shadow-xs"
+            style={{ width: size, height: size }}
+        >
+            <Thumb src={user.imageUrl} alt={user?.name || ""} className="h-full w-full object-cover" size={size} />
+        </span>
     ) : (
         <span
-            className="flex items-center justify-center rounded-full bg-[#1b382b] text-xs font-bold tracking-wider text-white shadow-xs"
+            className="flex shrink-0 items-center justify-center rounded-full bg-[#1b382b] text-xs font-bold tracking-wider text-white shadow-xs"
             style={{ width: size, height: size }}
         >
             {initials(user?.name)}
