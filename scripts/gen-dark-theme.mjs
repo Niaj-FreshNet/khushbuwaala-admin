@@ -10,6 +10,7 @@
 //   - text-white stays white (it sits on coloured buttons);
 //   - "dark islands" (an element whose own background is gray-800/900/950 or black, like a dark
 //     button or tooltip) keep the original greys inside, slightly lifted so they show on the dark page;
+//   - the colours are set on `:root.dark` (stronger than the light `:root` tokens in globals.css);
 //   - `.kw-light` keeps everything inside it exactly as in the light theme (printable invoices, the
 //     already-dark side menu). Printing always uses the light colours.
 // New pages get dark mode without extra work. Run `node scripts/gen-dark-theme.mjs` after changing it.
@@ -118,7 +119,7 @@ const lightTokens = {
 const tokenLines = (t) => Object.entries(t).map(([k, v]) => `${k}: ${v};`);
 
 w("@media screen {");
-w("  .dark {");
+w("  :root.dark {");
 w("    color-scheme: dark;");
 for (const l of [...darkVars, ...tokenLines(darkTokens)]) w(`    ${l}`);
 w("  }");
