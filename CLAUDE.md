@@ -35,6 +35,10 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 ## Commands
 `npm run dev`, `npm run build`, `npx tsc --noEmit`, `npm run lint` (eslint; 0 problems, fails on any warning; `any` and unused code are errors). Backend lives in `D:\Projects\khushbuwaala\khushbuwaala-backend`.
 
+## AI Daily Briefing (2026-12-03)
+- `/ai-briefing` (ADMIN + SUPER_ADMIN; gated in `src/proxy.ts`): the AI worker's morning briefing, its tasks (Done / Skip / Undo) and the day's Facebook Page post. Only SUPER_ADMIN can edit the caption, skip it, or press **Approve & Publish** (the backend refuses others too). A changed caption must be saved first; the backend re-checks it (no price, shop links only) before it can be published.
+- API: `src/redux/store/api/aiBriefing/aiBriefingApi.ts` (tag `AiBriefing`) → backend `/api/ai/...`. Types: `src/types/aiBriefing.types.ts`. Figures are shown as the worker computed them; the page does no arithmetic.
+
 ## Storefront content (2026-11-23)
 - `/storefront` ("Home page content", ADMIN + SUPER_ADMIN): announcement bar, hero banners and home page product rows. API: `src/redux/store/api/storefront/storefrontApi.ts` → backend `/api/storefront/settings`. The backend checks every save and names what is wrong; show its message.
 - Banners (2026-11-24): each picture is previewed in the shop's real banner box. `src/lib/heroShape.ts` is a copy of the storefront rule (`khushbuwaala-frontend/src/lib/storefrontSettings.ts` → `heroBoxShape`): change both together. Advised sizes 1920 × 680 (computers; the box is kept between 2.8:1 and 3.4:1 so the first product row stays on the first screen), 1080 × 1080 (phones).

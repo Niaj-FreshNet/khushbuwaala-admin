@@ -23,6 +23,7 @@ import {
   Settings,
   UserCircle2,
   Truck,
+  Sparkles,
 } from "lucide-react";
 
 import { MdCategory, MdReviews } from "react-icons/md";
@@ -51,6 +52,14 @@ export const navLinks: NavLink[] = [
     name: "Overview",
     href: "/",
     icon: LayoutDashboard,
+    roles: ["ADMIN", "SUPER_ADMIN"],
+  },
+
+  {
+    // The AI worker's morning briefing, its tasks and the Page post waiting for approval
+    name: "AI Daily Briefing",
+    href: "/ai-briefing",
+    icon: Sparkles,
     roles: ["ADMIN", "SUPER_ADMIN"],
   },
 
