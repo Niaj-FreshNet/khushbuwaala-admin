@@ -5,10 +5,12 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { AlertTriangle, Check, History, Loader2, Play, RefreshCw, ScrollText, Settings2, ShieldCheck, Undo2, X, Zap } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useConfirm, usePrompt } from '@/components/admin/ConfirmProvider';
 import { apiErrorMessage } from '@/lib/apiError';
 import {
@@ -22,6 +24,7 @@ import {
   useSaveAiActionSettingsMutation,
 } from '@/redux/store/api/aiBriefing/aiBriefingApi';
 import type { AiAction, AiActionRisk, AiActionSettings, AiActionSettingsView, AiActionStatus, AiPreviewLine } from '@/types/aiBriefing.types';
+import { Card, Chip, Section } from './parts';
 
 const when = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -78,9 +81,9 @@ function Badge({ cls, children }: { cls: string; children: React.ReactNode }) {
 function PreviewLines({ lines }: { lines: AiPreviewLine[] }) {
   if (!lines.length) return null;
   return (
-    <div className="mt-3 divide-y rounded-md border bg-gray-50 text-sm">
+    <div className="mt-3 divide-y rounded-lg border bg-gray-50 text-sm">
       {lines.map((l, i) => (
-        <div key={i} className="flex flex-col gap-0.5 px-3 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+        <div key={i} className="flex flex-col gap-0.5 px-3 py-2 @md:flex-row @md:flex-wrap @md:items-baseline @md:justify-between @md:gap-x-4">
           <span className="min-w-0 break-words text-gray-600">{l.label}</span>
           <span className="shrink-0 text-right font-medium tabular-nums">
             {l.before && (
@@ -91,8 +94,7 @@ function PreviewLines({ lines }: { lines: AiPreviewLine[] }) {
             )}
             {l.after}
           </span>
-          {l.note && <span className="text-xs text-gray-500 sm:hidden">{l.note}</span>}
-          {l.note && <span className="hidden max-w-[45%] text-right text-xs text-gray-500 sm:block">{l.note}</span>}
+          {l.note && <span className="text-xs text-gray-500 @md:basis-full">{l.note}</span>}
         </div>
       ))}
     </div>
@@ -161,18 +163,19 @@ function ActionCard({ a, canAct, view }: { a: AiAction; canAct: boolean; view?: 
   };
 
   return (
-    <div className="rounded-lg border bg-white p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="break-words font-semibold">{a.title}</p>
+    <Card>
+      {/* Narrow: the chips sit above the title so it keeps the full width; wider: they move to the right. */}
+      <div className="flex flex-col gap-1.5 @md:flex-row-reverse @md:items-start @md:justify-between @md:gap-2">
+        <div className="flex shrink-0 flex-wrap gap-1.5">
+          <Badge cls={RISK[a.risk]}>{a.risk.toLowerCase()} risk</Badge>
+          <Badge cls={STATUS[a.status].cls}>{STATUS[a.status].text}</Badge>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="break-words font-semibold leading-snug">{a.title}</p>
           <p className="mt-0.5 text-xs text-gray-500">
             {SOURCE[a.source] ?? a.source} · {a.day}
             {a.status === 'PROPOSED' || a.status === 'FAILED' ? ` · ${hoursLeft(a.expiresAt)}` : ''}
           </p>
-        </div>
-        <div className="flex shrink-0 gap-1.5">
-          <Badge cls={RISK[a.risk]}>{a.risk.toLowerCase()} risk</Badge>
-          <Badge cls={STATUS[a.status].cls}>{STATUS[a.status].text}</Badge>
         </div>
       </div>
 
@@ -199,8 +202,8 @@ function ActionCard({ a, canAct, view }: { a: AiAction; canAct: boolean; view?: 
       )}
 
       {canAct && (a.status === 'PROPOSED' || a.status === 'FAILED') && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button disabled={busy || off || problems.length > 0} onClick={approve}>
+        <div className="mt-3 grid grid-cols-2 gap-2 @md:flex @md:flex-wrap">
+          <Button className="col-span-2" disabled={busy || off || problems.length > 0} onClick={approve}>
             {running ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : dryRun ? <Play className="mr-1 h-4 w-4" /> : <Zap className="mr-1 h-4 w-4" />}
             {dryRun ? 'Approve (dry run)' : a.status === 'FAILED' ? 'Try again' : 'Approve & Execute'}
           </Button>
@@ -213,7 +216,7 @@ function ActionCard({ a, canAct, view }: { a: AiAction; canAct: boolean; view?: 
         </div>
       )}
       {!canAct && a.status === 'PROPOSED' && <p className="mt-3 text-xs text-gray-500">Only the Super Admin can approve or reject actions.</p>}
-    </div>
+    </Card>
   );
 }
 
@@ -240,7 +243,7 @@ function HistoryRow({ a, canAct }: { a: AiAction; canAct: boolean }) {
   };
   const line = a.status === 'EXECUTED' || a.status === 'REVERTED' ? resultLine(a) : '';
   return (
-    <div className="flex flex-col gap-2 border-t py-2.5 first:border-t-0 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 border-t py-2.5 first:border-t-0 @md:flex-row @md:items-center @md:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <Badge cls={STATUS[a.status].cls}>{STATUS[a.status].text}</Badge>
@@ -275,9 +278,9 @@ function AuditTrail() {
   return (
     <div className="text-sm">
       {data.map((l) => (
-        <div key={l.id} className="flex flex-col gap-0.5 border-t py-2 first:border-t-0 sm:flex-row sm:gap-3">
-          <span className="shrink-0 text-xs text-gray-500 sm:w-32">{when(l.at)}</span>
-          <span className="shrink-0 font-medium sm:w-36">{EVENT[l.event] ?? l.event}</span>
+        <div key={l.id} className="flex flex-col gap-0.5 border-t py-2 first:border-t-0 @md:flex-row @md:gap-3">
+          <span className="shrink-0 text-xs text-gray-500 @md:w-28">{when(l.at)}</span>
+          <span className="shrink-0 font-medium @md:w-32">{EVENT[l.event] ?? l.event}</span>
           <span className="min-w-0 break-words text-gray-700">
             {l.action?.title ?? (l.event === 'SETTINGS' ? 'AI action limits' : '')}
             <span className="text-gray-500"> · {l.actorName || l.actor}</span>
@@ -345,7 +348,7 @@ function SettingsForm({ view, canEdit }: { view: AiActionSettingsView; canEdit: 
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 @md:grid-cols-2">
         <label className="flex items-center justify-between gap-3 rounded-md border p-3 text-sm">
           <span>
             <span className="block font-medium">Actions on</span>
@@ -361,7 +364,7 @@ function SettingsForm({ view, canEdit }: { view: AiActionSettingsView; canEdit: 
           <Switch checked={s.dryRun} disabled={!canEdit || isLoading} onCheckedChange={(v) => toggle('dryRun', v)} />
         </label>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 @md:grid-cols-2">
         {FIELDS.map((f) => (
           <label key={f.key} className="flex flex-col gap-1 text-sm">
             <span className="text-gray-600">{f.label}</span>
@@ -387,11 +390,30 @@ function SettingsForm({ view, canEdit }: { view: AiActionSettingsView; canEdit: 
   );
 }
 
+type Panel = 'history' | 'audit' | 'limits';
+const PANELS: Record<Panel, { title: string; short: string; icon: LucideIcon; about: string }> = {
+  history: { title: 'Done, rejected and expired', short: 'History', icon: History, about: 'Executed actions can be undone here.' },
+  audit: { title: 'Audit trail', short: 'Audit', icon: ScrollText, about: 'Every proposal, check, approval and change, newest first.' },
+  limits: { title: 'Limits and switches', short: 'Limits', icon: Settings2, about: 'Checked again by the server on every click; hard limits always apply.' },
+};
+
+function HistoryList({ canAct }: { canAct: boolean }) {
+  const { data: history, isLoading } = useGetAiActionsQuery('history');
+  if (isLoading) return <Skeleton className="h-20 w-full" />;
+  if (!history?.length) return <p className="text-sm text-gray-500">Nothing yet.</p>;
+  return (
+    <div>
+      {history.map((a) => (
+        <HistoryRow key={a.id} a={a} canAct={canAct} />
+      ))}
+    </div>
+  );
+}
+
 export default function AiActions({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const { data: open, isLoading } = useGetAiActionsQuery('open', { pollingInterval: 60_000 });
   const { data: view } = useGetAiActionSettingsQuery();
-  const [showHistory, setShowHistory] = useState(false);
-  const { data: history, isLoading: historyLoading } = useGetAiActionsQuery('history', { skip: !showHistory });
+  const [panel, setPanel] = useState<Panel | null>(null);
   const waiting = useMemo(() => (open ?? []).filter((a) => a.status === 'PROPOSED').length, [open]);
 
   const banner = !view
@@ -399,61 +421,63 @@ export default function AiActions({ isSuperAdmin }: { isSuperAdmin: boolean }) {
     : view.serverOff
       ? { cls: 'border-red-200 bg-red-50 text-red-800', text: 'AI actions are switched off on the server (AI_ACTIONS_ENABLED=0). Proposals are shown; nothing can be executed.' }
       : !view.settings.actionsEnabled
-        ? { cls: 'border-red-200 bg-red-50 text-red-800', text: 'AI actions are switched off in the settings below. Proposals are shown; nothing can be executed.' }
+        ? { cls: 'border-red-200 bg-red-50 text-red-800', text: 'AI actions are switched off in Limits. Proposals are shown; nothing can be executed.' }
         : view.settings.dryRun
-          ? { cls: 'border-blue-200 bg-blue-50 text-blue-900', text: 'Dry run is on: approving runs every check and changes nothing. Switch it off in the settings below when the cards look right.' }
+          ? { cls: 'border-blue-200 bg-blue-50 text-blue-900', text: 'Dry run is on: approving runs every check and changes nothing. Switch it off in Limits when the cards look right.' }
           : null;
+  const P = panel ? PANELS[panel] : null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-2 font-semibold">
-        <Zap className="h-4 w-4 text-amber-600" /> Actions waiting for you
-        {waiting > 0 && <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800">{waiting}</span>}
-      </h3>
-
-      {banner && <div className={`rounded-lg border p-3 text-sm ${banner.cls}`}>{banner.text}</div>}
+    <Section
+      id="actions"
+      icon={Zap}
+      iconClass="text-amber-600"
+      title="Actions waiting"
+      badge={waiting > 0 && <Chip tone="amber">{waiting}</Chip>}
+      right={
+        <div className="flex gap-1">
+          {(Object.keys(PANELS) as Panel[]).map((k) => {
+            const Icon = PANELS[k].icon;
+            return (
+              <Button key={k} size="sm" variant="ghost" className="h-8 px-2 text-gray-600" onClick={() => setPanel(k)} disabled={k === 'limits' && !view}>
+                <Icon /> {PANELS[k].short}
+              </Button>
+            );
+          })}
+        </div>
+      }
+    >
+      {banner && <div className={`rounded-xl border p-3 text-sm ${banner.cls}`}>{banner.text}</div>}
       {view && !view.adsReady && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> Ad actions are not set up on the server yet, so ad cards cannot run. Discounts work.
         </div>
       )}
 
-      {isLoading && <Skeleton className="h-32 w-full" />}
-      {!isLoading && !open?.length && (
-        <p className="rounded-lg border bg-white p-4 text-sm text-gray-600">Nothing waiting. New proposals arrive with the morning briefing.</p>
-      )}
+      {isLoading && <Skeleton className="h-32 w-full rounded-xl" />}
+      {!isLoading && !open?.length && <Card className="text-sm text-gray-600">Nothing waiting. New proposals arrive with the morning briefing.</Card>}
       {open?.map((a) => <ActionCard key={a.id} a={a} canAct={isSuperAdmin} view={view} />)}
 
-      <details className="rounded-lg border bg-white p-4" onToggle={(e) => setShowHistory((e.target as HTMLDetailsElement).open)}>
-        <summary className="flex cursor-pointer items-center gap-2 font-semibold">
-          <History className="h-4 w-4 text-gray-600" /> Done, rejected and expired
-        </summary>
-        <div className="mt-3">
-          {historyLoading && <Skeleton className="h-20 w-full" />}
-          {history && !history.length && <p className="text-sm text-gray-500">Nothing yet.</p>}
-          {history?.map((a) => <HistoryRow key={a.id} a={a} canAct={isSuperAdmin} />)}
-        </div>
-      </details>
-
-      <details className="rounded-lg border bg-white p-4">
-        <summary className="flex cursor-pointer items-center gap-2 font-semibold">
-          <ScrollText className="h-4 w-4 text-gray-600" /> Audit trail
-        </summary>
-        <div className="mt-3">
-          <AuditTrail />
-        </div>
-      </details>
-
-      {view && (
-        <details className="rounded-lg border bg-white p-4">
-          <summary className="flex cursor-pointer items-center gap-2 font-semibold">
-            <Settings2 className="h-4 w-4 text-gray-600" /> Limits and switches
-          </summary>
-          <div className="mt-3">
-            <SettingsForm key={JSON.stringify(view.settings)} view={view} canEdit={isSuperAdmin} />
-          </div>
-        </details>
-      )}
-    </section>
+      <Sheet open={!!panel} onOpenChange={(o) => !o && setPanel(null)}>
+        {/* Only the body scrolls, so the header and the sheet's own close button (top right) stay in view. */}
+        <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-lg">
+          {P && (
+            <>
+              <SheetHeader className="shrink-0 border-b pr-12">
+                <SheetTitle className="flex items-center gap-2">
+                  <P.icon className="h-4 w-4 text-gray-600" /> {P.title}
+                </SheetTitle>
+                <SheetDescription>{P.about}</SheetDescription>
+              </SheetHeader>
+              <div className="@container min-h-0 flex-1 overflow-y-auto p-4">
+                {panel === 'history' && <HistoryList canAct={isSuperAdmin} />}
+                {panel === 'audit' && <AuditTrail />}
+                {panel === 'limits' && view && <SettingsForm key={JSON.stringify(view.settings)} view={view} canEdit={isSuperAdmin} />}
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
+    </Section>
   );
 }

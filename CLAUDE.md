@@ -48,6 +48,11 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 - `/ai-briefing` → `_components/AiPulse.tsx`, the "Live watch" box at the top of the page: the latest 2-hourly check (11:00 to 23:00 Dhaka), Haiku's note, open and seen alerts with **Seen it** (ADMIN + SUPER_ADMIN), "Today so far" figures, alerts cleared in the last 24 hours, and a warning when a due check has not arrived.
 - API in `aiBriefingApi.ts`: `getAiPulse` (`/ai/pulse`, tag `AiPulse`, polls every 5 minutes) and `ackAiAlert`. The worker decides every alert and figure; the page shows them as given.
 
+## AI briefing page layout (2026-12-03)
+- `page.tsx`: four tap-to-jump tiles at the top (Live watch, Actions, Tasks, Page post; section ids `watch`, `actions`, `tasks`, `post`), then one column on phones and tablets with the "now" part first (`AiPulse`, `AiActions`); from `xl` the day's briefing is on the left and live watch + actions form the right-hand rail. The tiles reuse the sections' RTK queries (no extra requests).
+- `_components/Briefing.tsx`: day picker, tasks, Page post, decisions, briefing text and figures. `_components/parts.tsx`: shared `Section` (a `@container`, so inner layouts use container variants like `@md:` rather than screen breakpoints), `Card`, `Chip`, `TONE` colours, Dhaka date helpers.
+- `AiActions.tsx`: History, Audit and Limits open in a right-hand `Sheet` (full width on phones); only the sheet body scrolls so its close button stays visible. Fresh alerts are sorted urgent → warning → note.
+
 ## Storefront content (2026-11-23)
 - `/storefront` ("Home page content", ADMIN + SUPER_ADMIN): announcement bar, hero banners and home page product rows. API: `src/redux/store/api/storefront/storefrontApi.ts` → backend `/api/storefront/settings`. The backend checks every save and names what is wrong; show its message.
 - Banners (2026-11-24): each picture is previewed in the shop's real banner box. `src/lib/heroShape.ts` is a copy of the storefront rule (`khushbuwaala-frontend/src/lib/storefrontSettings.ts` → `heroBoxShape`): change both together. Advised sizes 1920 × 680 (computers; the box is kept between 2.8:1 and 3.4:1 so the first product row stays on the first screen), 1080 × 1080 (phones).
