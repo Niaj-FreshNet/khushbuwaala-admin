@@ -19,6 +19,7 @@ import {
   useUpdateAiTaskMutation,
 } from '@/redux/store/api/aiBriefing/aiBriefingApi';
 import type { AiBriefing, AiPostStatus, AiTask } from '@/types/aiBriefing.types';
+import AiActions from './_components/AiActions';
 
 const dhakaToday = () => new Date(Date.now() + 6 * 3600 * 1000).toISOString().slice(0, 10);
 
@@ -222,6 +223,8 @@ export default function AiBriefingPage() {
           ))}
         </select>
       </div>
+
+      <AiActions isSuperAdmin={isSuperAdmin} />
 
       {isLoading && <Skeleton className="h-48 w-full" />}
 

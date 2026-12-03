@@ -1,6 +1,19 @@
 import { baseApi } from '../baseApi';
 import type { ApiEnvelope } from '@/types/api.types';
-import type { AiBriefing, AiBriefingListItem, AiTask, AiTaskStatus } from '@/types/aiBriefing.types';
+import type {
+  AiAction,
+  AiActionLogEntry,
+  AiActionSettings,
+  AiActionSettingsView,
+  AiBriefing,
+  AiBriefingListItem,
+  AiExecuteResult,
+  AiTask,
+  AiTaskStatus,
+} from '@/types/aiBriefing.types';
+
+// An executed action can add an expense, change a discount or the finance figures.
+const CHANGED = ['AiAction', 'Expenses', 'Discount', 'Finance'] as const;
 
 export const aiBriefingApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -34,6 +47,47 @@ export const aiBriefingApi = baseApi.injectEndpoints({
       transformResponse: (res: ApiEnvelope<AiBriefing>) => res.data,
       invalidatesTags: ['AiBriefing'],
     }),
+    getAiActions: builder.query<AiAction[], 'open' | 'history'>({
+      query: (scope) => `/ai/actions?scope=${scope}&limit=${scope === 'open' ? 50 : 30}`,
+      transformResponse: (res: ApiEnvelope<AiAction[]>) => res.data,
+      providesTags: ['AiAction'],
+    }),
+    getAiActionLog: builder.query<AiActionLogEntry[], number | void>({
+      query: (limit) => `/ai/actions/log?limit=${limit ?? 50}`,
+      transformResponse: (res: ApiEnvelope<AiActionLogEntry[]>) => res.data,
+      providesTags: ['AiAction'],
+    }),
+    getAiActionSettings: builder.query<AiActionSettingsView, void>({
+      query: () => '/ai/actions/settings',
+      transformResponse: (res: ApiEnvelope<AiActionSettingsView>) => res.data,
+      providesTags: ['AiAction'],
+    }),
+    saveAiActionSettings: builder.mutation<AiActionSettingsView, Partial<AiActionSettings>>({
+      query: (body) => ({ url: '/ai/actions/settings', method: 'PATCH', body }),
+      transformResponse: (res: ApiEnvelope<AiActionSettingsView>) => res.data,
+      invalidatesTags: ['AiAction'],
+    }),
+    refreshAiAction: builder.mutation<AiAction, string>({
+      query: (id) => ({ url: `/ai/actions/${id}/refresh`, method: 'POST' }),
+      transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
+      invalidatesTags: ['AiAction'],
+    }),
+    executeAiAction: builder.mutation<AiExecuteResult, string>({
+      query: (id) => ({ url: `/ai/actions/${id}/execute`, method: 'POST' }),
+      transformResponse: (res: ApiEnvelope<AiExecuteResult>) => res.data,
+      // a refused or failed execution is logged and the card shows why, so refetch either way
+      invalidatesTags: [...CHANGED],
+    }),
+    rejectAiAction: builder.mutation<AiAction, { id: string; note?: string }>({
+      query: ({ id, note }) => ({ url: `/ai/actions/${id}/reject`, method: 'POST', body: { note } }),
+      transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
+      invalidatesTags: ['AiAction'],
+    }),
+    revertAiAction: builder.mutation<AiAction, string>({
+      query: (id) => ({ url: `/ai/actions/${id}/revert`, method: 'POST' }),
+      transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
+      invalidatesTags: [...CHANGED],
+    }),
   }),
   overrideExisting: false,
 });
@@ -45,4 +99,12 @@ export const {
   useEditAiPagePostMutation,
   useSkipAiPagePostMutation,
   usePublishAiPagePostMutation,
+  useGetAiActionsQuery,
+  useGetAiActionLogQuery,
+  useGetAiActionSettingsQuery,
+  useSaveAiActionSettingsMutation,
+  useRefreshAiActionMutation,
+  useExecuteAiActionMutation,
+  useRejectAiActionMutation,
+  useRevertAiActionMutation,
 } = aiBriefingApi;

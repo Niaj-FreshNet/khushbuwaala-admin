@@ -41,3 +41,67 @@ export type AiBriefing = {
 };
 
 export type AiBriefingListItem = Pick<AiBriefing, 'id' | 'day' | 'headline' | 'pagePostStatus' | 'createdAt' | 'costUsd'>;
+
+// AI actions (/api/ai/actions): the AI proposes, the Super Admin approves, the backend executes once.
+
+export type AiActionType = 'RECORD_AD_SPEND' | 'ADS_SET_BUDGET' | 'ADS_SET_STATUS' | 'CREATE_DISCOUNT';
+export type AiActionStatus = 'PROPOSED' | 'EXECUTING' | 'EXECUTED' | 'FAILED' | 'REJECTED' | 'EXPIRED' | 'REVERTED';
+export type AiActionRisk = 'LOW' | 'MEDIUM' | 'HIGH';
+
+/** One row of "what will change" on an action card, worked out by the backend. */
+export type AiPreviewLine = { label: string; before?: string; after?: string; note?: string };
+
+export type AiAction = {
+  id: string;
+  key: string;
+  type: AiActionType;
+  source: string;
+  day: string;
+  title: string;
+  why: string | null;
+  expect: string | null;
+  payload: Record<string, unknown>;
+  preview: { lines?: AiPreviewLine[]; problems?: string[] } | null;
+  risk: AiActionRisk;
+  status: AiActionStatus;
+  expiresAt: string;
+  dryRunAt: string | null;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  executedAt: string | null;
+  result: Record<string, unknown> | null;
+  error: string | null;
+  undo: Record<string, unknown> | null;
+  revertedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AiActionLogEntry = {
+  id: string;
+  actionId: string | null;
+  at: string;
+  event: string;
+  actor: string;
+  actorName: string | null;
+  detail: unknown;
+  action: { title: string; type: AiActionType; status: AiActionStatus } | null;
+};
+
+export type AiActionSettings = {
+  actionsEnabled: boolean;
+  dryRun: boolean;
+  usdBdtRate: number;
+  metaVatPercent: number;
+  adsCeilingUsd: number;
+  adsMaxStepPercent: number;
+  adsMinDaysBetweenIncreases: number;
+  discountMaxPercent: number;
+  discountMaxFixedTaka: number;
+  discountMaxDays: number;
+  maxExecutionsPerDay: number;
+  proposalHours: number;
+};
+
+export type AiActionSettingsView = { settings: AiActionSettings; serverOff: boolean; adsReady: boolean };
+export type AiExecuteResult = { action: AiAction; dryRun: boolean };
