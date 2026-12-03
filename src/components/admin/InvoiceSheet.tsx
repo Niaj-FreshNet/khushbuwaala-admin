@@ -347,7 +347,7 @@ export function InvoiceDialog({
 
     return (
         <Dialog open={visible} onOpenChange={(open) => { if (!open) onClose(); }}>
-            <DialogContent className="flex max-h-[96dvh] w-[96vw] max-w-[820px] flex-col gap-0 overflow-hidden rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl">
+            <DialogContent className="flex max-h-[96dvh] w-[96vw] max-w-[820px] sm:max-w-[820px] flex-col gap-0 overflow-hidden rounded-2xl border border-gray-200 bg-white p-0 shadow-2xl">
                 <DialogHeader className="shrink-0 border-b bg-gray-50 px-4 py-3 pr-12 text-left">
                     <DialogTitle className="text-base font-semibold text-gray-800">
                         {view ? `${view.title} #${view.invoiceNo}` : "Invoice"}

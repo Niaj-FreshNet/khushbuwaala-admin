@@ -124,13 +124,15 @@
     @apply border-border outline-ring/50;
   }
 
-  /* Phones: every plain button and tab is at least 36 px tall, so it can be tapped with a finger
+  /* Phones: every plain button, tab, dropdown and text box is at least 36 px tall, so it can be tapped with a finger
      even where a page draws it smaller. Kept in the base layer: a page that sets its own min-height
      still wins. Checkboxes, switches and radios (also buttons) have their own touch areas, and the
      close buttons on pop-up messages and badge chips keep their size. */
   @media (width < 48rem) {
     button:not([data-slot="checkbox"], [data-slot="switch"], [data-slot="radio-group-item"], [data-sonner-toast] *, [data-slot="badge"] *),
-    [role="tab"] {
+    [role="tab"],
+    select,
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"], [type="color"]) {
       min-height: 2.25rem;
     }
   }
