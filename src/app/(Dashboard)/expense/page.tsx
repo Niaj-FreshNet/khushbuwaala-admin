@@ -465,7 +465,7 @@ const ExpenseListPage = () => {
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                 <Input
-                  placeholder="Title, expense by..."
+                  placeholder="#ID, title, expense by..."
                   value={searchTerm}
                   onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
                   className={cn(
@@ -709,7 +709,7 @@ const ExpenseListPage = () => {
                   </button>
                 }
                 title={expense.title}
-                subtitle={`${categoryLabel(expense.category)} · ${when ? when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'No date'}`}
+                subtitle={`${expense.ref ? `#${expense.ref} · ` : ''}${categoryLabel(expense.category)} · ${when ? when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'No date'}`}
                 badge={<Badge className={`${statusBadgeClass(expense.status)} text-[10px] px-2 py-0.5`}>{expense.status}</Badge>}
                 actions={
                   <>
@@ -822,10 +822,10 @@ const ExpenseListPage = () => {
 
                       <TableCell
                         className="font-bold align-middle py-3 text-xs text-gray-700 font-mono cursor-pointer hover:text-orange-600 transition-colors"
-                        title="Click to copy full ID"
-                        onClick={() => navigator.clipboard.writeText(expense.id)}
+                        title="Click to copy the ID"
+                        onClick={() => navigator.clipboard.writeText(expense.ref || expense.id)}
                       >
-                        {expense.id.slice(-6)}
+                        {expense.ref ? `#${expense.ref}` : expense.id.slice(-6)}
                       </TableCell>
 
                       <TableCell className="text-gray-600 text-xs whitespace-nowrap align-top py-3 font-medium">

@@ -322,11 +322,11 @@ export default function DiscountManagementPage() {
   const discounts = useMemo(() => data?.data ?? [], [data]);
 
   const filtered = useMemo(() => {
-    const q = search.toLowerCase();
+    const q = search.toLowerCase().replace(/^#/, '');
     return discounts.filter((d) => {
       const code = d.code?.toLowerCase() || '';
       const productName = d.product?.name?.toLowerCase() || '';
-      return code.includes(q) || productName.includes(q);
+      return code.includes(q) || productName.includes(q) || (!!d.ref && d.ref.includes(q));
     });
   }, [discounts, search]);
 
@@ -439,7 +439,7 @@ export default function DiscountManagementPage() {
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5" />
             <Input
-              placeholder="Search by code or product..."
+              placeholder="#ID, code or product..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-8 h-8 text-xs bg-white border-gray-300 shadow-2xs"
@@ -473,7 +473,7 @@ export default function DiscountManagementPage() {
               <MobileCard
                 key={d.id}
                 title={isPromo ? `Code ${d.code}` : 'Automatic sale'}
-                subtitle={target}
+                subtitle={d.ref ? `#${d.ref} · ${target}` : target}
                 badge={
                   <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold text-white', status === 'Active' ? 'bg-emerald-600' : status === 'Expired' ? 'bg-rose-600' : 'bg-amber-500')}>
                     {status}
@@ -555,6 +555,7 @@ export default function DiscountManagementPage() {
                         {isPromo ? (
                           <div className="flex items-center gap-1.5">
                             <span className="font-mono font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">{d.code}</span>
+                            {d.ref ? <span className="font-mono text-[11px] text-gray-400">#{d.ref}</span> : null}
                             <Button size="icon" variant="ghost" className="h-6 w-6 text-gray-400 hover:text-gray-700" onClick={() => copyText(d.code ?? '')}>
                               <Copy className="w-3 h-3" />
                             </Button>

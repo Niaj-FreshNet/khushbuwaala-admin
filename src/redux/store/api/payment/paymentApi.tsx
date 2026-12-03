@@ -3,6 +3,8 @@ import type { ApiEnvelope, PageMeta } from "@/types/api.types";
 
 /** A gateway payment (Prisma Payment + its order) */
 export type PaymentRecord = {
+    /** Short number for finding it (#100234). */
+    ref?: string | null;
     id: string;
     orderId?: string | null;
     amount: number;

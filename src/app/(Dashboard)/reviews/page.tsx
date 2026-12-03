@@ -95,12 +95,15 @@ const ReviewList = () => {
 
   const filteredReviews = useMemo(
     () =>
-      allReviews.filter(
-        (review) =>
-          review.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          review.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          review.product?.name?.toLowerCase().includes(searchTerm.toLowerCase())
-      ),
+      allReviews.filter((review) => {
+        const q = searchTerm.toLowerCase().replace(/^#/, '');
+        return (
+          (review.title || '').toLowerCase().includes(q) ||
+          (review.user?.name || review.name || '').toLowerCase().includes(q) ||
+          !!review.product?.name?.toLowerCase().includes(q) ||
+          (!!review.ref && review.ref.includes(q))
+        );
+      }),
     [allReviews, searchTerm]
   );
 
@@ -142,7 +145,7 @@ const ReviewList = () => {
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
           <Input
-            placeholder="Search by title, product, or customer..."
+            placeholder="#ID, title, product or customer..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-8 border-gray-300 text-xs h-7 bg-white focus-visible:ring-emerald-600"
@@ -201,7 +204,7 @@ const ReviewList = () => {
                 <MobileCard
                   key={review.id}
                   title={review.title}
-                  subtitle={`${review.product?.name || 'Unknown product'} · ${review.user?.name || 'Guest'}`}
+                  subtitle={`${review.ref ? `#${review.ref} · ` : ''}${review.product?.name || 'Unknown product'} · ${review.user?.name || review.name || 'Guest'}${review.verified ? ' · verified buyer' : ''}`}
                   badge={
                     <span className="inline-flex items-center gap-0.5 text-xs font-bold text-amber-600">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {review.rating}/5
@@ -265,7 +268,9 @@ const ReviewList = () => {
                     filteredReviews.map((review) => (
                       <TableRow key={review.id} className="hover:bg-gray-50/50 transition-colors">
                         <TableCell className="font-medium text-gray-900 text-xs py-2.5">
-                          {review.user?.name || 'N/A'}
+                          {review.user?.name || review.name || 'N/A'}
+                          {review.verified ? <span className="ml-1 rounded bg-emerald-50 px-1 text-[10px] font-semibold text-emerald-700">verified</span> : null}
+                          {review.ref ? <span className="block font-mono text-[10px] text-gray-400">#{review.ref}</span> : null}
                         </TableCell>
                         <TableCell className="text-gray-700 text-xs font-medium py-2.5 truncate max-w-[160px]">
                           {review.product?.name || 'Unknown Product'}

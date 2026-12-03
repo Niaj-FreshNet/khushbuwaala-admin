@@ -3,6 +3,8 @@
 
 export interface IDiscount {
   id: string;
+  /** Short number for finding it (#100234). */
+  ref?: string | null;
   scope?: "ORDER" | "PRODUCT" | "VARIANT";
   productId?: string | null;
   code?: string | null;
@@ -189,6 +191,13 @@ export interface IReview {
     imageUrl?: string | null;
   };
   product?: { name: string } | null; // admin list
+  /** Short number for finding it (#100234). */
+  ref?: string | null;
+  /** Name typed on the order review page (no account). */
+  name?: string | null;
+  /** Left from the review link of a delivered order. */
+  verified?: boolean | null;
+  orderId?: string | null;
   createdAt: string; // ISO date (JSON)
   updatedAt: string;
 }

@@ -233,7 +233,7 @@ const ExpenseDetailsModal = ({ expenseId, visible, onClose }: ExpenseDetailsModa
                 Expense Information
               </SectionTitle>
               <div className="space-y-2.5 pt-1">
-                <InfoRow label="Expense ID" value={expense.id} />
+                <InfoRow label="Expense ID" value={expense.ref ? `#${expense.ref}` : expense.id} />
                 <InfoRow label="Title" value={expense.title} />
                 <InfoRow label="Reference / Voucher" value={expense.reference} />
                 <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4 pt-1 border-t border-gray-100">

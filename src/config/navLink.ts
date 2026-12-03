@@ -25,6 +25,7 @@ import {
   Sparkles,
   Inbox,
   MessageSquare,
+  MessageSquareText,
 } from "lucide-react";
 
 import { MdCategory, MdReviews } from "react-icons/md";
@@ -233,6 +234,12 @@ export const navLinks: NavLink[] = [
     href: "/customer-list",
     icon: Users2,
     // Admins handle orders and customers; the API already allowed them
+    roles: ["ADMIN", "SUPER_ADMIN"],
+  },
+  {
+    name: "Customer messages",
+    href: "/messages",
+    icon: MessageSquareText,
     roles: ["ADMIN", "SUPER_ADMIN"],
   },
   {

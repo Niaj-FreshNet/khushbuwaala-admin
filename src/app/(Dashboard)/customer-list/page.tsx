@@ -72,7 +72,7 @@ export default function CustomerListPage() {
                 <div className="relative w-full sm:w-72">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
                     <Input
-                        placeholder="Search customers..."
+                        placeholder="#ID, name, email or phone..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="pl-8 border-gray-300 text-xs h-7 bg-white focus-visible:ring-[#FB923C]"
@@ -110,6 +110,7 @@ export default function CustomerListPage() {
                             }
                         >
                             <MobileField label="Phone">{user.phone || '—'}</MobileField>
+                            {user.ref ? <MobileField label="Customer ID">#{user.ref}</MobileField> : null}
                             <MobileField label="Joined">{user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</MobileField>
                             {(user.district || user.address) && (
                                 <MobileField label="Address" full>{[user.district, user.address].filter(Boolean).join(', ')}</MobileField>
@@ -179,7 +180,7 @@ export default function CustomerListPage() {
                                                             </div>
                                                         )}
                                                         <div className="min-w-0">
-                                                            <p className="font-semibold text-gray-900 truncate text-xs">{user.name || 'Unnamed User'}</p>
+                                                            <p className="font-semibold text-gray-900 truncate text-xs">{user.name || 'Unnamed User'}{user.ref ? <span className="ml-1.5 font-mono text-[10px] font-normal text-gray-400">#{user.ref}</span> : null}</p>
                                                             {isGuest ? (
                                                                 <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[9px] bg-gray-100 text-gray-500 font-medium">
                                                                     Guest

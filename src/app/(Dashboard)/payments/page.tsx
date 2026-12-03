@@ -62,7 +62,7 @@ export default function PaymentManagementPage() {
                     <div className="relative w-full sm:w-[320px]">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <Input
-                            placeholder="Search gateway ID or invoice..."
+                            placeholder="#ID, gateway ID or invoice..."
                             value={searchTerm}
                             onChange={(e) => {
                                 setSearchTerm(e.target.value);
@@ -93,6 +93,7 @@ export default function PaymentManagementPage() {
                                     </span>
                                 }
                             >
+                                {payment.ref && <MobileField label="Payment ID">#{payment.ref}</MobileField>}
                                 {payment.gatewayPaymentId && <MobileField label="Gateway ref" full>{payment.gatewayPaymentId}</MobileField>}
                             </MobileCard>
                         ))}
@@ -136,7 +137,8 @@ export default function PaymentManagementPage() {
                                                 {(page - 1) * limit + index + 1}.
                                             </TableCell>
                                             <TableCell className="font-mono text-xs font-semibold text-gray-800">
-                                                {payment.gatewayPaymentId || payment.id}
+                                                {payment.ref ? <span className="mr-1.5 rounded bg-gray-100 px-1.5 py-0.5 text-gray-900">#{payment.ref}</span> : null}
+                                                {payment.gatewayPaymentId || (payment.ref ? null : payment.id)}
                                             </TableCell>
                                             <TableCell className="font-semibold text-gray-900">
                                                 {payment.order?.id ? (

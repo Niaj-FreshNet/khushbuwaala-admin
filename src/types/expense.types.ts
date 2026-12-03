@@ -12,6 +12,8 @@ export interface Expense {
   title?: string | null;
   description?: string | null;
   reference?: string | null;
+  /** Short number for finding it (#100234). */
+  ref?: string | null;
   status: ExpenseStatus;
   category?: string | null;
   expenseById?: string | null;

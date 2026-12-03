@@ -1,6 +1,8 @@
 export type UserRole = 'USER' | 'SALESMAN' | 'ADMIN' | 'SUPER_ADMIN' | 'INVESTOR';
 
 export type TUser = {
+  /** Short number for finding it (#100234). */
+  ref?: string | null;
 	id: string;
 	userId: string;
 	name: string;
