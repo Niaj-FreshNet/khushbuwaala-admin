@@ -29,6 +29,7 @@ import { apiErrorMessage } from "@/lib/apiError";
 import type { CostCategory } from '@/redux/store/api/finance/financeApi';
 import type { Category } from '@/types/category.types';
 import type { IDiscount } from '@/types/product.types';
+import { useResolvedTheme } from '@/lib/theme';
 
 // ============================================================
 // ⚙️ SETTINGS YOU MAY WANT TO ADJUST
@@ -731,7 +732,11 @@ export default function DedicatedPriceListPage() {
     const searchRef = useRef<HTMLInputElement>(null);
     const rafRef = useRef<number | null>(null);
 
-    const theme = THEMES[themeKey];
+    // With the admin's dark look on, a light sheet theme would be a bright box: Midnight is shown
+    // instead (the saved choice comes back with the light look).
+    const screenDark = useResolvedTheme() === 'dark';
+    const shownKey: ThemeKey = screenDark && THEMES[themeKey].scheme === 'light' ? 'midnight' : themeKey;
+    const theme = THEMES[shownKey];
     const vars = useMemo(() => themeVars(theme), [theme]);
     const rowH = ROW_H[density];
 
@@ -1304,6 +1309,7 @@ export default function DedicatedPriceListPage() {
                     <Popover width={250} align="right" trigger={(o, t) => <Btn onClick={t} active={o} title="Theme & density"><Palette className="w-3.5 h-3.5" /><span className="hidden xl:inline">Look</span></Btn>}>
                         <div className="p-3 space-y-3">
                             <div><p className="text-[10px] font-bold uppercase opacity-60 mb-1">Theme</p>
+                                {screenDark && shownKey !== themeKey ? <p className="mb-1.5 text-[10px] leading-snug opacity-70">Dark screen is on, so Midnight is shown. Your choice comes back with the light screen.</p> : null}
                                 <div className="space-y-1">{(Object.keys(THEMES) as ThemeKey[]).map((k) => (
                                     <button key={k} onClick={() => setThemeKey(k)} className={cn('w-full flex items-center gap-2 px-2 py-1.5 rounded border', themeKey === k ? 'border-[var(--kw-accent)]' : 'border-transparent hover:bg-[var(--kw-head)] hover:text-[var(--kw-headText)]')}>
                                         <span className="w-4 h-4 rounded-full border border-black/10" style={{ background: THEMES[k].swatch }} />{THEMES[k].name}{themeKey === k && <Check className="w-3 h-3 ml-auto" />}</button>))}</div></div>

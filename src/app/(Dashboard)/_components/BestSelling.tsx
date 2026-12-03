@@ -1,6 +1,7 @@
 // File: components/BestSelling.tsx
 "use client";
 
+import { useChartColors } from "@/lib/chartColors";
 import { useMemo } from "react";
 import { useGetBestSellersQuery } from "@/redux/store/api/product/productApi";
 import {
@@ -26,6 +27,7 @@ type Row = {
 };
 
 export default function BestSelling() {
+    const c = useChartColors();
     const { data, isLoading, isError } = useGetBestSellersQuery();
 
     const rows: Row[] = useMemo(() => {
@@ -74,13 +76,13 @@ export default function BestSelling() {
                                 layout="vertical"
                                 margin={{ top: 0, right: 10, left: 10, bottom: 0 }}
                             >
-                                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E5E7EB" />
-                                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: "#6B7280" }} axisLine={false} tickLine={false} />
+                                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={c.grid} />
+                                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: c.tick }} axisLine={false} tickLine={false} />
                                 <YAxis
                                     type="category"
                                     dataKey="name"
                                     width={110}
-                                    tick={{ fontSize: 11, fill: "#374151", fontWeight: 500 }}
+                                    tick={{ fontSize: 11, fill: c.tickStrong, fontWeight: 500 }}
                                     axisLine={false}
                                     tickLine={false}
                                 />
@@ -88,15 +90,16 @@ export default function BestSelling() {
                                     formatter={(v) => [`${v} units`, "Total Sold"]}
                                     labelFormatter={(label) => `${label}`}
                                     contentStyle={{
-                                        backgroundColor: "#ffffff",
-                                        border: "1px solid #E2E8E4",
+                                        backgroundColor: c.tooltipBg,
+                                        border: `1px solid ${c.tooltipBorder}`,
+                                        color: c.text,
                                         borderRadius: 12,
                                         padding: "10px 12px",
                                         boxShadow: "0 10px 25px rgba(0,0,0,.08)",
                                         fontSize: 12,
                                     }}
                                 />
-                                <Bar dataKey="sold" fill="#1b382b" radius={[0, 6, 6, 0]} maxBarSize={16} />
+                                <Bar dataKey="sold" fill={c.brand} radius={[0, 6, 6, 0]} maxBarSize={16} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
@@ -109,7 +112,7 @@ export default function BestSelling() {
                                     <span className="w-4 text-stone-400 font-mono text-[10px]">0{i + 1}</span>
                                     <span className="text-stone-700 font-medium truncate">{r.name}</span>
                                 </div>
-                                <span className="font-bold text-[#1b382b] bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200/60">
+                                <span className="font-bold text-[#1b382b] dark:text-emerald-300 bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200/60">
                                     {r.sold} sold
                                 </span>
                             </div>

@@ -14,7 +14,7 @@ function Skeleton({
   children,
   ...props
 }: SkeletonProps) {
-  const baseClasses = "bg-gray-200 dark:bg-gray-800"
+  const baseClasses = "bg-gray-200"
   
   const variantClasses = {
     default: "animate-pulse",

@@ -2,6 +2,7 @@
 
 import 'jodit/es5/jodit.min.css';
 import { useState, useMemo } from 'react';
+import { useResolvedTheme } from '@/lib/theme';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -85,9 +86,11 @@ const AddBlogClient = () => {
   const metaDescValue = watch('metaDescription', '');
   const isPublish = useWatch({ control, name: 'isPublish' });
 
+  const screenTheme = useResolvedTheme();
   const joditConfig = useMemo(
     () => ({
       readonly: false,
+      theme: screenTheme === 'dark' ? 'dark' : 'default',
       placeholder: 'Write your botanical breakdown, sourcing details, or fragrance guide here...',
       height: 380,
       toolbar: true,
@@ -115,12 +118,12 @@ const AddBlogClient = () => {
         }
       },
       style: {
-        background: '#ffffff',
-        color: '#111827',
+        background: screenTheme === 'dark' ? '#171b21' : '#ffffff',
+        color: screenTheme === 'dark' ? '#eceff3' : '#111827',
         font: '13px Inter, sans-serif',
       },
     }),
-    []
+    [screenTheme]
   );
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {

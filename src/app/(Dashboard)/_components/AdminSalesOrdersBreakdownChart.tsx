@@ -1,6 +1,7 @@
 // File: components/AdminSalesOrdersBreakdownChart.tsx
 "use client";
 
+import { useChartColors } from "@/lib/chartColors";
 import { useState, useMemo } from "react";
 import {
     ResponsiveContainer,
@@ -43,6 +44,7 @@ export default function AdminSalesOrdersBreakdownChart({
     onPrevMonth = () => { },
     onNextMonth = () => { },
 }: AdminSalesChartProps) {
+    const c = useChartColors();
     const [viewMode, setViewMode] = useState<"weekly" | "monthly">("monthly");
 
     // Zero-fill and generate every single day of the selected target month
@@ -196,21 +198,21 @@ export default function AdminSalesOrdersBreakdownChart({
 
             {/* Metric Overview Mini Badges */}
             <div className="grid grid-cols-3 gap-3 mb-6">
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] rounded-xl p-3.5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-stone-100 dark:border-stone-200 rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Period Revenue</p>
-                    <p className="text-sm sm:text-base font-bold text-[#1b382b] mt-0.5">
+                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-emerald-300 mt-0.5">
                         {isLoading ? "..." : formatBDT(aggregateSummary.totalSales)}
                     </p>
                 </div>
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] rounded-xl p-3.5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-stone-100 dark:border-stone-200 rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Net Receivable</p>
                     <p className="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">
                         {isLoading ? "..." : formatBDT(aggregateSummary.totalNetReceivable)}
                     </p>
                 </div>
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] rounded-xl p-3.5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-stone-100 dark:border-stone-200 rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Period Orders</p>
-                    <p className="text-sm sm:text-base font-bold text-[#1b382b] mt-0.5">
+                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-emerald-300 mt-0.5">
                         {isLoading ? "..." : aggregateSummary.totalOrders}
                     </p>
                 </div>
@@ -230,17 +232,17 @@ export default function AdminSalesOrdersBreakdownChart({
                 <div className="w-full h-[320px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <ComposedChart data={activeData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid} />
                             <XAxis
                                 dataKey={viewMode === "weekly" ? "day" : "date"}
                                 interval={0}
                                 angle={-45}
                                 textAnchor="end"
                                 dy={4}
-                                tick={{ fontSize: 11, fill: "#6B7280" }}
+                                tick={{ fontSize: 11, fill: c.tick }}
                             />
                             <YAxis
-                                tick={{ fontSize: 11, fill: "#6B7280" }}
+                                tick={{ fontSize: 11, fill: c.tick }}
                                 tickFormatter={salesTick}
                                 axisLine={false}
                                 tickLine={false}
@@ -250,15 +252,15 @@ export default function AdminSalesOrdersBreakdownChart({
                                     if (!active || !payload?.length) return null;
                                     const row = payload[0]?.payload as Row;
                                     return (
-                                        <div style={{ background: "#ffffff", border: "1px solid #E2E8E4", borderRadius: 12, padding: "12px 14px", boxShadow: "0 10px 25px rgba(0,0,0,.08)", minWidth: 210 }}>
-                                            <div style={{ fontWeight: 700, marginBottom: 8, color: "#111827", fontSize: 13 }}>Date: {label}</div>
+                                        <div style={{ background: c.tooltipBg, border: `1px solid ${c.tooltipBorder}`, borderRadius: 12, padding: "12px 14px", boxShadow: "0 10px 25px rgba(0,0,0,.08)", minWidth: 210 }}>
+                                            <div style={{ fontWeight: 700, marginBottom: 8, color: c.text, fontSize: 13 }}>Date: {label}</div>
                                             <div style={{ fontSize: 12, display: "grid", gap: 6 }}>
                                                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                    <span style={{ color: "#6b7280" }}>Total Sales</span>
-                                                    <span style={{ fontWeight: 700, color: "#1b382b" }}>{formatBDT(row.totalSales)}</span>
+                                                    <span style={{ color: c.muted }}>Total Sales</span>
+                                                    <span style={{ fontWeight: 700, color: c.brand }}>{formatBDT(row.totalSales)}</span>
                                                 </div>
                                                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                                    <span style={{ color: "#6b7280" }}>Total Orders</span>
+                                                    <span style={{ color: c.muted }}>Total Orders</span>
                                                     <span style={{ fontWeight: 700 }}>{row.totalOrders}</span>
                                                 </div>
                                             </div>
@@ -266,8 +268,8 @@ export default function AdminSalesOrdersBreakdownChart({
                                     );
                                 }}
                             />
-                            <Bar dataKey="totalSales" name="Sales" fill="#1b382b" radius={[4, 4, 0, 0]} maxBarSize={viewMode === "weekly" ? 40 : 10} />
-                            <Line type="monotone" dataKey="totalOrders" name="Orders" stroke="#4a7c59" strokeWidth={2} dot={{ r: 1.5, fill: "#4a7c59" }} activeDot={{ r: 4, fill: "#1b382b" }} />
+                            <Bar dataKey="totalSales" name="Sales" fill={c.brand} radius={[4, 4, 0, 0]} maxBarSize={viewMode === "weekly" ? 40 : 10} />
+                            <Line type="monotone" dataKey="totalOrders" name="Orders" stroke={c.line} strokeWidth={2} dot={{ r: 1.5, fill: c.line }} activeDot={{ r: 4, fill: c.brand }} />
                         </ComposedChart>
                     </ResponsiveContainer>
                 </div>

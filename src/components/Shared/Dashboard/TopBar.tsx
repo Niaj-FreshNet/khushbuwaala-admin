@@ -4,6 +4,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { LuMenu, LuX } from "react-icons/lu";
 import AccountMenu from "@/components/admin/AccountMenu";
+import ThemeToggle from "@/components/admin/ThemeToggle";
 
 interface TopBarProps {
     isOpen: boolean;
@@ -38,9 +39,12 @@ export default function TopBar({
                     </div>
                 </div>
 
-                {/* Right: account menu (profile, my account, log out) */}
-                <div className="flex items-center pl-2 border-l border-stone-200/60">
-                    <AccountMenu />
+                {/* Right: light/dark switch, then the account menu (profile, my account, log out) */}
+                <div className="flex items-center gap-1">
+                    <ThemeToggle />
+                    <div className="flex items-center pl-1.5 border-l border-stone-200/60">
+                        <AccountMenu />
+                    </div>
                 </div>
 
             </div>

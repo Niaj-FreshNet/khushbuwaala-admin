@@ -44,7 +44,7 @@ export default function SideBar({
   );
 
   const containerClasses = cn(
-    "flex flex-col h-screen transition-all duration-300 ease-in-out fixed top-0 left-0 z-50 border-r",
+    "kw-light flex flex-col h-screen transition-all duration-300 ease-in-out fixed top-0 left-0 z-50 border-r",
     dark ? "bg-slate-950 border-slate-800 text-white" : "bg-white border-slate-200 text-slate-900"
   );
 

@@ -4,6 +4,7 @@ import { Inter, Noto_Serif_Bengali } from "next/font/google"
 import "./globals.css"
 import { siteConfig } from "@/config/site"
 import { Providers } from "@/lib/Providers"
+import { THEME_SCRIPT } from "@/lib/theme"
 
 // English Font
 const inter = Inter({
@@ -46,6 +47,10 @@ export default function RootLayout({
       className={`${inter.variable} ${notoSerifBengali.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Light or dark look, set before the page paints so a dark page never flashes white */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body
         className={`min-h-screen text-foreground bg-background font-sans antialiased`}
       >

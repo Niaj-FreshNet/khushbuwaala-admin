@@ -134,7 +134,7 @@ export function InvoicePaper({ view }: { view: InvoiceView }) {
     const rowCell = "py-2 px-3 align-top";
 
     return (
-        <div className="bg-white p-7 text-gray-900" style={{ width: PAPER_WIDTH }}>
+        <div className="kw-light bg-white p-7 text-gray-900" style={{ width: PAPER_WIDTH }}>
             {/* Shop and invoice number */}
             <div className="flex items-start justify-between gap-6 border-b-2 border-green-700 pb-3">
                 <div>

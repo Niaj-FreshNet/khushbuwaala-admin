@@ -443,7 +443,7 @@ export default function InvoiceDialog({
                         aria-hidden
                         style={{ position: 'fixed', left: -10000, top: 0, pointerEvents: 'none' }}
                     >
-                        <div ref={captureRef}>
+                        <div ref={captureRef} className="kw-light">
                             <InvoiceDocument data={data} format={format} />
                         </div>
                     </div>,
