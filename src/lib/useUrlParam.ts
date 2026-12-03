@@ -24,7 +24,9 @@ export function useUrlParam<T extends string | number>(key: string, defaultValue
   useEffect(() => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
-    if (value === defaultValue || value === "" || value === null || value === undefined) url.searchParams.delete(key);
+    // An empty value that is not the default is kept as "key=" (e.g. "all time" clears the dates,
+    // and a refresh must not bring back this month's range).
+    if (value === defaultValue || value === null || value === undefined) url.searchParams.delete(key);
     else url.searchParams.set(key, String(value));
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, [key, value, defaultValue]);

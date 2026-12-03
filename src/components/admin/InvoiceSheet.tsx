@@ -8,7 +8,8 @@ import Link from "next/link";
 import { Download, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import html2canvas from "html2canvas-pro";
+import { addPages, plainColours, rowBreaks } from "@/lib/pdfPages";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -114,39 +115,11 @@ async function saveAsPdf(node: HTMLElement, fileName: string) {
             allowTaint: true,
             backgroundColor: "#ffffff",
             windowWidth: PAPER_WIDTH,
-            onclone: (doc) => {
-                // html2canvas cannot read the newer colour formats; fall back to plain ones
-                doc.querySelectorAll<HTMLElement>("*").forEach((el) => {
-                    const c = window.getComputedStyle(el);
-                    if (/lab|lch/.test(c.backgroundColor)) el.style.backgroundColor = "#ffffff";
-                    if (/lab|lch/.test(c.color)) el.style.color = "#111827";
-                    if (/lab|lch/.test(c.borderColor)) el.style.borderColor = "#e5e7eb";
-                });
-            },
+            onclone: (doc) => plainColours(doc),
         });
 
         const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        const margin = 8;
-        const usableW = pageW - margin * 2;
-        const usableH = pageH - margin * 2;
-        const pxPerMm = canvas.width / usableW;
-        const slicePx = Math.floor(usableH * pxPerMm);
-
-        for (let y = 0, page = 0; y < canvas.height; y += slicePx, page++) {
-            const h = Math.min(slicePx, canvas.height - y);
-            const part = document.createElement("canvas");
-            part.width = canvas.width;
-            part.height = h;
-            const ctx = part.getContext("2d");
-            if (!ctx) break;
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, part.width, part.height);
-            ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
-            if (page > 0) pdf.addPage();
-            pdf.addImage(part.toDataURL("image/jpeg", 0.95), "JPEG", margin, margin, usableW, h / pxPerMm);
-        }
+        addPages(pdf, canvas, rowBreaks(copy), copy.offsetWidth);
         pdf.save(fileName);
     } finally {
         document.body.removeChild(holder);
