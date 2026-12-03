@@ -1,5 +1,6 @@
 'use client';
 
+import { OrderMessageButton } from '@/components/admin/OrderMessage';
 import { useMemo, useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
@@ -244,10 +245,11 @@ const SaleDetailsModal = ({ saleId, visible, onClose }: SaleDetailsModalProps) =
                       {sale.status}
                     </Badge>
 
+                    <OrderMessageButton order={sale} />
                     <Button
                       onClick={() => setShowInvoice(true)}
                       size="sm"
-                      className="h-8 gap-1.5 bg-orange-500 px-3 text-xs font-semibold text-white shadow-sm hover:bg-orange-600 cursor-pointer"
+                      className="h-9 gap-1.5 bg-orange-500 px-3 text-xs font-semibold text-white shadow-sm hover:bg-orange-600 cursor-pointer"
                     >
                       <Receipt className="h-3.5 w-3.5" />
                       Invoice
@@ -394,6 +396,18 @@ const SaleDetailsModal = ({ saleId, visible, onClose }: SaleDetailsModalProps) =
                     <InfoRow label="Sale Type" value={sale.saleType} />
                     <InfoRow label="Order Source" value={sale.orderSource} />
                     <InfoRow label="Payment Method" value={methodLabel(sale.method)} />
+                    {sale.consignmentId ? (
+                      <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
+                        <span className="text-xs text-gray-500">Courier ID</span>
+                        {sale.trackingLink ? (
+                          <a href={sale.trackingLink} target="_blank" rel="noreferrer" className="text-xs font-semibold font-mono text-emerald-700 underline sm:text-right">
+                            #{sale.consignmentId}
+                          </a>
+                        ) : (
+                          <span className="text-xs font-semibold font-mono text-gray-800 sm:text-right">#{sale.consignmentId}</span>
+                        )}
+                      </div>
+                    ) : null}
                     <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4 pt-1 border-t border-gray-100">
                       <span className="text-xs text-gray-500">Sold By</span>
                       <span className="text-xs font-semibold text-gray-800 sm:text-right flex items-center gap-1 justify-end">
@@ -404,6 +418,13 @@ const SaleDetailsModal = ({ saleId, visible, onClose }: SaleDetailsModalProps) =
                   </div>
                 </div>
               </div>
+
+              {sale.additionalNotes ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                  <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-amber-900">Notes</h3>
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-amber-950">{sale.additionalNotes}</p>
+                </div>
+              ) : null}
 
               {/* Items Table */}
               <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">

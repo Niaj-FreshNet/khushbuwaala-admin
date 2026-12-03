@@ -10,9 +10,25 @@ import MetricCard from "./MetricCard";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 
 type DashboardType = "all" | "website" | "manual";
+
+/** How many orders of this kind came in today (Dhaka day), shown on its tab. */
+function TodayCount({ type, active }: { type: DashboardType; active: boolean }) {
+    const { data, isLoading } = useGetDashboardMetricsQuery({ type }, { pollingInterval: 120_000 });
+    const n = data?.data?.today?.orders ?? 0;
+    return (
+        <span
+            className={cn(
+                "ml-1.5 inline-flex min-w-6 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums",
+                active ? "bg-white/20 text-white" : "bg-stone-100 text-stone-700"
+            )}
+            title="Orders today"
+        >
+            {isLoading ? "·" : n}
+        </span>
+    );
+}
 
 export default function AdminDashboardClient() {
     const [type, setType] = useState<DashboardType>("all");
@@ -22,9 +38,9 @@ export default function AdminDashboardClient() {
         { refetchOnMountOrArgChange: true }
     );
 
+    // The spinning icon is enough to show it worked; no pop-up message.
     const handleManualRefresh = () => {
         refetch();
-        toast.success("Dashboard refreshed successfully!", { duration: 1000 });
     };
 
     const metricsData = data?.data;
@@ -63,22 +79,25 @@ export default function AdminDashboardClient() {
         <div className="space-y-2">
             {/* Filter Tabs & Refresh Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 shadow-2xs">
-                <div className="flex flex-wrap gap-1.5">
+                <div role="tablist" aria-label="Which orders" className="grid grid-cols-3 gap-1.5 sm:flex">
                     {[
-                        { key: "all", label: "All (Orders + Sales)" },
-                        { key: "website", label: "Orders (Website)" },
-                        { key: "manual", label: "Sales (Manual)" },
+                        { key: "all", label: "All" },
+                        { key: "website", label: "Website" },
+                        { key: "manual", label: "Manual" },
                     ].map((t) => (
                         <button
                             key={t.key}
                             type="button"
+                            role="tab"
+                            aria-selected={type === t.key}
                             onClick={() => setType(t.key as DashboardType)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${type === t.key
+                            className={`inline-flex h-10 items-center justify-center px-3 rounded-lg text-sm font-semibold border transition-all cursor-pointer ${type === t.key
                                 ? "bg-[#1b382b] text-white border-[#1b382b] shadow-sm"
                                 : "bg-white text-stone-600 border-stone-200 hover:bg-stone-50"
                                 }`}
                         >
                             {t.label}
+                            <TodayCount type={t.key as DashboardType} active={type === t.key} />
                         </button>
                     ))}
                 </div>
@@ -88,7 +107,7 @@ export default function AdminDashboardClient() {
                     size="sm"
                     onClick={handleManualRefresh}
                     disabled={isFetching}
-                    className="bg-white border-stone-300 text-stone-700 hover:bg-stone-50 h-7 text-xs px-2.5 flex items-center gap-1.5 shadow-2xs self-start sm:self-auto"
+                    className="bg-white border-stone-300 text-stone-700 hover:bg-stone-50 h-10 sm:h-9 text-xs px-3 flex items-center gap-1.5 shadow-2xs self-stretch sm:self-auto justify-center"
                     title="Refresh Dashboard"
                 >
                     <RefreshCw className={cn("w-3 h-3 text-stone-600", isFetching && "animate-spin text-[#FB923C]")} />

@@ -83,16 +83,25 @@ export const navLinks: NavLink[] = [
         roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
       },
       {
+        // salesmen see only their own sales here
         name: "Sale List",
         href: "/sales",
         icon: List,
-        roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
+        roles: ["SALESMAN"],
+      },
+      {
+        // admins see manual sales on the one Orders page (Manual tab)
+        name: "Sale List",
+        href: "/orders?tab=manual",
+        icon: List,
+        roles: ["ADMIN", "SUPER_ADMIN"],
       },
     ],
   },
 
   // ================= ORDERS =================
   {
+    // website orders and manual sales together (tabs: All, Website, Manual)
     name: "Orders",
     href: "/orders",
     icon: LucideListOrdered,

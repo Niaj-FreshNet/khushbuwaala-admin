@@ -125,6 +125,7 @@ function ProductCombobox({
     onSelect,
     invalid,
     products,
+    selectedProduct,
     onSearch,
     searchTerm,
     isSearching,
@@ -133,12 +134,14 @@ function ProductCombobox({
     onSelect: (id: string) => void;
     invalid?: boolean;
     products: SaleProduct[];
+    /** The product chosen on this line, remembered even when it is not in the current search list */
+    selectedProduct?: SaleProduct;
     onSearch: (term: string) => void;
     searchTerm: string;
     isSearching: boolean;
 }) {
     const [open, setOpen] = useState(false);
-    const selected = products.find((p) => p.id === value);
+    const selected = selectedProduct ?? products.find((p) => p.id === value);
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -243,6 +246,8 @@ const AddSalesPage = () => {
 
     // Items
     const [lines, setLines] = useState<LineItem[]>(() => [newLine()]);
+    // Every product chosen on any line, kept by id (the search list changes as people type)
+    const [pickedProducts, setPickedProducts] = useState<Record<string, SaleProduct>>({});
     const [variantsMap, setVariantsMap] = useState<Record<string, IProductVariantResponse[]>>({});
     const [loadingVariants, setLoadingVariants] = useState<Record<string, boolean>>({});
 
@@ -255,7 +260,7 @@ const AddSalesPage = () => {
     const [name, setName] = useState('');
     const [address, setAddress] = useState('');
     const [email, setEmail] = useState('');
-    const [reference, setReference] = useState('');
+    const [notes, setNotes] = useState('');
     const [showMore, setShowMore] = useState(false);
     const [saleTime, setSaleTime] = useState('');
 
@@ -301,6 +306,9 @@ const AddSalesPage = () => {
 
     const selectProduct = async (key: string, productId: string) => {
         const product = productMap.get(productId);
+        if (product) setPickedProducts((m) => ({ ...m, [productId]: product }));
+        // the next line starts with the full list again
+        setSearchTerm('');
         patchLine(key, { productId, variantId: '', qty: 1, unitPrice: String(product?.price ?? 0) });
 
         setLoadingVariants((s) => ({ ...s, [productId]: true }));
@@ -404,7 +412,7 @@ const AddSalesPage = () => {
         setName('');
         setAddress('');
         setEmail('');
-        setReference('');
+        setNotes('');
         setShowMore(false);
         setSaleTime(nowLocalInput());
         setIsPaid(true);
@@ -463,8 +471,8 @@ const AddSalesPage = () => {
                     phone: phone.trim(),
                     address: address.trim(),
                     email: email.trim(),
-                    reference: reference.trim(),
                 },
+                additionalNotes: notes.trim() || undefined,
             }).unwrap();
 
             if (!res?.success) throw new Error(res?.message || 'Sale creation failed');
@@ -641,6 +649,7 @@ const AddSalesPage = () => {
                                                     onSelect={(id) => selectProduct(line.key, id)}
                                                     invalid={!!rowError}
                                                     products={products}
+                                                    selectedProduct={pickedProducts[line.productId] ?? productMap.get(line.productId)}
                                                     onSearch={setSearchTerm}
                                                     searchTerm={searchTerm}
                                                     isSearching={isSearching || isLoadingAll}
@@ -831,6 +840,16 @@ const AddSalesPage = () => {
                                     />
                                 </Field>
                             </div>
+                            <Field label="Notes" className="mt-2">
+                                <Textarea
+                                    value={notes}
+                                    onChange={(e) => setNotes(e.target.value)}
+                                    rows={2}
+                                    maxLength={500}
+                                    placeholder="Anything the team should know (gift wrap, call before delivery, paid part in advance…)"
+                                    className="min-h-0 resize-none py-1.5 text-sm"
+                                />
+                            </Field>
                             <Field label="Address" className="mt-2">
                                 <Textarea
                                     value={address}
@@ -865,14 +884,6 @@ const AddSalesPage = () => {
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            placeholder="Optional"
-                                            className="h-9"
-                                        />
-                                    </Field>
-                                    <Field label="Reference">
-                                        <Input
-                                            value={reference}
-                                            onChange={(e) => setReference(e.target.value)}
                                             placeholder="Optional"
                                             className="h-9"
                                         />

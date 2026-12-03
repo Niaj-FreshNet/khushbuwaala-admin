@@ -32,6 +32,10 @@ import { Button } from '@/components/ui/button';
 
 import { useGetOrderByIdQuery } from '@/redux/store/api/order/ordersApi';
 import OrderInvoice from './OrderInvoice';
+import { OrderMessageButton } from '@/components/admin/OrderMessage';
+import { useCheckOnlinePaymentMutation } from '@/redux/store/api/payment/onlinePaymentApi';
+import { apiErrorMessage } from '@/lib/apiError';
+import { toast } from 'sonner';
 import { paymentMethodLabel } from '@/lib/paymentMethods';
 import type { AddressInfo, Order } from '@/types/order.types';
 
@@ -299,10 +303,14 @@ const OrderDetailsModal = ({
                       {order.status}
                     </Badge>
 
+                    <OrderMessageButton order={order} />
+                    {!order.isPaid && /online|dgepay/i.test(String(order.method || '')) ? (
+                      <CheckPaymentButton orderId={order.id} />
+                    ) : null}
                     <Button
                       onClick={() => setShowInvoice(true)}
                       size="sm"
-                      className="h-8 gap-1.5 bg-emerald-700 px-3 text-xs font-semibold text-white shadow-sm hover:bg-emerald-600 cursor-pointer"
+                      className="h-9 gap-1.5 bg-emerald-700 px-3 text-xs font-semibold text-white shadow-sm hover:bg-emerald-600 cursor-pointer"
                     >
                       <Receipt className="h-3.5 w-3.5" />
                       Invoice
@@ -737,3 +745,32 @@ const OrderDetailsModal = ({
 };
 
 export default OrderDetailsModal;
+
+/** Ask DGePay now whether this order's online payment went through (the result is saved). */
+function CheckPaymentButton({ orderId }: { orderId: string }) {
+  const [check, { isLoading }] = useCheckOnlinePaymentMutation();
+  const run = async () => {
+    try {
+      const res = await check(orderId).unwrap();
+      const r = res.data;
+      const text =
+        r.outcome === 'paid'
+          ? r.alreadyPaid ? 'Already confirmed as paid.' : 'Paid: the order is now marked paid.'
+          : r.outcome === 'failed'
+            ? 'DGePay says this payment failed. Nothing was paid.'
+            : r.outcome === 'unclear'
+              ? 'DGePay has no final answer yet. It is checked again every 10 minutes.'
+              : 'Could not reach DGePay. Try again in a minute.';
+      if (r.outcome === 'paid') toast.success(text);
+      else toast.info(text, { duration: 5000 });
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not check the payment.'));
+    }
+  };
+  return (
+    <Button onClick={run} disabled={isLoading} size="sm" variant="outline" className="h-9 gap-1.5 border-amber-300 px-3 text-xs font-semibold text-amber-900 hover:bg-amber-50">
+      {isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+      Check payment
+    </Button>
+  );
+}

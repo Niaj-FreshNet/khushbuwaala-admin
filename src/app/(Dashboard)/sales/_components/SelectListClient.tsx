@@ -58,6 +58,7 @@ import { useAuth } from '@/redux/store/hooks/useAuth';
 import { Skeleton } from '@/components/ui/skeleton';
 import SaleDetailsModal from './SaleDetailsModal';
 import SalesInvoice from './SalesInvoice';
+import { OrderMessageButton } from "@/components/admin/OrderMessage";
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
@@ -891,6 +892,7 @@ const SaleListClient = () => {
                 }
                 actions={
                   <>
+                    <OrderMessageButton order={sale} compact />
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="outline" size="sm" className="h-10 flex-1 text-xs">Status</Button>
@@ -963,6 +965,22 @@ const SaleListClient = () => {
                 ) : (
                   <MobileField label="Sold by">{sale.salesman?.name || '—'}</MobileField>
                 )}
+                {sale.consignmentId ? (
+                  <MobileField label="Courier">
+                    {sale.trackingLink ? (
+                      <a href={sale.trackingLink} target="_blank" rel="noreferrer" className="font-mono text-emerald-700 underline">
+                        #{sale.consignmentId}
+                      </a>
+                    ) : (
+                      <span className="font-mono">#{sale.consignmentId}</span>
+                    )}
+                  </MobileField>
+                ) : null}
+                {sale.additionalNotes ? (
+                  <MobileField label="Notes" full>
+                    <span className="whitespace-pre-wrap text-amber-900">{sale.additionalNotes}</span>
+                  </MobileField>
+                ) : null}
               </MobileCard>
             );
           })}
@@ -1065,6 +1083,14 @@ const SaleListClient = () => {
                               <ArrowUpRight className="w-3 h-3" />
                             </Link>
                           )}
+                          {sale.additionalNotes ? (
+                            <span
+                              className="mt-0.5 max-w-[220px] truncate rounded border border-amber-200 bg-amber-50 px-1.5 text-[11px] font-medium text-amber-900"
+                              title={sale.additionalNotes}
+                            >
+                              Note: {sale.additionalNotes}
+                            </span>
+                          ) : null}
                         </div>
                       </TableCell>
 
@@ -1252,6 +1278,7 @@ const SaleListClient = () => {
 
                       <TableCell className="text-right pr-3 align-middle py-3 whitespace-nowrap">
                         <div className="inline-flex justify-end items-center gap-1">
+                          <OrderMessageButton order={sale} compact />
                           {/* Steadfast Courier Integration — ONLY shown for non-showroom / platform orders */}
                           {!isShowroom && !sale.consignmentId ? (
                             <Button

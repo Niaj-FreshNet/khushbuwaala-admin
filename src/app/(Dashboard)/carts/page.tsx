@@ -18,6 +18,7 @@ import {
   Package,
   Loader2,
   Tag,
+  Heart,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -54,8 +55,42 @@ import { useConfirm } from '@/components/admin/ConfirmProvider';
 import { MobileCard, MobileCardList, MobileField } from "@/components/admin/MobileCards";
 import { formatTaka } from '@/lib/money';
 import type { AdminCartItem, CartListQuery } from '@/redux/store/api/cart/cartApi';
+import WishlistsView from "./_components/WishlistsView";
 
+type View = "carts" | "wishlists";
+
+// Website carts (what shoppers put in their bag) and wishlists (what signed-in customers saved).
+// Manual, showroom and wholesale sales are not carts: they are listed under Orders.
 export default function AdminAllCartsPage() {
+  const [view, setView] = useState<View>("carts");
+  return (
+    <div className="w-full min-h-screen bg-gray-50/40 px-2 pt-0.5 pb-2 sm:px-3 space-y-1.5">
+      <div role="tablist" aria-label="Carts or wishlists" className="inline-flex rounded-lg border border-gray-200 bg-white p-1 shadow-2xs">
+        {([
+          ["carts", "Website carts", ShoppingCart],
+          ["wishlists", "Wishlists", Heart],
+        ] as const).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => setView(key)}
+            className={cn(
+              "inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition",
+              view === key ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"
+            )}
+          >
+            <Icon className="h-4 w-4" /> {label}
+          </button>
+        ))}
+      </div>
+      {view === "carts" ? <CartsView /> : <WishlistsView />}
+    </div>
+  );
+}
+
+function CartsView() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [page, setPage] = useState(1);
@@ -63,7 +98,7 @@ export default function AdminAllCartsPage() {
   const limit = 100;
 
   const queryParams = useMemo(() => {
-    const p: CartListQuery = { page, limit };
+    const p: CartListQuery = { page, limit, source: "website" };
     if (statusFilter !== "ALL") p.status = statusFilter;
     if (searchTerm.trim()) p.searchTerm = searchTerm.trim();
     return p;
@@ -138,7 +173,7 @@ export default function AdminAllCartsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50/40 px-2 pt-0.5 pb-2 sm:px-3 sm:pt-0.5 sm:pb-2 space-y-1.5 mt-0">
+    <div className="w-full space-y-1.5">
 
       {/* Top Header & Navigation Bar */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 bg-white px-3 py-1.5 rounded-lg border border-gray-200 shadow-2xs">
@@ -147,8 +182,8 @@ export default function AdminAllCartsPage() {
             <ShoppingCart className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-base font-bold tracking-tight text-gray-900 leading-tight">Cart Pipeline & Bags</h1>
-            <p className="text-[11px] text-gray-500">Monitor live shopper bags, abandoned items, and converted checkouts.</p>
+            <h1 className="text-base font-bold tracking-tight text-gray-900 leading-tight">Website carts</h1>
+            <p className="text-[11px] text-gray-500">What shoppers put in their bag on the website, and which of it they ordered. Manual sales are not included.</p>
           </div>
         </div>
 

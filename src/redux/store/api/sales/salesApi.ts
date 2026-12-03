@@ -21,6 +21,8 @@ export type CreateSalePayload = {
   discount?: number;
   deliveryCharge?: number;
   customerInfo?: { name?: string; phone?: string; address?: string; email?: string; reference?: string };
+  /** Notes for the team, shown on the sale and its invoice details (like an order's notes) */
+  additionalNotes?: string;
 };
 
 /** PATCH /sales/update-sale/:id: any subset of the sale's fields */

@@ -12,7 +12,8 @@ export type AdminCartItem = Omit<OrderLine, 'product' | 'variant'> & {
   updatedAt: string;
 };
 
-export type CartListQuery = { page?: number; limit?: number; status?: string; searchTerm?: string };
+/** source: "website" = shoppers' carts only (default on the backend), "all" = also manual sale lines */
+export type CartListQuery = { page?: number; limit?: number; status?: string; searchTerm?: string; source?: 'website' | 'all' };
 
 // The storefront cart endpoints (add, my cart, change quantity) are not used here; removed 2026-11-23.
 export const cartApi = baseApi.injectEndpoints({
