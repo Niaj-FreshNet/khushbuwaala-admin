@@ -5,9 +5,11 @@ import type {
   AiActionLogEntry,
   AiActionSettings,
   AiActionSettingsView,
+  AiAlert,
   AiBriefing,
   AiBriefingListItem,
   AiExecuteResult,
+  AiPulseView,
   AiTask,
   AiTaskStatus,
 } from '@/types/aiBriefing.types';
@@ -83,6 +85,16 @@ export const aiBriefingApi = baseApi.injectEndpoints({
       transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
       invalidatesTags: ['AiAction'],
     }),
+    getAiPulse: builder.query<AiPulseView, void>({
+      query: () => '/ai/pulse',
+      transformResponse: (res: ApiEnvelope<AiPulseView>) => res.data,
+      providesTags: ['AiPulse'],
+    }),
+    ackAiAlert: builder.mutation<AiAlert, string>({
+      query: (id) => ({ url: `/ai/alerts/${id}/ack`, method: 'POST' }),
+      transformResponse: (res: ApiEnvelope<AiAlert>) => res.data,
+      invalidatesTags: ['AiPulse'],
+    }),
     revertAiAction: builder.mutation<AiAction, string>({
       query: (id) => ({ url: `/ai/actions/${id}/revert`, method: 'POST' }),
       transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
@@ -107,4 +119,6 @@ export const {
   useExecuteAiActionMutation,
   useRejectAiActionMutation,
   useRevertAiActionMutation,
+  useGetAiPulseQuery,
+  useAckAiAlertMutation,
 } = aiBriefingApi;

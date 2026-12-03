@@ -105,3 +105,37 @@ export type AiActionSettings = {
 
 export type AiActionSettingsView = { settings: AiActionSettings; serverOff: boolean; adsReady: boolean };
 export type AiExecuteResult = { action: AiAction; dryRun: boolean };
+
+// The watchdog: a check every 2 hours (11:00 to 23:00 Dhaka) and the alerts it keeps open until they clear.
+export type AiAlertSeverity = 'INFO' | 'WARN' | 'CRITICAL';
+export type AiAlertStatus = 'OPEN' | 'ACKED' | 'CLEARED';
+
+export type AiAlert = {
+  id: string;
+  key: string;
+  code: string;
+  severity: AiAlertSeverity;
+  title: string;
+  detail: string | null;
+  status: AiAlertStatus;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  seenCount: number;
+  ackedByName: string | null;
+  ackedAt: string | null;
+  clearedAt: string | null;
+};
+
+export type AiPulseCheck = {
+  id: string;
+  at: string;
+  day: string;
+  figures: Record<string, string | number | null>;
+  note: string | null;
+  model: string | null;
+  costUsd: number | null;
+  problems: string[] | null;
+  alertCount: number;
+};
+
+export type AiPulseView = { latest: AiPulseCheck | null; alerts: AiAlert[]; cleared: AiAlert[] };

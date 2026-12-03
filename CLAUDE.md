@@ -44,6 +44,10 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 - Only SUPER_ADMIN can approve, reject, undo or change limits; ADMIN sees everything read-only. The backend refuses others too and re-checks every limit on each click. A card with problems cannot be approved. While dry run is on the button runs the checks and changes nothing.
 - API in `aiBriefingApi.ts` (tag `AiAction`; execute and undo also refresh `Expenses`, `Discount`, `Finance`). Open actions poll every 60 s. Types in `src/types/aiBriefing.types.ts`. Never show cost prices here: the backend only names sizes that would sell below cost.
 
+## AI watchdog (Phase 3 stage 2, 2026-12-03)
+- `/ai-briefing` → `_components/AiPulse.tsx`, the "Live watch" box at the top of the page: the latest 2-hourly check (11:00 to 23:00 Dhaka), Haiku's note, open and seen alerts with **Seen it** (ADMIN + SUPER_ADMIN), "Today so far" figures, alerts cleared in the last 24 hours, and a warning when a due check has not arrived.
+- API in `aiBriefingApi.ts`: `getAiPulse` (`/ai/pulse`, tag `AiPulse`, polls every 5 minutes) and `ackAiAlert`. The worker decides every alert and figure; the page shows them as given.
+
 ## Storefront content (2026-11-23)
 - `/storefront` ("Home page content", ADMIN + SUPER_ADMIN): announcement bar, hero banners and home page product rows. API: `src/redux/store/api/storefront/storefrontApi.ts` → backend `/api/storefront/settings`. The backend checks every save and names what is wrong; show its message.
 - Banners (2026-11-24): each picture is previewed in the shop's real banner box. `src/lib/heroShape.ts` is a copy of the storefront rule (`khushbuwaala-frontend/src/lib/storefrontSettings.ts` → `heroBoxShape`): change both together. Advised sizes 1920 × 680 (computers; the box is kept between 2.8:1 and 3.4:1 so the first product row stays on the first screen), 1080 × 1080 (phones).

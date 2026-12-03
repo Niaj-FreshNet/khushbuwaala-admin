@@ -20,6 +20,7 @@ import {
 } from '@/redux/store/api/aiBriefing/aiBriefingApi';
 import type { AiBriefing, AiPostStatus, AiTask } from '@/types/aiBriefing.types';
 import AiActions from './_components/AiActions';
+import AiPulse from './_components/AiPulse';
 
 const dhakaToday = () => new Date(Date.now() + 6 * 3600 * 1000).toISOString().slice(0, 10);
 
@@ -223,6 +224,8 @@ export default function AiBriefingPage() {
           ))}
         </select>
       </div>
+
+      <AiPulse />
 
       <AiActions isSuperAdmin={isSuperAdmin} />
 
