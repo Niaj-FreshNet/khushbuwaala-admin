@@ -202,11 +202,31 @@ export interface IReview {
   updatedAt: string;
 }
 
+/** Bangla text of a product (storefront Bangla pages). Saved separately from the English form. */
+export interface ProductBangla {
+  name: string | null;
+  description: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  aliases: string[];
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+/** What the AI helper returns: a draft for staff to read and edit; nothing is saved by it. */
+export interface ProductBanglaDraft {
+  draft: Omit<ProductBangla, 'updatedAt' | 'updatedBy'> & { note: string | null };
+  model: string;
+  costUsd: number;
+  left: number;
+}
+
 // Response Interfaces
 export interface IProductResponse {
   unit: string;
   id: string;
   name: string;
+  bn?: ProductBangla | null;
   slug: string;
   description: string;
   primaryImage: string;

@@ -1,4 +1,4 @@
-import { IProductQuery, IProductResponse, IProductVariantResponse, ITrendingProduct, StockLog } from "@/types/product.types";
+import { IProductQuery, IProductResponse, IProductVariantResponse, ITrendingProduct, ProductBangla, ProductBanglaDraft, StockLog } from "@/types/product.types";
 import type { ApiEnvelope } from "@/types/api.types";
 import baseApi from "../baseApi";
 
@@ -85,6 +85,17 @@ export const productApi = baseApi.injectEndpoints({
     getProduct: builder.query<ApiResponse<IProductResponse>, string>({
       query: (id) => `/products/get-product/${id}`,
       providesTags: (result, error, id) => [{ type: 'Product', id }],
+    }),
+
+    // Bangla text of a product (ADMIN): saved on its own, separate from the English form
+    saveProductBangla: builder.mutation<ApiEnvelope<ProductBangla | null>, { id: string; body: Omit<ProductBangla, 'updatedAt' | 'updatedBy'> }>({
+      query: ({ id, body }) => ({ url: `/products/bangla/${id}`, method: 'PATCH', body }),
+      invalidatesTags: (result, error, { id }) => [{ type: 'Product', id }],
+    }),
+
+    // AI draft of the Bangla text (ADMIN): returns words only, saves nothing
+    draftProductBangla: builder.mutation<ApiEnvelope<ProductBanglaDraft>, { id: string; note?: string }>({
+      query: ({ id, note }) => ({ url: `/products/bangla/${id}/draft`, method: 'POST', body: note ? { note } : {} }),
     }),
 
     // Update Product (ADMIN)
@@ -177,6 +188,8 @@ export const productApi = baseApi.injectEndpoints({
 // Export hooks for usage in components
 export const {
   useCreateProductMutation,
+  useSaveProductBanglaMutation,
+  useDraftProductBanglaMutation,
   useGetAllProductsQuery,
   useGetAllProductsAdminQuery,
   useGetProductQuery,

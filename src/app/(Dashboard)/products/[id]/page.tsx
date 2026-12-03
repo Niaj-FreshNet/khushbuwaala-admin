@@ -21,6 +21,7 @@ import AddVariantButton from '../_component/AddVariantButton';
 import { PublishedSwitch } from '../_component/PublishedSwitch';
 import { RichDescriptionEditor } from '../_component/RichDescriptionEditor';
 import CategorySizesUpdater from '../_component/CategorySizesUpdater';
+import { BanglaContentSection } from '../_component/BanglaContentSection';
 import { VariantForForm } from '@/types/product.types';
 import { uploadToCloudinary } from '@/lib/helper/uploadToCloudinary';
 import { ImagePlus, X, Sparkles, Layers, Info, Sliders, ShieldCheck, Video, Loader2, SearchCheck, Wand2 } from 'lucide-react';
@@ -754,6 +755,8 @@ const EditProductPage = () => {
           </FormWrapper>
         </CardContent>
       </Card>
+
+      {product && <BanglaContentSection product={product} />}
     </div>
   );
 };
