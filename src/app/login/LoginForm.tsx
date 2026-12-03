@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import Link from 'next/link';
@@ -9,7 +9,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { jwtDecode } from 'jwt-decode';
 import { toast } from 'sonner';
 import { Eye, EyeOff, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
-import Cookies from 'js-cookie';
 
 import { loginSchema } from '@/schemas/auth.schema';
 import { TUser } from '@/types/auth.types';
@@ -17,6 +16,7 @@ import FormInput from '@/components/ReusableUI/FormInput';
 import { useLogInMutation } from '@/redux/store/api/auth/authApi';
 import { setUser } from '@/redux/store/features/auth/authSlice';
 import { apiErrorMessage } from "@/lib/apiError";
+import { renewAccessToken, saveAccessToken } from '@/lib/session';
 
 export default function LoginForm() {
     const searchParams = useSearchParams();
@@ -29,6 +29,38 @@ export default function LoginForm() {
     const rawRedirect = searchParams.get('redirect');
     const redirect = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : null;
     const sessionExpired = searchParams.get('expired') === '1';
+
+    const homeFor = (role?: string) =>
+        role === 'INVESTOR' ? '/investor' : role === 'SALESMAN' ? '/sales/add-sales' : '/';
+
+    // Still signed in underneath (the long-lived cookie)? Then go straight in, no password.
+    const [checkingSession, setCheckingSession] = useState(true);
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            const token = await renewAccessToken();
+            if (cancelled) return;
+            if (token) {
+                try {
+                    const decoded = jwtDecode<TUser>(token);
+                    const role = decoded?.role?.toUpperCase();
+                    if (role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'SALESMAN' || role === 'INVESTOR') {
+                        dispatch(setUser({ user: decoded, accessToken: token }));
+                        router.replace(redirect || homeFor(role));
+                        return;
+                    }
+                } catch {
+                    /* fall through to the form */
+                }
+            }
+            setCheckingSession(false);
+        })();
+        return () => {
+            cancelled = true;
+        };
+        // once, when the page opens
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const methods = useForm<{ email: string; password: string }>({
         resolver: zodResolver(loginSchema),
@@ -58,29 +90,14 @@ export default function LoginForm() {
 
             // Host-only cookie: stays on admin.khushbuwaala.com. (It used to be set for all of
             // .khushbuwaala.com, which sent staff tokens to the shop and the sgtm tag server.)
-            localStorage.setItem('accessToken', accessToken);
-            Cookies.remove('accessToken', { path: '/', domain: '.khushbuwaala.com' });
-            Cookies.set('accessToken', accessToken, {
-                path: '/',
-                secure: window.location.protocol === 'https:',
-                sameSite: 'lax'
-            });
+            saveAccessToken(accessToken);
 
             dispatch(setUser({ user: decoded, accessToken }));
 
             toast.success(`Welcome back, ${role.replace('_', ' ')}!`, { duration: 1000 });
 
             // 🎯 Role-based redirection path logic
-            let targetPath = redirect;
-            if (!targetPath) {
-                if (role === 'INVESTOR') {
-                    targetPath = '/investor';
-                } else if (role === 'SALESMAN') {
-                    targetPath = '/sales/add-sales';
-                } else {
-                    targetPath = '/'; // Admin / Super Admin default overview
-                }
-            }
+            const targetPath = redirect || homeFor(role);
 
             router.push(targetPath);
             router.refresh();
@@ -113,6 +130,12 @@ export default function LoginForm() {
                         </p>
                     )}
 
+                    {checkingSession ? (
+                        <div role="status" className="flex flex-col items-center gap-2 py-10 text-sm text-stone-500">
+                            <Loader2 className="h-6 w-6 animate-spin text-emerald-700" />
+                            Signing you in…
+                        </div>
+                    ) : (
                     <FormProvider {...methods}>
                         <form
                             onSubmit={methods.handleSubmit(handleSubmit)}
@@ -179,6 +202,7 @@ export default function LoginForm() {
                             </button>
                         </form>
                     </FormProvider>
+                    )}
 
                     {/* Footer / Sign Up Option */}
                     <div className="mt-8 pt-6 border-t border-stone-100 text-center">

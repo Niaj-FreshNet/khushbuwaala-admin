@@ -70,20 +70,19 @@ export function proxy(request: NextRequest) {
 
   if (isProtectedRoute) {
     if (!token) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      // the sign-in page first tries to renew the session silently, then comes back here
+      const login = new URL("/login", request.url);
+      login.searchParams.set("redirect", currentPath + request.nextUrl.search);
+      return NextResponse.redirect(login);
     }
 
     try {
       const userInfo = jwtDecode<DecodedToken>(token);
 
-      // Token expired -> redirect to login
-      if (userInfo.exp && userInfo.exp * 1000 < Date.now()) {
-        const response = NextResponse.redirect(new URL("/login", request.url));
-        // Force delete cookies on the redirect response
-        response.cookies.delete("accessToken");
-        response.cookies.delete("access_token");
-        return response;
-      }
+      // An expired pass is let through: the page renews it silently with the long-lived
+      // cookie (baseApi), and only if that fails does it go to the sign-in page. (Sending people
+      // to the sign-in page here made them type their password every 3 days.) Every API call
+      // is still checked by the backend, so nothing is shown without a valid pass.
 
       const role = userInfo.role?.toUpperCase();
       if (role !== "SUPER_ADMIN" && role !== "ADMIN" && role !== 'SALESMAN' && role !== 'INVESTOR') {

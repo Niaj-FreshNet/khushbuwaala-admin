@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query";
-import Cookies from "js-cookie";
 import { logout, setAccessToken } from "../features/auth/authSlice";
+import { clearAccessToken, saveAccessToken } from "@/lib/session";
 
 const rawBaseQuery = fetchBaseQuery({
   // baseUrl: "http://localhost:7302/api",
@@ -29,22 +29,8 @@ const rawBaseQuery = fetchBaseQuery({
 // really is over: clear it and go to the login page instead of showing "failed to load".
 let refreshInFlight: Promise<string | null> | null = null;
 
-const saveAccessToken = (token: string) => {
-  localStorage.setItem("accessToken", token);
-  // Host-only (admin subdomain); also clear any old site-wide copy.
-  Cookies.remove("accessToken", { path: "/", domain: ".khushbuwaala.com" });
-  Cookies.set("accessToken", token, {
-    path: "/",
-    secure: window.location.protocol === "https:",
-    sameSite: "lax",
-  });
-};
-
 const endSession = () => {
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("refreshToken");
-  Cookies.remove("accessToken", { path: "/" });
-  Cookies.remove("accessToken", { path: "/", domain: ".khushbuwaala.com" });
+  clearAccessToken();
   if (!window.location.pathname.startsWith("/login")) {
     const back = encodeURIComponent(window.location.pathname + window.location.search);
     window.location.replace(`/login?expired=1&redirect=${back}`);
