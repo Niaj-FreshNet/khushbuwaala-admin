@@ -70,3 +70,9 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 ## Storefront content (2026-11-23)
 - `/storefront` ("Home page content", ADMIN + SUPER_ADMIN): announcement bar, hero banners and home page product rows. API: `src/redux/store/api/storefront/storefrontApi.ts` → backend `/api/storefront/settings`. The backend checks every save and names what is wrong; show its message.
 - Banners (2026-11-24): each picture is previewed in the shop's real banner box. `src/lib/heroShape.ts` is a copy of the storefront rule (`khushbuwaala-frontend/src/lib/storefrontSettings.ts` → `heroBoxShape`): change both together. Advised sizes 1920 × 680 (computers; the box is kept between 2.8:1 and 3.4:1 so the first product row stays on the first screen), 1080 × 1080 (phones).
+
+## Customer messages (2026-12-04)
+- `/messages` (ADMIN + SUPER_ADMIN; gated in `src/proxy.ts`), tabs in the address (`?tab=`): Outbox (one-click WhatsApp/SMS marks the row sent; `?campaign=` filters one promotion), Templates (`?template=<key>` opens the editor: variables, live preview, test send, back to default), Automations, Promotions (starting one is SUPER_ADMIN only), Settings (shop details, review links, channel status, no-offers list). Files in `src/app/(Dashboard)/messages/_components/`.
+- API `src/redux/store/api/messages/messagesApi.ts` (tag `Messages`), types `src/types/messages.types.ts`.
+- `components/admin/OrderMessage.tsx` takes its texts from the saved templates (falls back to the two built-in ones) and records each send in the order's history.
+- Records show their short number as `#100234` (`ref`); search accepts it with or without `#`.
