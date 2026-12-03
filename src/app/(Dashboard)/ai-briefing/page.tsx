@@ -4,7 +4,7 @@
 // Wide screens (xl): the briefing on the left, the live watch and actions in a rail on the right.
 import Link from 'next/link';
 import { useState } from 'react';
-import { Activity, ClipboardList, Megaphone, MessageSquare, PhoneCall, Sparkles, Zap } from 'lucide-react';
+import { Activity, ClipboardList, Inbox, Megaphone, MessageSquare, PhoneCall, Sparkles, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -120,13 +120,20 @@ export default function AiBriefingPage() {
           </h1>
           <p className="text-sm text-gray-500">{prettyDay(today)} · alerts every 2 hours, briefing every morning</p>
         </div>
-        {isSuperAdmin && (
-          <Button asChild size="sm" className="shrink-0">
-            <Link href="/ai-briefing/chat">
-              <MessageSquare className="h-4 w-4" /> Ask the AI
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href="/ai-briefing/inbox">
+              <Inbox className="h-4 w-4" /> Inbox
             </Link>
           </Button>
-        )}
+          {isSuperAdmin && (
+            <Button asChild size="sm">
+              <Link href="/ai-briefing/chat">
+                <MessageSquare className="h-4 w-4" /> Ask the AI
+              </Link>
+            </Button>
+          )}
+        </div>
       </header>
 
       <Glance tiles={tiles} />

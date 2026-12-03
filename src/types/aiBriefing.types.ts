@@ -245,3 +245,50 @@ export type AiChatUsage = { day: string; spentUsd: number; capUsd: number; answe
 export type AiChatList = { chats: AiChatSummary[]; usage: AiChatUsage };
 export type AiChatView = { chat: { id: string; title: string; costUsd: number; updatedAt: string }; messages: AiChatMessage[] };
 export type AiChatSent = { chat: { id: string; title: string }; messages: AiChatMessage[]; usage: AiChatUsage };
+
+// ---- AI inbox (Phase 3 stage 5): Messenger and Instagram chats
+
+export type InboxPlatform = 'messenger' | 'instagram';
+export type InboxState = 'WAITING' | 'MISSED' | 'ANSWERED';
+export type InboxItem = {
+  id: string;
+  platform: InboxPlatform;
+  customer: string;
+  lastAt: string;
+  lastFromCustomer: boolean;
+  preview: string;
+  waitingMinutes: number | null;
+  /** Minutes left in Meta's 24-hour reply window (0 = closed, null = unknown). */
+  windowLeftMinutes: number | null;
+  state: InboxState;
+  unread: number | null;
+  tags: string[];
+};
+export type InboxSettings = { sendEnabled: boolean; facts: string };
+export type InboxUsage = { spentUsd: number; capUsd: number; drafts: number; maxDrafts: number; ready: boolean };
+export type InboxView = {
+  items: InboxItem[];
+  counts: { waiting: number; waitingOverAnHour: number; closingSoon: number; missed: number };
+  errors: string[];
+  readAt: string;
+  pageId: string;
+  settings: InboxSettings;
+  canSend: boolean;
+  usage: InboxUsage;
+};
+export type InboxMessage = { id: string; at: string; fromCustomer: boolean; text: string; attachments: string[] };
+export type InboxDraft = { id: string; text: string; note: string | null; lastMessageId: string | null; at: string; costUsd: number; stale: boolean };
+export type InboxReplyRow = { id: string; text: string; status: 'SENDING' | 'SENT' | 'FAILED'; error?: string | null; byName: string | null; at: string };
+export type InboxThread = {
+  id: string;
+  platform: InboxPlatform;
+  customer: string;
+  state: InboxState;
+  windowLeftMinutes: number | null;
+  tags: string[];
+  /** Oldest first. */
+  messages: InboxMessage[];
+  draft: InboxDraft | null;
+  replies: InboxReplyRow[];
+  canSend: boolean;
+};

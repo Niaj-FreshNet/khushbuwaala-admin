@@ -23,6 +23,7 @@ import {
   Settings,
   Truck,
   Sparkles,
+  Inbox,
   MessageSquare,
 } from "lucide-react";
 
@@ -60,6 +61,13 @@ export const navLinks: NavLink[] = [
     name: "AI Daily Briefing",
     href: "/ai-briefing",
     icon: Sparkles,
+    roles: ["ADMIN", "SUPER_ADMIN"],
+  },
+  {
+    // Messenger and Instagram chats waiting for a reply, with an AI draft; only the Super Admin sends from here
+    name: "Inbox",
+    href: "/ai-briefing/inbox",
+    icon: Inbox,
     roles: ["ADMIN", "SUPER_ADMIN"],
   },
   {

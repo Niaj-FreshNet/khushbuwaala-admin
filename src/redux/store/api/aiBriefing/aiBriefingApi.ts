@@ -18,6 +18,12 @@ import type {
   GrowthKind,
   GrowthSettings,
   GrowthView,
+  InboxDraft,
+  InboxPlatform,
+  InboxSettings,
+  InboxThread,
+  InboxUsage,
+  InboxView,
 } from '@/types/aiBriefing.types';
 
 // An executed action can add an expense, change a discount or the finance figures.
@@ -132,6 +138,48 @@ export const aiBriefingApi = baseApi.injectEndpoints({
       transformResponse: (res: ApiEnvelope<AiChatSent>) => res.data,
       invalidatesTags: ['AiChat', 'AiAction'],
     }),
+    // AI inbox (stage 5). Reading the queue asks Meta; `fresh` skips the server's 45-second copy.
+    getAiInbox: builder.query<InboxView, { fresh?: boolean } | void>({
+      query: (arg) => `/ai/inbox${arg && arg.fresh ? '?fresh=1' : ''}`,
+      transformResponse: (res: ApiEnvelope<InboxView>) => res.data,
+      providesTags: ['AiInbox'],
+    }),
+    getAiInboxThread: builder.query<InboxThread, { id: string; platform: InboxPlatform }>({
+      query: ({ id, platform }) => `/ai/inbox/${encodeURIComponent(id)}?platform=${platform}`,
+      transformResponse: (res: ApiEnvelope<InboxThread>) => res.data,
+      providesTags: ['AiInbox'],
+    }),
+    // A new draft is put into the open chat without asking Meta again.
+    draftAiInboxReply: builder.mutation<{ draft: InboxDraft; usage: InboxUsage }, { id: string; platform: InboxPlatform }>({
+      query: ({ id, platform }) => ({ url: `/ai/inbox/${encodeURIComponent(id)}/draft`, method: 'POST', body: { platform } }),
+      transformResponse: (res: ApiEnvelope<{ draft: InboxDraft; usage: InboxUsage }>) => res.data,
+      async onQueryStarted({ id, platform }, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(
+            aiBriefingApi.util.updateQueryData('getAiInboxThread', { id, platform }, (t) => {
+              t.draft = data.draft;
+            }),
+          );
+          dispatch(
+            aiBriefingApi.util.updateQueryData('getAiInbox', undefined, (v) => {
+              v.usage = data.usage;
+            }),
+          );
+        } catch {
+          // the page shows the error
+        }
+      },
+    }),
+    sendAiInboxReply: builder.mutation<unknown, { id: string; platform: InboxPlatform; text: string; draftId?: string }>({
+      query: ({ id, ...body }) => ({ url: `/ai/inbox/${encodeURIComponent(id)}/reply`, method: 'POST', body }),
+      invalidatesTags: ['AiInbox'],
+    }),
+    saveAiInboxSettings: builder.mutation<InboxSettings, Partial<InboxSettings>>({
+      query: (body) => ({ url: '/ai/inbox/settings', method: 'PATCH', body }),
+      transformResponse: (res: ApiEnvelope<InboxSettings>) => res.data,
+      invalidatesTags: ['AiInbox'],
+    }),
     revertAiAction: builder.mutation<AiAction, string>({
       query: (id) => ({ url: `/ai/actions/${id}/revert`, method: 'POST' }),
       transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
@@ -164,4 +212,10 @@ export const {
   useGetAiChatsQuery,
   useGetAiChatQuery,
   useSendAiChatMutation,
+  useGetAiInboxQuery,
+  useLazyGetAiInboxQuery,
+  useGetAiInboxThreadQuery,
+  useDraftAiInboxReplyMutation,
+  useSendAiInboxReplyMutation,
+  useSaveAiInboxSettingsMutation,
 } = aiBriefingApi;
