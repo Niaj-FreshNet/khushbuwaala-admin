@@ -8,6 +8,9 @@ import type {
   AiAlert,
   AiBriefing,
   AiBriefingListItem,
+  AiChatList,
+  AiChatSent,
+  AiChatView,
   AiExecuteResult,
   AiPulseView,
   AiTask,
@@ -113,6 +116,22 @@ export const aiBriefingApi = baseApi.injectEndpoints({
       transformResponse: (res: ApiEnvelope<GrowthSettings>) => res.data,
       invalidatesTags: ['AiGrowth'],
     }),
+    getAiChats: builder.query<AiChatList, void>({
+      query: () => '/ai/chats',
+      transformResponse: (res: ApiEnvelope<AiChatList>) => res.data,
+      providesTags: ['AiChat'],
+    }),
+    getAiChat: builder.query<AiChatView, string>({
+      query: (id) => `/ai/chats/${id}`,
+      transformResponse: (res: ApiEnvelope<AiChatView>) => res.data,
+      providesTags: ['AiChat', 'AiAction'],
+    }),
+    // An answer may propose action cards, so the actions list refreshes too.
+    sendAiChat: builder.mutation<AiChatSent, { chatId?: string; text: string }>({
+      query: (body) => ({ url: '/ai/chats/messages', method: 'POST', body }),
+      transformResponse: (res: ApiEnvelope<AiChatSent>) => res.data,
+      invalidatesTags: ['AiChat', 'AiAction'],
+    }),
     revertAiAction: builder.mutation<AiAction, string>({
       query: (id) => ({ url: `/ai/actions/${id}/revert`, method: 'POST' }),
       transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
@@ -142,4 +161,7 @@ export const {
   useGetAiGrowthQuery,
   useAddGrowthFollowUpMutation,
   useSaveGrowthSettingsMutation,
+  useGetAiChatsQuery,
+  useGetAiChatQuery,
+  useSendAiChatMutation,
 } = aiBriefingApi;

@@ -23,6 +23,7 @@ import {
   Settings,
   Truck,
   Sparkles,
+  MessageSquare,
 } from "lucide-react";
 
 import { MdCategory, MdReviews } from "react-icons/md";
@@ -60,6 +61,13 @@ export const navLinks: NavLink[] = [
     href: "/ai-briefing",
     icon: Sparkles,
     roles: ["ADMIN", "SUPER_ADMIN"],
+  },
+  {
+    // Ask the AI about the business; it can only propose changes as action cards
+    name: "Ask the AI",
+    href: "/ai-briefing/chat",
+    icon: MessageSquare,
+    roles: ["SUPER_ADMIN"],
   },
 
   // ================= POS & SALES =================

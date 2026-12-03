@@ -57,6 +57,11 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 - `_components/Growth.tsx`, under the briefing in the left column: four tabs. **Calls** (unbooked website orders by age, with Call, WhatsApp with the confirmation message, Book courier and Cancel order behind a confirm, and outcome pills), **Refills** (WhatsApp with the refill message, then "Yes, mark sent" in the toast), **Restock** (amounts per product, a copyable list per supplier) and **Bundles** (idea cards: price, saving, margin for Super Admin; Copy / Keep / Dismiss). Settings (Super Admin) open in a Sheet.
 - API in `aiBriefingApi.ts`: `getAiGrowth` (tag `AiGrowth`, also refreshed by `Order`), `addGrowthFollowUp`, `saveGrowthSettings`. Nothing on this page sends a message: WhatsApp links only open the chat with the text filled in.
 
+## Ask the AI (Phase 3 stage 4, 2026-12-03)
+- `/ai-briefing/chat` (`chat/page.tsx`), Super Admin only (sidebar "Ask the AI", and a button in the AI Daily Briefing header). Chat list on the left from `lg`, in a left Sheet on phones; the open chat is kept in the address (`?c=<id>`). Starter questions in English and Bangla; Enter sends, Shift+Enter is a new line, and Enter never sends while a Bangla keyboard is still composing.
+- Answers are shown with a small built-in formatter (bold, "- " and "1. " lists; no HTML). Cards an answer proposed link to `/ai-briefing#actions` with their live status; nothing changes until Approve there. Today's spending shows as "Today $x of $cap".
+- API in `aiBriefingApi.ts`: `getAiChats` (list + usage), `getAiChat`, `sendAiChat` (invalidates `AiChat` and `AiAction`).
+
 ## Storefront content (2026-11-23)
 - `/storefront` ("Home page content", ADMIN + SUPER_ADMIN): announcement bar, hero banners and home page product rows. API: `src/redux/store/api/storefront/storefrontApi.ts` → backend `/api/storefront/settings`. The backend checks every save and names what is wrong; show its message.
 - Banners (2026-11-24): each picture is previewed in the shop's real banner box. `src/lib/heroShape.ts` is a copy of the storefront rule (`khushbuwaala-frontend/src/lib/storefrontSettings.ts` → `heroBoxShape`): change both together. Advised sizes 1920 × 680 (computers; the box is kept between 2.8:1 and 3.4:1 so the first product row stays on the first screen), 1080 × 1080 (phones).

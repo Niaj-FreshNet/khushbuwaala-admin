@@ -227,3 +227,21 @@ export type GrowthView = {
   restock: { coverDays: number; leadDays: number; rows: GrowthRestock[]; supplierText: string };
   bundles: { percent: number; rows: GrowthBundle[] };
 };
+
+// ---------------------------------------------------------------- AI chat (Phase 3 stage 4, Super Admin only)
+
+export type AiChatCard = { id: string; title: string; status: AiActionStatus; risk: string };
+export type AiChatMessage = {
+  id: string;
+  role: 'USER' | 'ASSISTANT';
+  text: string;
+  tools: string[];
+  costUsd: number | null;
+  at: string;
+  cards: AiChatCard[];
+};
+export type AiChatSummary = { id: string; title: string; updatedAt: string; costUsd: number };
+export type AiChatUsage = { day: string; spentUsd: number; capUsd: number; answers: number; maxAnswers: number; model: string; off: boolean; ready: boolean };
+export type AiChatList = { chats: AiChatSummary[]; usage: AiChatUsage };
+export type AiChatView = { chat: { id: string; title: string; costUsd: number; updatedAt: string }; messages: AiChatMessage[] };
+export type AiChatSent = { chat: { id: string; title: string }; messages: AiChatMessage[]; usage: AiChatUsage };
