@@ -139,7 +139,6 @@ function CustomUnitAdder({ addToOptions }: { addToOptions: (val: string) => void
                         addToOptions(val);
                         setValue('unit', val, { shouldDirty: true, shouldValidate: true });
                         setCustomUnit('');
-                        toast.success('Unit selected');
                     }}
                 >
                     Add
@@ -190,7 +189,6 @@ export default function CategoryList() {
     const togglePublished = async (id: string, checked: boolean) => {
         try {
             await updateCategory({ id, updatedData: { published: checked } }).unwrap();
-            toast.success('Status updated successfully');
         } catch {
             toast.error('Failed to update status');
         }

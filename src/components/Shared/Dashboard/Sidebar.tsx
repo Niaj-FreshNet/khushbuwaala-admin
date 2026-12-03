@@ -5,7 +5,6 @@ import MainNavLink from "./MainNavLink";
 import { NavLink } from "@/types/navlink.types";
 import { useDispatch } from "react-redux";
 import { LogOut } from "lucide-react";
-import { toast } from "sonner";
 import { useAuth } from "@/redux/store/hooks/useAuth";
 import { useLogoutMutation } from "@/redux/store/api/auth/authApi";
 import { navLinks } from "@/config/navLink";
@@ -82,7 +81,6 @@ export default function SideBar({
     try { await logoutApi({}).unwrap(); } catch (error) { console.error("Backend logout failed", error); }
     finally {
       dispatch(logout());
-      toast.success("Logged out successfully!");
       setTimeout(() => { window.location.replace("/login"); }, 100);
     }
   };

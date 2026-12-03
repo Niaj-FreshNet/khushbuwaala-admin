@@ -94,7 +94,6 @@ export default function LoginForm() {
 
             dispatch(setUser({ user: decoded, accessToken }));
 
-            toast.success(`Welcome back, ${role.replace('_', ' ')}!`, { duration: 1000 });
 
             // 🎯 Role-based redirection path logic
             const targetPath = redirect || homeFor(role);

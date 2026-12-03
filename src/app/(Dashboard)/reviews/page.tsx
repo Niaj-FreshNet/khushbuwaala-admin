@@ -106,7 +106,6 @@ const ReviewList = () => {
   const handleTogglePublish = async (checked: boolean, review: ReviewData) => {
     try {
       await publishReview(review.id).unwrap();
-      toast.success(`Review ${checked ? 'published' : 'unpublished'} successfully`);
     } catch {
       toast.error('Failed to update publish status');
     }

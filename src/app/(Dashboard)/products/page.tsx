@@ -141,7 +141,6 @@ const ProductList = () => {
         id: productId,
         payload: { published: checked },
       }).unwrap();
-      toast.success('Product status updated successfully!');
     } catch {
       toast.error('Failed to update product status');
     }

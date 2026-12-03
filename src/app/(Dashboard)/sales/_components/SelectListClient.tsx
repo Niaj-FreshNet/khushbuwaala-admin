@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
   Table,
@@ -60,6 +60,10 @@ import SaleDetailsModal from './SaleDetailsModal';
 import SalesInvoice from './SalesInvoice';
 import { OrderMessageButton } from "@/components/admin/OrderMessage";
 import { cn } from '@/lib/utils';
+import { thisMonthRange, useUrlParam } from '@/lib/useUrlParam';
+
+// the default date range, worked out once when the page opens
+const DEFAULT_RANGE = thisMonthRange();
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   AlertDialog,
@@ -105,36 +109,24 @@ const SaleListClient = () => {
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
-  const [searchTerm, setSearchTerm] = useState('');
+  // Every filter is kept in the page address (refresh, bookmark or share a link: same view).
+  // /sales?q=<invoice> (links from the dashboard) opens the list searched for that sale.
+  const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
   const debouncedSearch = useDebouncedValue(searchTerm, 350);
 
-  // /sales?q=<invoice> (links from the dashboard) opens the list searched for that sale
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('q');
-    if (q) setSearchTerm(q);
-  }, []);
+  const [page, setPage] = useUrlParam<number>('page', 1);
+  const [limit, setLimit] = useUrlParam<number>('limit', 20);
 
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState<number>(20);
-
-  const [status, setStatus] = useState<'ALL' | (typeof STATUS_OPTIONS)[number]>('ALL');
-  const [payment, setPayment] = useState<(typeof PAYMENT_OPTIONS)[number]>('ALL');
-  const [method, setMethod] = useState<(typeof METHOD_OPTIONS)[number]['value']>('ALL');
-  const [platformFilter, setPlatformFilter] = useState<string>('ALL');
+  const [status, setStatus] = useUrlParam<'ALL' | (typeof STATUS_OPTIONS)[number]>('status', 'ALL');
+  const [payment, setPayment] = useUrlParam<(typeof PAYMENT_OPTIONS)[number]>('payment', 'ALL');
+  const [method, setMethod] = useUrlParam<(typeof METHOD_OPTIONS)[number]['value']>('method', 'ALL');
+  const [platformFilter, setPlatformFilter] = useUrlParam<string>('platform', 'ALL');
 
   const [showFilters, setShowFilters] = useState(false);
-  const [datePreset, setDatePreset] = useState<string>('THIS_MONTH');
+  const [datePreset, setDatePreset] = useUrlParam<string>('period', 'THIS_MONTH');
 
-  const [dateFrom, setDateFrom] = useState<string>(() => {
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    return `${firstDay.getFullYear()}-${String(firstDay.getMonth() + 1).padStart(2, '0')}-${String(firstDay.getDate()).padStart(2, '0')}`;
-  });
-
-  const [dateTo, setDateTo] = useState<string>(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  });
+  const [dateFrom, setDateFrom] = useUrlParam<string>('from', DEFAULT_RANGE.from);
+  const [dateTo, setDateTo] = useUrlParam<string>('to', DEFAULT_RANGE.to);
 
   const [selectedSaleId, setSelectedSaleId] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -147,8 +139,8 @@ const SaleListClient = () => {
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
   const [selectedSaleIds, setSelectedSaleIds] = useState<string[]>([]);
 
-  const [sortField, setSortField] = useState<SortField>('orderTime');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+  const [sortField, setSortField] = useUrlParam<SortField>('sort', 'orderTime');
+  const [sortOrder, setSortOrder] = useUrlParam<SortOrder>('dir', 'desc');
 
   const [editingSaleId, setEditingSaleId] = useState<string | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -161,7 +153,7 @@ const SaleListClient = () => {
 
   const [backfillCosts, { isLoading: isBackfilling }] = useBackfillHistoricalCostsMutation();
 
-  const handleDatePresetChange = (preset: string) => {
+  const handleDatePresetChange = useCallback((preset: string) => {
     setDatePreset(preset);
     const now = new Date();
 
@@ -203,7 +195,7 @@ const SaleListClient = () => {
     }
 
     setPage(1);
-  };
+  }, [setDatePreset, setDateFrom, setDateTo, setPage]);
 
   const queryArgs = useMemo(() => {
     const args: OrderListQuery = {
@@ -270,7 +262,6 @@ const SaleListClient = () => {
 
   const handleManualRefresh = () => {
     refetch();
-    toast.success('Sales data refreshed successfully!', { duration: 1000 });
   };
 
   const allSales: Sale[] = useMemo(() => data?.data || [], [data]);
@@ -335,8 +326,7 @@ const SaleListClient = () => {
     if (extra === null) return; // closed the question: change nothing
     try {
       const res = await updateSale({ id: sale.id, status: nextStatus, ...(extra || {}) }).unwrap();
-      if (res?.success) toast.success(`Sale marked as ${nextStatus}`);
-      else toast.error('Failed to update sale status');
+      if (!res?.success) toast.error('Failed to update sale status');
     } catch {
       toast.error('Error updating sale status');
     }
@@ -481,7 +471,7 @@ const SaleListClient = () => {
       });
     }
     return chips;
-  }, [debouncedSearch, status, payment, method, datePreset, dateFrom, dateTo]);
+  }, [debouncedSearch, status, payment, method, datePreset, dateFrom, dateTo, handleDatePresetChange, setDateFrom, setDateTo, setMethod, setPage, setPayment, setSearchTerm, setStatus]);
 
   const clearAll = () => {
     setSearchTerm('');

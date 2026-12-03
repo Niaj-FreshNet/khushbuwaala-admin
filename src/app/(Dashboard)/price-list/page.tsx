@@ -1173,7 +1173,6 @@ export default function DedicatedPriceListPage() {
         setFilters({ ...EMPTY_FILTERS, ...(pr.filters || {}) });
         if (pr.density) setDensity(pr.density);
         setSelected(new Set()); setActive(null); setEditing(null);
-        toast.success(`Preset: ${pr.name}`);
     };
     const savePreset = () => {
         const name = presetName.trim();
@@ -1495,7 +1494,7 @@ export default function DedicatedPriceListPage() {
                                 ))}
                             </div>
                         </Popover>
-                        <button onClick={() => { setOverrides({}); refetch(); toast.success('Synced with server'); }} className="font-bold text-[var(--kw-accent)] hover:underline inline-flex items-center gap-1"><RotateCcw className="w-3 h-3" /> Sync</button>
+                        <button onClick={() => { setOverrides({}); refetch(); }} className="font-bold text-[var(--kw-accent)] hover:underline inline-flex items-center gap-1"><RotateCcw className="w-3 h-3" /> Sync</button>
                     </span>
                 </div>
 

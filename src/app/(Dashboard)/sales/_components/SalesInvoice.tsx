@@ -204,7 +204,6 @@ export default function SalesInvoice({ sale, visible, onClose }: SalesInvoicePro
             pdf.addImage(imgData, "JPEG", margin, margin, imgWidth, finalHeight);
             pdf.save(`Invoice-${invoiceNo}.pdf`);
 
-            toast.success("Sales Invoice PDF downloaded");
         } catch (err) {
             console.error("PDF generation failed:", err);
             toast.error("Failed to generate PDF");

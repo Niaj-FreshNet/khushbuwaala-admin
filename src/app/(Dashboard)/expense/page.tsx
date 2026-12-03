@@ -201,7 +201,6 @@ const ExpenseListPage = () => {
 
   const handleManualRefresh = () => {
     refetch();
-    toast.success('Expense data refreshed successfully!', { duration: 1000 });
   };
 
   const allExpenses: Expense[] = useMemo(() => data?.data?.data || [], [data]);
@@ -260,8 +259,7 @@ const ExpenseListPage = () => {
   const handleUpdateStatus = async (id: string, nextStatus: ExpenseStatus) => {
     try {
       const res = await updateExpense({ id, status: nextStatus }).unwrap();
-      if (res?.success) toast.success(`Expense marked as ${nextStatus}`);
-      else toast.error('Failed to update expense status');
+      if (!res?.success) toast.error('Failed to update expense status');
     } catch {
       toast.error('Error updating expense status');
     }

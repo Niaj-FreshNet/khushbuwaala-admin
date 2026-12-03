@@ -1,7 +1,7 @@
 // File: components/OrderList.tsx
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import Link from "next/link";
 import { IOrderData } from "@/redux/store/api/order/ordersApi";
 import { isOrderStatus, orderDisplayLines } from "@/types/order.types";
@@ -83,6 +83,7 @@ import { useSendOrderToSteadfastMutation } from "@/redux/store/api/steadfast/ste
 import { useAuth } from "@/redux/store/hooks/useAuth";
 import { useBackfillHistoricalCostsMutation } from "@/redux/store/api/finance/financeApi";
 import EditOrderModal from "./EditOrderModal";
+import { thisMonthRange, useUrlParam } from "@/lib/useUrlParam";
 import { OrderMessageButton } from "@/components/admin/OrderMessage";
 import SaleDetailsModal from "../../sales/_components/SaleDetailsModal";
 import EditSaleModal from "../../sales/_components/EditSaleModal";
@@ -248,6 +249,8 @@ function ProductPicker({
 
 /** Website orders only (as before), or everything: website orders and manual sales together. */
 export type OrderScope = "WEBSITE" | "ALL";
+// the default date range, worked out once when the page opens
+const DEFAULT_RANGE = thisMonthRange();
 const isManual = (o: { orderSource?: string | null }) => String(o.orderSource || "WEBSITE").toUpperCase() !== "WEBSITE";
 const SOURCE_LABEL: Record<string, string> = { SHOWROOM: "Showroom", MANUAL: "Manual", WHOLESALE: "Wholesale" };
 
@@ -258,36 +261,23 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
   const [editingSaleId, setEditingSaleId] = useState<string | null>(null);
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
-  const [searchTerm, setSearchTerm] = useState("");
+  // Every filter is kept in the page address (refresh, bookmark or share a link: same view).
+  const [searchTerm, setSearchTerm] = useUrlParam<string>("q", "");
   const debouncedSearch = useDebouncedValue(searchTerm, 350);
 
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState<number>(20);
+  const [page, setPage] = useUrlParam<number>("page", 1);
+  const [limit, setLimit] = useUrlParam<number>("limit", 20);
 
-  const [status, setStatus] = useState<"ALL" | (typeof STATUS_OPTIONS)[number]>("ALL");
-  const [payment, setPayment] = useState<(typeof PAYMENT_OPTIONS)[number]>("ALL");
-  const [method, setMethod] = useState<(typeof METHOD_OPTIONS)[number]["value"]>("ALL");
-  const [activeTab, setActiveTab] = useState<"all" | "pending_online">("all");
+  const [status, setStatus] = useUrlParam<"ALL" | (typeof STATUS_OPTIONS)[number]>("status", "ALL");
+  const [payment, setPayment] = useUrlParam<(typeof PAYMENT_OPTIONS)[number]>("payment", "ALL");
+  const [method, setMethod] = useUrlParam<(typeof METHOD_OPTIONS)[number]["value"]>("method", "ALL");
+  const [activeTab, setActiveTab] = useUrlParam<"all" | "pending_online">("view", "all");
 
   const [showFilters, setShowFilters] = useState(false);
-  const [datePreset, setDatePreset] = useState<string>("THIS_MONTH");
+  const [datePreset, setDatePreset] = useUrlParam<string>("period", "THIS_MONTH");
 
-  const [dateFrom, setDateFrom] = useState<string>(() => {
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    const year = firstDay.getFullYear();
-    const month = String(firstDay.getMonth() + 1).padStart(2, "0");
-    const day = String(firstDay.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  });
-
-  const [dateTo, setDateTo] = useState<string>(() => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  });
+  const [dateFrom, setDateFrom] = useUrlParam<string>("from", DEFAULT_RANGE.from);
+  const [dateTo, setDateTo] = useUrlParam<string>("to", DEFAULT_RANGE.to);
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -301,12 +291,12 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
 
-  const [sortField, setSortField] = useState<SortField>("orderTime");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
+  const [sortField, setSortField] = useUrlParam<SortField>("sort", "orderTime");
+  const [sortOrder, setSortOrder] = useUrlParam<SortOrder>("dir", "desc");
 
-  const [productId, setProductId] = useState<string>("");
+  const [productId, setProductId] = useUrlParam<string>("product", "");
   const [productQ, setProductQ] = useState<string>("");
-  const [selectedProductName, setSelectedProductName] = useState<string>("");
+  const [selectedProductName, setSelectedProductName] = useUrlParam<string>("productName", "");
 
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -315,7 +305,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
   const [profitEditorOrder, setProfitEditorOrder] = useState<Order | null>(null);
   const [isProfitEditorVisible, setIsProfitEditorVisible] = useState(false);
 
-  const handleDatePresetChange = (preset: string) => {
+  const handleDatePresetChange = useCallback((preset: string) => {
     setDatePreset(preset);
     const now = new Date();
 
@@ -357,7 +347,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
     }
 
     setPage(1);
-  };
+  }, [setDatePreset, setDateFrom, setDateTo, setPage]);
 
   const queryArgs = useMemo(() => {
     const args: OrderListQuery = {
@@ -409,7 +399,6 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
 
   const handleManualRefresh = () => {
     refetch();
-    toast.success("Orders data refreshed successfully!", { duration: 1000 });
   };
 
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
@@ -505,8 +494,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
     try {
       setUpdatingStatusId(id);
       const res = await updateOrderStatus({ id, status: nextStatus, ...(extra || {}) }).unwrap();
-      if (res?.success) toast.success(`Order marked as ${nextStatus}`);
-      else toast.error("Failed to update order");
+      if (!res?.success) toast.error("Failed to update order");
     } catch {
       toast.error("Error updating order");
     } finally {
@@ -518,8 +506,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
     try {
       setUpdatingPaymentId(id);
       const res = await updatePaymentStatus({ id, isPaid }).unwrap();
-      if (res?.success) toast.success(isPaid ? "Marked as PAID" : "Marked as DUE");
-      else toast.error("Failed to update payment");
+      if (!res?.success) toast.error("Failed to update payment");
     } catch {
       toast.error("Error updating payment");
     } finally {
@@ -680,7 +667,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
       });
     }
     return chips;
-  }, [debouncedSearch, status, payment, method, activeTab, datePreset, dateFrom, dateTo, productId, selectedProductName]);
+  }, [debouncedSearch, status, payment, method, activeTab, datePreset, dateFrom, dateTo, productId, selectedProductName, handleDatePresetChange, setActiveTab, setDateFrom, setDateTo, setMethod, setPage, setPayment, setProductId, setSearchTerm, setStatus]);
 
   function generateSlug(str: string) {
     return str
