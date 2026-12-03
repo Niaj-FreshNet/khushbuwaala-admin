@@ -3,12 +3,8 @@
 import { cn } from "@/lib/utils";
 import MainNavLink from "./MainNavLink";
 import { NavLink } from "@/types/navlink.types";
-import { useDispatch } from "react-redux";
-import { LogOut } from "lucide-react";
 import { useAuth } from "@/redux/store/hooks/useAuth";
-import { useLogoutMutation } from "@/redux/store/api/auth/authApi";
 import { navLinks } from "@/config/navLink";
-import { logout } from "@/redux/store/features/auth/authSlice";
 import { UserRole } from "@/types/auth.types";
 
 interface SideBarProps {
@@ -30,9 +26,7 @@ export default function SideBar({
   setIsShort,
   dark = true,
 }: SideBarProps) {
-  const dispatch = useDispatch();
   const { user, isLoading } = useAuth();
-  const [logoutApi] = useLogoutMutation();
 
   const SkeletonNav = () => (
     <div className="flex flex-col justify-between h-full p-4">
@@ -77,14 +71,6 @@ export default function SideBar({
 
   const combinedNavLinks = [...filteredNavLinks, ...(additionalRoutes?.filter((link) => !!role && link.roles.includes(role)) || [])];
 
-  const handleLogout = async () => {
-    try { await logoutApi({}).unwrap(); } catch (error) { console.error("Backend logout failed", error); }
-    finally {
-      dispatch(logout());
-      setTimeout(() => { window.location.replace("/login"); }, 100);
-    }
-  };
-
   return (
     <aside ref={navRef}>
       {/* Mobile Sidebar */}
@@ -96,10 +82,6 @@ export default function SideBar({
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             <MainNavLink dark={dark} isShort={false} setIsShort={setIsShort} additionalRoutes={additionalRoutes} navLink={combinedNavLinks} role={user.role} onLinkClick={() => setIsOpen && setIsOpen(false)} />
           </div>
-          <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 mt-4 rounded-xl transition-colors bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white font-medium">
-            <LogOut size={20} />
-            Logout
-          </button>
         </div>
       </div>
 
@@ -109,14 +91,6 @@ export default function SideBar({
           <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
             <MainNavLink dark={dark} isShort={isShort} setIsShort={setIsShort} additionalRoutes={additionalRoutes} navLink={combinedNavLinks} role={user.role} />
           </div>
-          <button
-            onClick={handleLogout}
-            className={cn("flex items-center gap-3 px-4 py-3 mt-4 rounded-xl transition-all font-medium bg-slate-900 text-slate-400 hover:bg-red-500 hover:text-white hover:shadow-lg hover:shadow-red-500/20", isShort ? "justify-center" : "justify-start")}
-            title={isShort ? "Logout" : undefined}
-          >
-            <LogOut size={20} />
-            {!isShort && <span>Logout</span>}
-          </button>
         </div>
       </div>
     </aside>

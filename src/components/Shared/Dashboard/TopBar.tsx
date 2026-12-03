@@ -1,11 +1,9 @@
 // File: components/Layout/TopBar/TopBar.tsx (or your respective path)
 'use client';
 
-import { useSelector } from "react-redux";
 import type { Dispatch, SetStateAction } from "react";
-import { RootState } from "@/redux/store/store";
 import { LuMenu, LuX } from "react-icons/lu";
-import Thumb from "@/components/admin/Thumb";
+import AccountMenu from "@/components/admin/AccountMenu";
 
 interface TopBarProps {
     isOpen: boolean;
@@ -16,32 +14,6 @@ export default function TopBar({
     isOpen,
     setIsOpen,
 }: TopBarProps) {
-    const user = useSelector((state: RootState) => state.auth.user) as { 
-        name?: string; 
-        role?: string; 
-        imageUrl?: string;
-    } | null;
-
-    // Helper to extract initials for the avatar fallback
-    const getInitials = (name?: string) => {
-        if (!name) return null;
-        const parts = name.trim().split(' ');
-        if (parts.length >= 2) {
-            return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-        }
-        return name.slice(0, 2).toUpperCase();
-    };
-
-    // Format role display cleanly (e.g., SUPER_ADMIN -> Super Admin)
-    const formatRole = (role?: string) => {
-        if (!role) return null;
-        return role
-            .toLowerCase()
-            .split('_')
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
-    };
-
     return (
         <header className={`sticky top-0 z-30 w-full backdrop-blur-md bg-white/90 border-b border-stone-200/80 transition-all`}>
             <div className="flex items-center justify-between gap-4 px-2 sm:px-4 py-1 lg:py-2">
@@ -66,28 +38,9 @@ export default function TopBar({
                     </div>
                 </div>
 
-                {/* Right: User Profile Widget */}
-                <div className="flex items-center gap-3 pl-3 border-l border-stone-200/60">
-                    <div className="flex items-center gap-3">
-                        {/* Avatar / Initials Circle */}
-                        {user?.imageUrl ? (
-                            <Thumb src={user.imageUrl} alt={user?.name || 'N/A'} className="h-9 w-9 rounded-full object-cover border border-stone-200 shadow-xs" size={36} />
-                        ) : (
-                            <div className="h-9 w-9 rounded-full bg-[#1b382b] text-white flex items-center justify-center text-xs font-bold tracking-wider shadow-xs">
-                                {getInitials(user?.name)}
-                            </div>
-                        )}
-
-                        {/* Name & Role */}
-                        <div className="hidden sm:block leading-tight text-right">
-                            <div className="text-xs font-bold text-stone-900 truncate max-w-[150px]">
-                                {user?.name || 'Administrator'}
-                            </div>
-                            <div className="text-[11px] font-medium text-green-700 mt-0.5">
-                                {formatRole(user?.role)}
-                            </div>
-                        </div>
-                    </div>
+                {/* Right: account menu (profile, my account, log out) */}
+                <div className="flex items-center pl-2 border-l border-stone-200/60">
+                    <AccountMenu />
                 </div>
 
             </div>

@@ -21,7 +21,6 @@ import {
   Users2,
   UserCog,
   Settings,
-  UserCircle2,
   Truck,
   Sparkles,
 } from "lucide-react";
@@ -266,11 +265,5 @@ export const navLinks: NavLink[] = [
     href: "/role-manager",
     icon: Settings,
     roles: ["SUPER_ADMIN"],
-  },
-  {
-    name: "My Account",
-    href: "/account",
-    icon: UserCircle2,
-    roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN", "INVESTOR"],
   },
 ];
