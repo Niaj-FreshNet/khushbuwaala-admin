@@ -15,6 +15,8 @@ import type {
   AiPulseView,
   AiTask,
   AiTaskStatus,
+  Competitor,
+  CompetitorInput,
   GrowthKind,
   GrowthSettings,
   GrowthView,
@@ -24,6 +26,8 @@ import type {
   InboxThread,
   InboxUsage,
   InboxView,
+  RadarListItem,
+  RadarReport,
   WeeklyListItem,
   WeeklyMoveStatus,
   WeeklyReport,
@@ -199,6 +203,43 @@ export const aiBriefingApi = baseApi.injectEndpoints({
       transformResponse: (res: ApiEnvelope<WeeklyReport>) => res.data,
       invalidatesTags: ['AiWeekly'],
     }),
+    // Competitor radar (stage 7). Reading: admins. The shop list and ticking off moves: the Super Admin.
+    getAiCompetitors: builder.query<Competitor[], void>({
+      query: () => '/ai/competitors',
+      transformResponse: (res: ApiEnvelope<Competitor[]>) => res.data,
+      providesTags: ['AiRadar'],
+    }),
+    addAiCompetitor: builder.mutation<Competitor, CompetitorInput>({
+      query: (body) => ({ url: '/ai/competitors', method: 'POST', body }),
+      transformResponse: (res: ApiEnvelope<Competitor>) => res.data,
+      invalidatesTags: ['AiRadar'],
+    }),
+    updateAiCompetitor: builder.mutation<Competitor, { id: string } & CompetitorInput>({
+      query: ({ id, ...body }) => ({ url: `/ai/competitors/${id}`, method: 'PATCH', body }),
+      transformResponse: (res: ApiEnvelope<Competitor>) => res.data,
+      invalidatesTags: ['AiRadar'],
+    }),
+    removeAiCompetitor: builder.mutation<{ id: string; deleted: boolean }, string>({
+      query: (id) => ({ url: `/ai/competitors/${id}`, method: 'DELETE' }),
+      transformResponse: (res: ApiEnvelope<{ id: string; deleted: boolean }>) => res.data,
+      invalidatesTags: ['AiRadar'],
+    }),
+    getAiRadarList: builder.query<RadarListItem[], number | void>({
+      query: (limit) => `/ai/radar?limit=${limit ?? 14}`,
+      transformResponse: (res: ApiEnvelope<RadarListItem[]>) => res.data,
+      providesTags: ['AiRadar'],
+    }),
+    // `day` is a date (YYYY-MM-DD) or "latest"
+    getAiRadar: builder.query<RadarReport, string>({
+      query: (day) => `/ai/radar/${day}`,
+      transformResponse: (res: ApiEnvelope<RadarReport>) => res.data,
+      providesTags: ['AiRadar'],
+    }),
+    updateAiRadarMove: builder.mutation<RadarReport, { id: string; index: number; status: WeeklyMoveStatus; note?: string }>({
+      query: ({ id, index, ...body }) => ({ url: `/ai/radar/${id}/moves/${index}`, method: 'PATCH', body }),
+      transformResponse: (res: ApiEnvelope<RadarReport>) => res.data,
+      invalidatesTags: ['AiRadar'],
+    }),
     revertAiAction: builder.mutation<AiAction, string>({
       query: (id) => ({ url: `/ai/actions/${id}/revert`, method: 'POST' }),
       transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
@@ -240,4 +281,11 @@ export const {
   useGetAiWeeklyListQuery,
   useGetAiWeeklyQuery,
   useUpdateAiWeeklyMoveMutation,
+  useGetAiCompetitorsQuery,
+  useAddAiCompetitorMutation,
+  useUpdateAiCompetitorMutation,
+  useRemoveAiCompetitorMutation,
+  useGetAiRadarListQuery,
+  useGetAiRadarQuery,
+  useUpdateAiRadarMoveMutation,
 } = aiBriefingApi;

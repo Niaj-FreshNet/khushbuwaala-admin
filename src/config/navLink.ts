@@ -27,6 +27,7 @@ import {
   MessageSquare,
   MessageSquareText,
   Presentation,
+  Radar,
 } from "lucide-react";
 
 import { MdCategory, MdReviews } from "react-icons/md";
@@ -85,6 +86,13 @@ export const navLinks: NavLink[] = [
     href: "/ai-briefing/boardroom",
     icon: Presentation,
     roles: ["SUPER_ADMIN"],
+  },
+  {
+    // What the watched competitors changed (prices, launches, stock, Instagram) and counter-move ideas; reads public pages only
+    name: "Competitor radar",
+    href: "/ai-briefing/radar",
+    icon: Radar,
+    roles: ["ADMIN", "SUPER_ADMIN"],
   },
 
   // ================= POS & SALES =================

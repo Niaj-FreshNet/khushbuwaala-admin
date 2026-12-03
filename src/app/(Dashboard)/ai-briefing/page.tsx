@@ -4,7 +4,7 @@
 // Wide screens (xl): the briefing on the left, the live watch and actions in a rail on the right.
 import Link from 'next/link';
 import { useState } from 'react';
-import { Activity, ClipboardList, Inbox, Megaphone, MessageSquare, PhoneCall, Presentation, Sparkles, Zap } from 'lucide-react';
+import { Activity, ClipboardList, Inbox, Megaphone, MessageSquare, PhoneCall, Presentation, Radar, Sparkles, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -125,6 +125,11 @@ export default function AiBriefingPage() {
           <Button asChild size="sm" variant="outline">
             <Link href="/ai-briefing/inbox">
               <Inbox className="h-4 w-4" /> Inbox
+            </Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/ai-briefing/radar">
+              <Radar className="h-4 w-4" /> Radar
             </Link>
           </Button>
           {isSuperAdmin && (

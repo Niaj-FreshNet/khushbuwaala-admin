@@ -382,3 +382,109 @@ export type WeeklyReport = {
   cards: WeeklyCard[];
 };
 export type WeeklyListItem = Pick<WeeklyReport, 'id' | 'weekStart' | 'weekEnd' | 'headline' | 'createdAt' | 'costUsd'>;
+
+// ---- Competitor radar (Phase 3 stage 7) ----
+// The shops the Super Admin wants watched, and the worker's nightly report. Every figure was worked out by the worker
+// from public pages and is shown as given.
+
+export type CompetitorKind = 'RETAIL' | 'WHOLESALE' | 'BOTH';
+export type Competitor = {
+  id: string;
+  name: string;
+  kind: CompetitorKind;
+  website: string | null;
+  instagram: string | null;
+  facebookPageId: string | null;
+  facebookUrl: string | null;
+  notes: string | null;
+  notesUpdatedAt: string | null;
+  active: boolean;
+  createdByName: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** The Meta Ad Library page of the shop's ads in Bangladesh (opened by a person; the worker never reads it). */
+  adLibraryUrl: string;
+};
+export type CompetitorInput = Partial<Pick<Competitor, 'name' | 'kind' | 'website' | 'instagram' | 'facebookPageId' | 'facebookUrl' | 'notes' | 'active'>>;
+
+export type RadarSourceStatus = 'OK' | 'PARTIAL' | 'BLOCKED' | 'NOT_ALLOWED' | 'BUDGET' | 'ERROR' | 'NOT_SET' | 'NOT_FOUND' | 'LINK' | 'UNAVAILABLE';
+export type RadarSource = { status: RadarSourceStatus; via?: string | null; note?: string | null; pages?: number };
+export type RadarSite = { products: number; inStock: number; bundles: number; onSale: number; retailSizes: string | null; wholesaleSizes: boolean };
+export type RadarIg = {
+  username: string | null;
+  followers: number | null;
+  followersChange: string | null;
+  posts: number | null;
+  posts7d: number;
+  posts30d: number;
+  reelsShare30d: string | null;
+  avgEngagement30d: string | null;
+  offerPosts30d: number;
+  pricePosts30d: number;
+  scentsMentioned30d: string[];
+  topPost7d: { date: string; likes: number | null; comments: number | null; type: string | null; url: string | null } | null;
+};
+export type RadarShop = {
+  id: string | null;
+  name: string;
+  kind: CompetitorKind | null;
+  website: string | null;
+  instagram: string | null;
+  adLibraryUrl: string | null;
+  sources: { website: RadarSource; instagram: RadarSource; ads: RadarSource; facebook: RadarSource };
+  site: RadarSite | null;
+  ig: RadarIg | null;
+  aiNote: string | null;
+};
+export type RadarChangeKind = 'LAUNCH' | 'PRICE_DOWN' | 'PRICE_UP' | 'OUT_OF_STOCK' | 'BACK_IN_STOCK' | 'REMOVED' | 'IG_SPIKE' | 'IG_OFFER';
+export type RadarChange = { competitor: string; kind: RadarChangeKind; text: string; url: string | null; ourScent: string | null };
+export type RadarPrice = {
+  scent: string;
+  slug: string;
+  competitor: string;
+  theirName: string;
+  url: string | null;
+  segment: 'retail' | 'wholesale';
+  ours: string;
+  oursPerUnit: string;
+  theirs: string;
+  theirsPerUnit: string;
+  /** Our price per ml against theirs, e.g. "+16.7%" (we are dearer). */
+  difference: string;
+  cheaper: 'THEM' | 'US' | 'SAME';
+};
+export type RadarFacts = {
+  generatedAt?: string;
+  counts?: { competitors: number; websitesRead: number; instagramRead: number; changes: number; priceChecks: number };
+  competitors?: RadarShop[];
+  changes?: RadarChange[];
+  prices?: RadarPrice[];
+  unavailable?: string[];
+  problems?: string[];
+  unmatchedNumbers?: string[];
+};
+export type RadarMoveKind = 'AD_HOOK' | 'BUNDLE' | 'CONTENT' | 'STOCK' | 'PRICE' | 'OTHER';
+export type RadarMove = {
+  title: string;
+  why: string;
+  steps: string;
+  kind: RadarMoveKind;
+  competitor: string | null;
+  status: WeeklyMoveStatus;
+  note: string | null;
+  doneAt: string | null;
+  doneByName: string | null;
+};
+export type RadarReport = {
+  id: string;
+  day: string;
+  headline: string;
+  summary: string;
+  moves: RadarMove[];
+  facts: RadarFacts;
+  model: string | null;
+  costUsd: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export type RadarListItem = Pick<RadarReport, 'id' | 'day' | 'headline' | 'createdAt' | 'costUsd'>;
