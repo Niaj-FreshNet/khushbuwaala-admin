@@ -198,21 +198,21 @@ export default function AdminSalesOrdersBreakdownChart({
 
             {/* Metric Overview Mini Badges */}
             <div className="grid grid-cols-3 gap-3 mb-6">
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-stone-100 dark:border-stone-200 rounded-xl p-3.5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Period Revenue</p>
-                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-emerald-300 mt-0.5">
+                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-[#8fd3ae] mt-0.5">
                         {isLoading ? "..." : formatBDT(aggregateSummary.totalSales)}
                     </p>
                 </div>
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-stone-100 dark:border-stone-200 rounded-xl p-3.5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Net Receivable</p>
                     <p className="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">
                         {isLoading ? "..." : formatBDT(aggregateSummary.totalNetReceivable)}
                     </p>
                 </div>
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-stone-100 dark:border-stone-200 rounded-xl p-3.5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Period Orders</p>
-                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-emerald-300 mt-0.5">
+                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-[#8fd3ae] mt-0.5">
                         {isLoading ? "..." : aggregateSummary.totalOrders}
                     </p>
                 </div>

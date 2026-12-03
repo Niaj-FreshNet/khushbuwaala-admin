@@ -112,7 +112,7 @@ export default function BestSelling() {
                                     <span className="w-4 text-stone-400 font-mono text-[10px]">0{i + 1}</span>
                                     <span className="text-stone-700 font-medium truncate">{r.name}</span>
                                 </div>
-                                <span className="font-bold text-[#1b382b] dark:text-emerald-300 bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200/60">
+                                <span className="font-bold text-[#1b382b] dark:text-[#8fd3ae] bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200/60">
                                     {r.sold} sold
                                 </span>
                             </div>
