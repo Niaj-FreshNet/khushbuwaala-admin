@@ -1,7 +1,7 @@
 // File: app/dashboard/_components/AdminDashboardClient.tsx
 "use client";
 
-import { useState } from "react";
+import { useUrlParam } from "@/lib/useUrlParam";
 import AdminChartData from "./AdminChartData";
 import RecentOrderList from "./RecentOrderList";
 import { useGetDashboardMetricsQuery } from "@/redux/store/api/order/ordersApi";
@@ -31,7 +31,7 @@ function TodayCount({ type, active }: { type: DashboardType; active: boolean }) 
 }
 
 export default function AdminDashboardClient() {
-    const [type, setType] = useState<DashboardType>("all");
+    const [type, setType] = useUrlParam<DashboardType>("type", "all");
 
     const { data, isLoading, isError, refetch, isFetching } = useGetDashboardMetricsQuery(
         { type },

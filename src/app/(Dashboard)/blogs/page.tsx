@@ -1,5 +1,6 @@
 'use client';
 
+import { useUrlParam } from '@/lib/useUrlParam';
 import 'jodit/es5/jodit.min.css';
 import { useState, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
@@ -94,7 +95,7 @@ const BlogList = () => {
   const pageParam = Number(searchParams.get('page')) || 1;
 
   const [currentPage, setCurrentPage] = useState(pageParam);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<BlogData | null>(null);
   const [blogContent, setBlogContent] = useState('');

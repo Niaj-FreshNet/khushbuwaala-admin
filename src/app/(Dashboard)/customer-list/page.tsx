@@ -1,5 +1,6 @@
 'use client';
 
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -27,19 +28,22 @@ import { useGetAllUsersQuery } from '@/redux/store/api/user/userApi';
 
 export default function CustomerListPage() {
     const router = useRouter();
-    const [page, setPage] = useState(1);
-    const [limit, setLimit] = useState(10);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
+    // page, page size and search are kept in the address (refresh or share: same list)
+    const [page, setPage] = useUrlParam<number>('page', 1);
+    const [limit, setLimit] = useUrlParam<number>('limit', 10);
+    const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
+    const [debouncedSearch, setDebouncedSearch] = useState(() => searchTerm.trim());
 
     useEffect(() => {
+        const next = searchTerm.trim();
+        if (next === debouncedSearch) return; // nothing typed: keep the page from the address
         const handler = setTimeout(() => {
-            setDebouncedSearch(searchTerm.trim());
+            setDebouncedSearch(next);
             setPage(1);
         }, 300);
 
         return () => clearTimeout(handler);
-    }, [searchTerm]);
+    }, [searchTerm, debouncedSearch, setPage]);
 
     const { data, isLoading, isFetching } = useGetAllUsersQuery({
         page,

@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useUrlParam } from '@/lib/useUrlParam';
+import { useCallback, useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -428,11 +429,12 @@ interface LedgerTabProps {
 const PAGE_SIZE = 50;
 
 function LedgerTab({ rows, loading, isError, onRetry, range }: LedgerTabProps) {
-    const [type, setType] = useState<'ALL' | 'CREDIT' | 'DEBIT'>('ALL');
-    const [source, setSource] = useState('ALL');
-    const [q, setQ] = useState('');
+    // the ledger's filters are kept in the address (refresh or share: same view)
+    const [type, setType] = useUrlParam<'ALL' | 'CREDIT' | 'DEBIT'>('type', 'ALL');
+    const [source, setSource] = useUrlParam<string>('source', 'ALL');
+    const [q, setQ] = useUrlParam<string>('q', '');
     const pageSize = PAGE_SIZE;
-    const [page, setPage] = useState(1);
+    const [page, setPage] = useUrlParam<number>('page', 1);
 
     const sources = useMemo(() => Array.from(new Set(rows.map((r) => r.source))).sort(), [rows]);
 

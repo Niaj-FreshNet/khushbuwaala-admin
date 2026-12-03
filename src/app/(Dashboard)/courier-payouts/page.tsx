@@ -6,6 +6,7 @@
  * returns get the delivery charge the rider collected, and anything that disagrees is listed
  * under "Needs checking" instead of being changed.
  */
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, CheckCircle2, ChevronDown, ExternalLink, Loader2, RefreshCw, Truck, Wallet } from 'lucide-react';
@@ -102,7 +103,7 @@ function PayoutCard({ p }: { p: CourierPayout }) {
 }
 
 export default function CourierPayoutsPage() {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useUrlParam<number>('page', 1);
   const { data, isLoading, isFetching } = useGetCourierPayoutsQuery({ page, limit: 20 });
   const { data: reviewRes } = useGetCourierReviewQuery();
   const [sync, { isLoading: syncing }] = useSyncCourierMutation();

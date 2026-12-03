@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useUrlParam } from '@/lib/useUrlParam';
+import { useMemo } from "react";
 import { format } from "date-fns";
 import { ExternalLink, Heart, Loader2, Mail, Phone, Search, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ const SHOP = "https://khushbuwaala.com";
 // What signed-in customers saved for later: a gentle reminder or a restock is often all it takes.
 // One card per customer, the same on phones and computers.
 export default function WishlistsView() {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlParam<string>("search", "");
   const term = search.trim();
   const { data, isLoading, isFetching } = useGetAllWishlistsQuery(term ? { searchTerm: term } : undefined);
   const customers = useMemo(() => data?.data?.customers ?? [], [data]);

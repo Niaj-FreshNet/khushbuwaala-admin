@@ -1,5 +1,6 @@
 'use client';
 
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -271,7 +272,7 @@ const ProductSearchAndVariantPicker = () => {
 
 /* ================= MAIN DISCOUNT COMPONENT ================= */
 export default function DiscountManagementPage() {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useUrlParam<string>('q', '');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 

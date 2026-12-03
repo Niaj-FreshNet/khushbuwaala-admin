@@ -1,5 +1,6 @@
 'use client';
 
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useState, useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
@@ -20,11 +21,12 @@ import { useAuth } from '@/redux/store/hooks/useAuth';
 const SORTS = ['name', 'price_asc', 'price_desc', 'newest', 'oldest', 'popularity'] as const;
 
 const StockManagementPage = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [page, setPage] = useState(1);
+  // search, page, sort and the stock filter are kept in the address
+  const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
+  const [page, setPage] = useUrlParam<number>('page', 1);
   const limit = 20;
-  const [sortBy, setSortBy] = useState<(typeof SORTS)[number]>('name');
-  const [stockFilter, setStockFilter] = useState<'in' | 'out' | 'all'>('all');
+  const [sortBy, setSortBy] = useUrlParam<(typeof SORTS)[number]>('sort', 'name');
+  const [stockFilter, setStockFilter] = useUrlParam<'in' | 'out' | 'all'>('stock', 'all');
 
   // Auth check for Super Admin privileges
   const { user } = useAuth();

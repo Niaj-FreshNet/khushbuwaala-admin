@@ -1,5 +1,6 @@
 'use client';
 
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -52,10 +53,11 @@ import CostingModal from '../finance/_components/CostingModal';
 import { useAuth } from '@/redux/store/hooks/useAuth';
 
 const ProductList = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(20);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [query, setQuery] = useState('');
+  // page, page size and search are kept in the address (refresh or share: same list)
+  const [currentPage, setCurrentPage] = useUrlParam<number>('page', 1);
+  const [pageSize, setPageSize] = useUrlParam<number>('limit', 20);
+  const [query, setQuery] = useUrlParam<string>('q', '');
+  const [searchTerm, setSearchTerm] = useState(query);
   const [isSearching, setIsSearching] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -111,7 +113,7 @@ const ProductList = () => {
       setCurrentPage(1);
       setIsSearching(false);
     }, 350),
-    []
+    [setQuery, setCurrentPage]
   );
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {

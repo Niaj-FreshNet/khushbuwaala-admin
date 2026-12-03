@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useUrlParam } from '@/lib/useUrlParam';
+import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Table,
@@ -33,7 +34,7 @@ import type { IReview } from "@/types/product.types";
 type ReviewData = IReview;
 
 const ReviewList = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
   const { data, isLoading } = useGetAllReviewsAdminQuery();
   const [publishReview, { isLoading: isPublishing }] = usePublishReviewMutation();
   const [deleteReview] = useDeleteReviewMutation();

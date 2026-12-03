@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { thisMonthRange, useUrlParam } from '@/lib/useUrlParam';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Table,
   TableBody,
@@ -92,37 +93,33 @@ function useDebouncedValue<T>(value: T, delay = 350) {
   return debounced;
 }
 
+// the default date range, worked out once when the page opens
+const DEFAULT_RANGE = thisMonthRange();
+
 const ExpenseListPage = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  // Every filter is kept in the page address (refresh, bookmark or share a link: same view).
+  const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
   const debouncedSearch = useDebouncedValue(searchTerm, 350);
 
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState<number>(20);
+  const [page, setPage] = useUrlParam<number>('page', 1);
+  const [limit, setLimit] = useUrlParam<number>('limit', 20);
 
-  const [status, setStatus] = useState<'ALL' | (typeof STATUS_OPTIONS)[number]>('ALL');
-  const [payment, setPayment] = useState<(typeof PAYMENT_OPTIONS)[number]>('ALL');
-  const [method, setMethod] = useState<(typeof METHOD_OPTIONS)[number]['value']>('ALL');
+  const [status, setStatus] = useUrlParam<'ALL' | (typeof STATUS_OPTIONS)[number]>('status', 'ALL');
+  const [payment, setPayment] = useUrlParam<(typeof PAYMENT_OPTIONS)[number]>('payment', 'ALL');
+  const [method, setMethod] = useUrlParam<(typeof METHOD_OPTIONS)[number]['value']>('method', 'ALL');
 
   const [showFilters, setShowFilters] = useState(false);
-  const [datePreset, setDatePreset] = useState<string>('THIS_MONTH');
+  const [datePreset, setDatePreset] = useUrlParam<string>('period', 'THIS_MONTH');
 
-  const [dateFrom, setDateFrom] = useState<string>(() => {
-    const now = new Date();
-    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-    return `${firstDay.getFullYear()}-${String(firstDay.getMonth() + 1).padStart(2, '0')}-${String(firstDay.getDate()).padStart(2, '0')}`;
-  });
-
-  const [dateTo, setDateTo] = useState<string>(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  });
+  const [dateFrom, setDateFrom] = useUrlParam<string>('from', DEFAULT_RANGE.from);
+  const [dateTo, setDateTo] = useUrlParam<string>('to', DEFAULT_RANGE.to);
 
   const [selectedExpenseId, setSelectedExpenseId] = useState<string | null>(null);
   const [editExpenseId, setEditExpenseId] = useState<string | null>(null);
   // Salesmen see their own expenses and can set status; edit/delete are admin-only (the API enforces this too)
   const { user } = useAuth();
   const canManage = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
-  const [category, setCategory] = useState<string>('ALL');
+  const [category, setCategory] = useUrlParam<string>('category', 'ALL');
   const { data: categoriesRes } = useGetExpenseCategoriesQuery();
   const categoryOptions = categoriesRes?.data ?? [];
   const categoryLabel = (v?: string | null) => (v ? categoryOptions.find((c) => c.value === v)?.label ?? v : 'Uncategorized');
@@ -133,10 +130,10 @@ const ExpenseListPage = () => {
   const [selectedExpenseIds, setSelectedExpenseIds] = useState<string[]>([]);
 
   // Sorting state
-  const [sortField, setSortField] = useState<SortField>('expenseTime');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
+  const [sortField, setSortField] = useUrlParam<SortField>('sort', 'expenseTime');
+  const [sortOrder, setSortOrder] = useUrlParam<SortOrder>('dir', 'desc');
 
-  const handleDatePresetChange = (preset: string) => {
+  const handleDatePresetChange = useCallback((preset: string) => {
     setDatePreset(preset);
     const now = new Date();
 
@@ -178,7 +175,7 @@ const ExpenseListPage = () => {
     }
 
     setPage(1);
-  };
+  }, [setDatePreset, setDateFrom, setDateTo, setPage]);
 
   const queryArgs = useMemo(() => {
     const args: ExpenseListQuery = {
@@ -367,7 +364,7 @@ const ExpenseListPage = () => {
       });
     }
     return chips;
-  }, [debouncedSearch, status, payment, method, datePreset, dateFrom, dateTo]);
+  }, [debouncedSearch, status, payment, method, datePreset, dateFrom, dateTo, handleDatePresetChange, setDateFrom, setDateTo, setMethod, setPage, setPayment, setSearchTerm, setStatus]);
 
   const clearAll = () => {
     setSearchTerm('');

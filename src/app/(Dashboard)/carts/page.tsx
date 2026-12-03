@@ -1,5 +1,6 @@
 "use client";
 
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -62,7 +63,7 @@ type View = "carts" | "wishlists";
 // Website carts (what shoppers put in their bag) and wishlists (what signed-in customers saved).
 // Manual, showroom and wholesale sales are not carts: they are listed under Orders.
 export default function AdminAllCartsPage() {
-  const [view, setView] = useState<View>("carts");
+  const [view, setView] = useUrlParam<View>("tab", "carts");
   return (
     <div className="w-full min-h-screen bg-gray-50/40 px-2 pt-0.5 pb-2 sm:px-3 space-y-1.5">
       <div role="tablist" aria-label="Carts or wishlists" className="inline-flex rounded-lg border border-gray-200 bg-white p-1 shadow-2xs">
@@ -91,9 +92,9 @@ export default function AdminAllCartsPage() {
 }
 
 function CartsView() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("ALL");
-  const [page, setPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useUrlParam<string>("q", "");
+  const [statusFilter, setStatusFilter] = useUrlParam<string>("status", "ALL");
+  const [page, setPage] = useUrlParam<number>("page", 1);
   const [inspectItem, setInspectItem] = useState<AdminCartItem | null>(null);
   const limit = 100;
 

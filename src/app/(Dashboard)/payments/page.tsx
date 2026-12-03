@@ -1,5 +1,6 @@
 "use client";
 
+import { useUrlParam } from '@/lib/useUrlParam';
 import { useState } from "react";
 import {
     Table,
@@ -19,8 +20,8 @@ import { useGetAllPaymentHistoryQuery } from "@/redux/store/api/payment/paymentA
 import Link from "next/link";
 
 export default function PaymentManagementPage() {
-    const [searchTerm, setSearchTerm] = useState("");
-    const [page, setPage] = useState(1);
+    const [searchTerm, setSearchTerm] = useUrlParam<string>("q", "");
+    const [page, setPage] = useUrlParam<number>("page", 1);
     const [limit] = useState(20);
 
     const { data, isLoading } = useGetAllPaymentHistoryQuery({
