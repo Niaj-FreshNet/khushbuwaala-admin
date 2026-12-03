@@ -26,6 +26,7 @@ import {
   Inbox,
   MessageSquare,
   MessageSquareText,
+  Presentation,
 } from "lucide-react";
 
 import { MdCategory, MdReviews } from "react-icons/md";
@@ -76,6 +77,13 @@ export const navLinks: NavLink[] = [
     name: "Ask the AI",
     href: "/ai-briefing/chat",
     icon: MessageSquare,
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    // Saturday's review of the week (sales, margins, buyers, returns, ads) and next week's moves; shows cost-based margins
+    name: "Weekly boardroom",
+    href: "/ai-briefing/boardroom",
+    icon: Presentation,
     roles: ["SUPER_ADMIN"],
   },
 

@@ -24,6 +24,9 @@ import type {
   InboxThread,
   InboxUsage,
   InboxView,
+  WeeklyListItem,
+  WeeklyMoveStatus,
+  WeeklyReport,
 } from '@/types/aiBriefing.types';
 
 // An executed action can add an expense, change a discount or the finance figures.
@@ -180,6 +183,22 @@ export const aiBriefingApi = baseApi.injectEndpoints({
       transformResponse: (res: ApiEnvelope<InboxSettings>) => res.data,
       invalidatesTags: ['AiInbox'],
     }),
+    // Weekly boardroom (stage 6, Super Admin). `weekEnd` is a Friday, or "latest". Its moves' cards are action cards.
+    getAiWeeklyList: builder.query<WeeklyListItem[], number | void>({
+      query: (limit) => `/ai/weekly?limit=${limit ?? 12}`,
+      transformResponse: (res: ApiEnvelope<WeeklyListItem[]>) => res.data,
+      providesTags: ['AiWeekly'],
+    }),
+    getAiWeekly: builder.query<WeeklyReport, string>({
+      query: (weekEnd) => `/ai/weekly/${weekEnd}`,
+      transformResponse: (res: ApiEnvelope<WeeklyReport>) => res.data,
+      providesTags: ['AiWeekly', 'AiAction'],
+    }),
+    updateAiWeeklyMove: builder.mutation<WeeklyReport, { id: string; index: number; status: WeeklyMoveStatus; note?: string }>({
+      query: ({ id, index, ...body }) => ({ url: `/ai/weekly/${id}/moves/${index}`, method: 'PATCH', body }),
+      transformResponse: (res: ApiEnvelope<WeeklyReport>) => res.data,
+      invalidatesTags: ['AiWeekly'],
+    }),
     revertAiAction: builder.mutation<AiAction, string>({
       query: (id) => ({ url: `/ai/actions/${id}/revert`, method: 'POST' }),
       transformResponse: (res: ApiEnvelope<AiAction>) => res.data,
@@ -218,4 +237,7 @@ export const {
   useDraftAiInboxReplyMutation,
   useSendAiInboxReplyMutation,
   useSaveAiInboxSettingsMutation,
+  useGetAiWeeklyListQuery,
+  useGetAiWeeklyQuery,
+  useUpdateAiWeeklyMoveMutation,
 } = aiBriefingApi;

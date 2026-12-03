@@ -4,7 +4,7 @@
 // Wide screens (xl): the briefing on the left, the live watch and actions in a rail on the right.
 import Link from 'next/link';
 import { useState } from 'react';
-import { Activity, ClipboardList, Inbox, Megaphone, MessageSquare, PhoneCall, Sparkles, Zap } from 'lucide-react';
+import { Activity, ClipboardList, Inbox, Megaphone, MessageSquare, PhoneCall, Presentation, Sparkles, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -113,19 +113,27 @@ export default function AiBriefingPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-1 py-3 sm:gap-5 sm:px-3 sm:py-5 xl:max-w-7xl">
-      <header className="flex items-start justify-between gap-3 px-1">
-        <div className="flex min-w-0 flex-col gap-0.5">
+      {/* On a phone the buttons wrap under the title instead of squeezing it. */}
+      <header className="flex flex-wrap items-start justify-between gap-3 px-1">
+        <div className="flex min-w-[14rem] flex-1 flex-col gap-0.5">
           <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900 sm:text-2xl">
             <Sparkles className="h-5 w-5 text-amber-600 sm:h-6 sm:w-6" /> AI Daily Briefing
           </h1>
           <p className="text-sm text-gray-500">{prettyDay(today)} · alerts every 2 hours, briefing every morning</p>
         </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
           <Button asChild size="sm" variant="outline">
             <Link href="/ai-briefing/inbox">
               <Inbox className="h-4 w-4" /> Inbox
             </Link>
           </Button>
+          {isSuperAdmin && (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/ai-briefing/boardroom">
+                <Presentation className="h-4 w-4" /> Weekly
+              </Link>
+            </Button>
+          )}
           {isSuperAdmin && (
             <Button asChild size="sm">
               <Link href="/ai-briefing/chat">

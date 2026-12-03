@@ -292,3 +292,93 @@ export type InboxThread = {
   replies: InboxReplyRow[];
   canSend: boolean;
 };
+
+// ---------------------------------------------------------------- Weekly boardroom (Phase 3 stage 6, Super Admin only)
+
+export type WeeklyVerdict = 'WORKED' | 'MIXED' | 'DID_NOT_WORK' | 'TOO_EARLY' | 'NOT_DONE';
+export type WeeklyMoveStatus = 'OPEN' | 'DONE' | 'SKIPPED';
+export type WeeklySectionKey = 'sales' | 'products' | 'customers' | 'returns' | 'ads' | 'operations';
+export type WeeklyAdVerdict = 'TIRED' | 'WATCH' | 'NEW' | 'FRESH';
+/** Every figure below is already formatted by the worker ("৳36,000", "$0.125", "10.3%"): shown as given. */
+export type WeeklyTile = { label: string; value: string | number; note: string | null; change: string | null; better: 'up' | 'down' | 'neutral' };
+export type WeeklyProductRow = {
+  name: string;
+  kind: 'product' | 'combo';
+  units: number;
+  sales: string;
+  profit: string;
+  margin: string | null;
+  units_week_before: number | null;
+  units_with_no_cost: number;
+};
+export type WeeklyDistrictRow = { district: string; shipped: number; delivered: number; came_back: number; still_open: number; return_rate: string | null };
+export type WeeklyAdWeek = {
+  from: string;
+  to: string;
+  spend: string;
+  impressions: number;
+  frequency: string | null;
+  link_click_rate: string | null;
+  cost_per_link_click: string | null;
+};
+export type WeeklyAd = { ad: string; verdict: WeeklyAdVerdict; reasons: string[]; weeks: WeeklyAdWeek[] };
+export type WeeklyActionRow = {
+  title: string;
+  status: string;
+  proposed_by: string;
+  proposed_on?: string | null;
+  carried_out_on?: string | null;
+  undone_on?: string | null;
+  expected?: string | null;
+  measured?: Record<string, string | number | Record<string, string | null>>;
+};
+export type WeeklyWork = {
+  briefingTasks?: Record<string, number>;
+  growthFollowUps?: Record<string, number>;
+  pagePosts?: Record<string, number>;
+  watchdogAlerts?: { byCheck?: Record<string, number>; bySeverity?: Record<string, number>; critical?: string[] };
+  inbox?: { repliesSent?: number; aiDrafts?: number };
+};
+export type WeeklyFigures = {
+  tiles?: WeeklyTile[] | null;
+  key?: Record<string, string | number> | null;
+  products?: { items_sold: number; top: WeeklyProductRow[]; thinnest_margins: WeeklyProductRow[] } | null;
+  districts?: { orders_placed: string; rows: WeeklyDistrictRow[]; all: WeeklyDistrictRow; cancelled_before_shipping: number | null } | null;
+  ads?: WeeklyAd[] | null;
+  actions?: WeeklyActionRow[] | null;
+  work?: WeeklyWork | null;
+  problems?: string[] | null;
+  unmatchedNumbers?: string[] | null;
+};
+export type WeeklyMove = {
+  title: string;
+  why: string;
+  metric: string;
+  expect: string;
+  area: string;
+  actionKey: string | null;
+  status: WeeklyMoveStatus;
+  note: string | null;
+  doneAt: string | null;
+  doneByName: string | null;
+};
+export type WeeklyScore = { subject: string; kind: 'ACTION' | 'MOVE'; verdict: WeeklyVerdict; note: string };
+export type WeeklyCard = { id: string; key: string; title: string; type: AiActionType; status: AiActionStatus };
+export type WeeklyReport = {
+  id: string;
+  weekStart: string;
+  weekEnd: string;
+  headline: string;
+  summary: string;
+  sections: { key: WeeklySectionKey; text: string }[];
+  scorecard: WeeklyScore[];
+  moves: WeeklyMove[];
+  figures: WeeklyFigures;
+  model: string | null;
+  costUsd: number | null;
+  createdAt: string;
+  updatedAt: string;
+  /** The action cards the moves proposed (looked up by key), for their live status. */
+  cards: WeeklyCard[];
+};
+export type WeeklyListItem = Pick<WeeklyReport, 'id' | 'weekStart' | 'weekEnd' | 'headline' | 'createdAt' | 'costUsd'>;
