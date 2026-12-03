@@ -566,8 +566,10 @@ function ChangeRow({ c }: { c: RadarChange }) {
   const k = CHANGE[c.kind] ?? { label: c.kind, tone: 'gray' as Tone };
   return (
     <li className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-start sm:gap-3">
-      <span className="flex shrink-0 items-center gap-2 sm:w-40">
-        <Chip tone={k.tone}>{k.label}</Chip>
+      <span className="flex shrink-0 items-center gap-2 sm:w-48">
+        <Chip tone={k.tone} className="shrink-0 whitespace-nowrap">
+          {k.label}
+        </Chip>
         <span className="truncate text-xs font-medium text-gray-600">{c.competitor}</span>
       </span>
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-800">
@@ -778,13 +780,13 @@ function ShopCard({ shop }: { shop: RadarShop }) {
         </ul>
       )}
       {site && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
           <Figure label="Products seen" value={site.products} />
           <Figure label="In stock" value={site.inStock} />
           <Figure label="On sale" value={site.onSale} />
           <Figure label="Bundles / sets" value={site.bundles} />
           {(site.retailSizes || site.wholesaleSizes) && (
-            <div className="col-span-2 text-xs text-gray-600 sm:col-span-4">
+            <div className="col-span-2 text-xs text-gray-600 @lg:col-span-4">
               {site.retailSizes && <span>Retail sizes: {site.retailSizes}. </span>}
               {site.wholesaleSizes && <span>Sells wholesale sizes (50 ml and up).</span>}
             </div>
@@ -793,8 +795,8 @@ function ShopCard({ shop }: { shop: RadarShop }) {
       )}
       {ig && (
         <div className="flex flex-col gap-2">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Figure label="Followers" value={<>{ig.followers ?? '–'}{ig.followersChange ? <span className="ml-1 text-xs font-medium text-gray-500">{ig.followersChange}</span> : null}</>} />
+          <div className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
+            <Figure label="Followers" value={<>{ig.followers !== null && ig.followers !== undefined ? ig.followers.toLocaleString('en-US') : '–'}{ig.followersChange ? <span className="ml-1 text-xs font-medium text-gray-500">{ig.followersChange}</span> : null}</>} />
             <Figure label="Posts, last 7 / 30 days" value={`${ig.posts7d} / ${ig.posts30d}`} />
             <Figure label="Reels (30 days)" value={ig.reelsShare30d ?? '–'} />
             <Figure label="Avg likes + comments" value={ig.avgEngagement30d ?? '–'} />
@@ -834,7 +836,7 @@ function Shops({ shops }: { shops: RadarShop[] }) {
   if (!shops.length) return null;
   return (
     <Section id="shops" icon={Store} iconClass="text-gray-600" title="Shop by shop">
-      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+      <div className="grid gap-3 @3xl:grid-cols-2">
         {shops.map((s, i) => (
           <ShopCard key={`${i}-${s.name}`} shop={s} />
         ))}
