@@ -9,11 +9,11 @@ import { OrderList } from "./_components/OrderList";
 import SaleListClient from "../sales/_components/SelectListClient";
 
 // One page for every order: website orders and manual sales (showroom, social, wholesale).
-//   All     – both together, with one set of totals (default)
-//   Website – orders placed on the website
+//   Website – orders placed on the website (opens first)
+//   All     – both together, with one set of totals
 //   Manual  – sales entered by the team
 // Each tab shows how many came in today (Dhaka day). The tab is kept in the address
-// (?tab=website), so a link or a refresh opens the same view.
+// (?tab=all, ?tab=manual), so a link or a refresh opens the same view.
 const TABS = [
   { key: "all", label: "All", type: "all", Icon: Layers },
   { key: "website", label: "Website", type: "website", Icon: Globe },
@@ -40,11 +40,11 @@ function OrdersHub() {
   const router = useRouter();
   const pathname = usePathname();
   const raw = params.get("tab");
-  const tab: TabKey = raw === "website" || raw === "manual" ? raw : "all";
+  const tab: TabKey = raw === "all" || raw === "manual" ? raw : "website";
 
   const choose = (key: TabKey) => {
     const next = new URLSearchParams(params.toString());
-    if (key === "all") next.delete("tab");
+    if (key === "website") next.delete("tab");
     else next.set("tab", key);
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });

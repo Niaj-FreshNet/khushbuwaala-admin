@@ -84,7 +84,7 @@ export default function RecentOrderList({ type = "all" }: { type?: Scope }) {
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const { data: invoiceData, isFetching: loadingInvoice } = useGetOrderByIdQuery(invoiceId || "", { skip: !invoiceId });
 
-  const listHref = type === "all" ? "/orders" : `/orders?tab=${type}`;
+  const listHref = `/orders?tab=${type}`;
 
   return (
     <div className="w-full space-y-3 p-3 sm:p-5">

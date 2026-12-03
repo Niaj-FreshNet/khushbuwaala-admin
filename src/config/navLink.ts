@@ -64,40 +64,21 @@ export const navLinks: NavLink[] = [
   },
 
   // ================= POS & SALES =================
+  // One Add Sales page with Retail and Wholesale tabs (no sub-menu). Admins see entered sales
+  // on the Orders page (Manual tab); salesmen, who cannot open Orders, have their own Sale List.
   {
-    name: "Manual Sales",
-    href: "#",
-    icon: Store,
+    name: "Add Sales",
+    href: "/sales/add-sales",
+    icon: Plus,
     roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
-    subItems: [
-      {
-        name: "Add Sales",
-        href: "/sales/add-sales",
-        icon: Plus,
-        roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "Bulk Sales",
-        href: "/sales/bulk-sales",
-        icon: ClipboardList,
-        roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        // salesmen see only their own sales here
-        name: "Sale List",
-        href: "/sales",
-        icon: List,
-        roles: ["SALESMAN"],
-      },
-      {
-        // admins see manual sales on the one Orders page (Manual tab)
-        name: "Sale List",
-        href: "/orders?tab=manual",
-        icon: List,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
-    ],
   },
+  {
+    name: "Sale List",
+    href: "/sales",
+    icon: List,
+    roles: ["SALESMAN"],
+  },
+
 
   // ================= ORDERS =================
   {
