@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { Loader2, ArrowRight, ArrowLeft } from 'lucide-react';
-import AuthLayout from '@/components/Layout/AuthLayout/AuthLayout';
+import AuthLayout, { authLink, authPrimaryBtn } from '@/components/Layout/AuthLayout/AuthLayout';
 import FormInput from '@/components/ReusableUI/FormInput';
 import { useForgotPasswordMutation } from '@/redux/store/api/auth/authApi';
 import { apiErrorMessage } from "@/lib/apiError";
@@ -32,10 +32,16 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      title="Reset Password"
-      subtitle="Enter your registered email and we'll send you recovery instructions."
+      title="Forgot Password"
+      subtitle="Enter your registered email and we'll send you a link to set a new password."
+      footer={
+        <Link href="/login" className={`inline-flex items-center gap-1.5 ${authLink}`}>
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to log in</span>
+        </Link>
+      }
     >
-      <div className="w-full max-w-md mx-auto">
+      <div>
         <FormProvider {...methods}>
           <form
             onSubmit={methods.handleSubmit(handleSubmit)}
@@ -53,7 +59,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-stone-950 bg-linear-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] transition-all shadow-md shadow-amber-500/20 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+              className={`mt-4 ${authPrimaryBtn}`}
             >
               {isLoading ? (
                 <>
@@ -69,16 +75,6 @@ export default function ForgotPassword() {
             </button>
           </form>
         </FormProvider>
-
-        <div className="text-center mt-6">
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 text-sm text-stone-400 hover:text-amber-400 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Log In</span>
-          </Link>
-        </div>
       </div>
     </AuthLayout>
   );

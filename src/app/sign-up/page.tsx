@@ -1,17 +1,16 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm, FormProvider, Controller, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Eye, EyeOff, Loader2, CheckCircle2 } from 'lucide-react';
+import { Loader2, CheckCircle2 } from 'lucide-react';
 import { z } from 'zod';
 
 import { signUpSchema } from '@/schemas/auth.schema';
 import { useRegisterMutation } from '@/redux/store/api/auth/authApi';
-import AuthLayout from '@/components/Layout/AuthLayout/AuthLayout';
+import AuthLayout, { authLink, authPrimaryBtn } from '@/components/Layout/AuthLayout/AuthLayout';
 import FormInput from '@/components/ReusableUI/FormInput';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -26,8 +25,6 @@ import { apiErrorMessage } from "@/lib/apiError";
 type SignUpValues = z.infer<typeof signUpSchema> & { role: string };
 
 export default function SignUp() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [registerUser, { isLoading }] = useRegisterMutation();
   const router = useRouter();
 
@@ -73,8 +70,18 @@ export default function SignUp() {
   };
 
   return (
-    <AuthLayout title="Create Account">
-      <div className="w-full max-w-md mx-auto">
+    <AuthLayout
+      title="Create Account"
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link href="/login" className={authLink}>
+            Log in
+          </Link>
+        </>
+      }
+    >
+      <div>
         <FormProvider {...methods}>
           <form
             onSubmit={handleSubmit(onSubmit, onInvalid)}
@@ -101,13 +108,13 @@ export default function SignUp() {
 
             {/* Role Selection Field */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-700">Select Role</label>
+              <label className="text-xs font-semibold text-gray-700">Role</label>
               <Controller
                 name="role"
                 control={control}
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <SelectTrigger className="w-full bg-white h-10 text-xs font-semibold">
+                    <SelectTrigger className="w-full bg-white text-sm">
                       <SelectValue placeholder="Select your portal role" />
                     </SelectTrigger>
                     <SelectContent>
@@ -125,45 +132,9 @@ export default function SignUp() {
               )}
             </div>
 
-            {/* Password */}
-            <div className="relative">
-              <FormInput
-                name="password"
-                label="Password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-                className="absolute right-3.5 top-6.5 sm:top-8.5 text-stone-400 hover:text-stone-700 transition-colors p-1"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-
-            {/* Confirm Password */}
-            <div className="relative">
-              <FormInput
-                name="confirmPassword"
-                label="Confirm Password"
-                type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="Confirm your password"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                tabIndex={-1}
-                className="absolute right-3.5 top-6.5 sm:top-8.5 text-stone-400 hover:text-stone-700 transition-colors p-1"
-                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-              >
-                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
+            {/* Passwords (the eye is built into FormInput) */}
+            <FormInput name="password" label="Password" type="password" placeholder="Enter your password" required />
+            <FormInput name="confirmPassword" label="Confirm Password" type="password" placeholder="Confirm your password" required />
 
             {/* Terms and Conditions Checkbox */}
             <div className="pt-2">
@@ -176,26 +147,26 @@ export default function SignUp() {
                       id="agree"
                       checked={field.value}
                       onCheckedChange={(checked) => field.onChange(checked === true)}
-                      className="h-5.5! min-h-0! py-0 shrink-0 -mt-1 sm:-mt-1 rounded-full border-stone-300 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500 data-[state=checked]:text-white focus-visible:ring-1 focus-visible:ring-amber-500 cursor-pointer"
+                      className="mt-px h-5! w-5! min-h-0! shrink-0 rounded border-stone-300 data-[state=checked]:bg-green-600 data-[state=checked]:border-green-600 data-[state=checked]:text-white cursor-pointer"
                     />
                   )}
                 />
 
                 <label
                   htmlFor="agree"
-                  className="text-xs text-stone-600 leading-tight cursor-pointer select-none"
+                  className="text-xs text-stone-600 leading-5 cursor-pointer select-none"
                 >
                   I agree to the{' '}
                   <Link
                     href="/terms"
-                    className="text-amber-600 hover:text-amber-700 font-medium hover:underline transition-colors"
+                    className={authLink}
                   >
                     Terms of Service
                   </Link>{' '}
                   and{' '}
                   <Link
                     href="/privacy"
-                    className="text-amber-600 hover:text-amber-700 font-medium hover:underline transition-colors"
+                    className={authLink}
                   >
                     Privacy Policy
                   </Link>
@@ -203,7 +174,7 @@ export default function SignUp() {
               </div>
 
               {errors.agree && (
-                <p className="text-xs text-rose-500 mt-1 pl-6">
+                <p className="text-[11px] text-red-500 mt-1 pl-7.5">
                   {errors.agree.message as string}
                 </p>
               )}
@@ -213,7 +184,7 @@ export default function SignUp() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-green-600 hover:bg-green-700 active:scale-[0.99] transition-all shadow-md shadow-green-600/20 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+              className={`mt-4 ${authPrimaryBtn}`}
             >
               {isLoading ? (
                 <>
@@ -229,17 +200,6 @@ export default function SignUp() {
             </button>
           </form>
         </FormProvider>
-
-        {/* Footer */}
-        <p className="text-center mt-6 text-sm text-stone-500">
-          Already have an account?{' '}
-          <Link
-            href="/login"
-            className="text-blue-700 hover:text-blue-800 font-semibold hover:underline transition-colors"
-          >
-            Log In
-          </Link>
-        </p>
       </div>
     </AuthLayout>
   );

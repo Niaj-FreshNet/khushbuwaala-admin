@@ -1,9 +1,9 @@
 'use client';
 
-import { ChangeEvent, useId } from 'react';
+import { ChangeEvent, useId, useState } from 'react';
 import { get, useFormContext } from 'react-hook-form';
 import { cn } from '@/lib/utils';
-import { LucideAlertCircle } from 'lucide-react';
+import { Eye, EyeOff, LucideAlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -77,6 +77,8 @@ export default function FormInput({
   rows,
 }: FormInputProps) {
   const id = useId();
+  // password fields get a show/hide eye, centred on the box itself (not measured from the label)
+  const [reveal, setReveal] = useState(false);
   const {
     control,
     setValue,
@@ -208,7 +210,7 @@ export default function FormInput({
                   <RadioGroup
                     value={field.value ?? ''}
                     onValueChange={(v) => field.onChange(v)}
-                    className="flex gap-4"
+                    className="flex flex-wrap gap-x-4 gap-y-2"
                   >
                     {options?.map((opt) => (
                       <div key={opt.value} className="flex items-center gap-2">
@@ -219,6 +221,35 @@ export default function FormInput({
                       </div>
                     ))}
                   </RadioGroup>
+                ) : type === 'password' ? (
+                  <div className="relative">
+                    <Input
+                      {...field}
+                      id={id}
+                      type={reveal ? 'text' : 'password'}
+                      placeholder={placeholder}
+                      value={value ?? field.value ?? ''}
+                      disabled={disabled}
+                      onChange={(e) => {
+                        field.onChange(e);
+                        onChange?.(e);
+                      }}
+                      className={cn(
+                        'border border-gray-300 focus:ring-2 focus:ring-orange-500 bg-white pr-11',
+                        hasError && 'border-red-500',
+                        inputClassName
+                      )}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setReveal((v) => !v)}
+                      aria-label={reveal ? 'Hide password' : 'Show password'}
+                      aria-pressed={reveal}
+                      className="absolute inset-y-0 right-0 flex min-h-0 w-11 items-center justify-center rounded-r-md text-gray-400 transition-colors hover:text-gray-700 focus-visible:text-gray-700 focus-visible:outline-none"
+                    >
+                      {reveal ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                    </button>
+                  </div>
                 ) : (
                   <Input
                     {...field}

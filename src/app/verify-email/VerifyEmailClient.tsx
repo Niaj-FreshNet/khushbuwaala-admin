@@ -12,7 +12,7 @@ import {
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { Loader2, CheckCircle2, RotateCw } from 'lucide-react';
-import AuthLayout from '@/components/Layout/AuthLayout/AuthLayout';
+import AuthLayout, { authLink, authPrimaryBtn } from '@/components/Layout/AuthLayout/AuthLayout';
 import FormInput from '@/components/ReusableUI/FormInput';
 import { useDispatch } from 'react-redux';
 import { jwtDecode } from 'jwt-decode';
@@ -116,7 +116,7 @@ export default function VerifyEmailClient() {
                     : 'Enter verification code'
             }
         >
-            <div className="w-full max-w-md mx-auto">
+            <div>
                 <FormProvider {...methods}>
                     <form
                         onSubmit={methods.handleSubmit(handleSubmit)}
@@ -135,7 +135,7 @@ export default function VerifyEmailClient() {
                         <button
                             type="submit"
                             disabled={isVerifying}
-                            className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-stone-950 bg-linear-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] transition-all shadow-md shadow-amber-500/20 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                            className={`mt-4 ${authPrimaryBtn}`}
                         >
                             {isVerifying ? (
                                 <>
@@ -153,8 +153,8 @@ export default function VerifyEmailClient() {
                 </FormProvider>
 
                 {/* Resend OTP Section */}
-                <div className="text-center mt-6 pt-4 border-t border-stone-800">
-                    <p className="text-xs text-stone-400 mb-2">
+                <div className="text-center mt-6 pt-4 border-t border-stone-100">
+                    <p className="text-xs text-stone-500 mb-2">
                         Didn&apos;t receive the code?
                     </p>
 
@@ -164,7 +164,7 @@ export default function VerifyEmailClient() {
                         disabled={
                             isResendingOtp || resendCooldown > 0
                         }
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        className={`inline-flex min-h-9 items-center gap-1.5 text-xs disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline cursor-pointer ${authLink}`}
                     >
                         {isResendingOtp ? (
                             <>
@@ -192,7 +192,7 @@ export default function VerifyEmailClient() {
                 <div className="text-center mt-4">
                     <Link
                         href="/sign-up"
-                        className="text-xs text-stone-500 hover:text-stone-300 transition-colors"
+                        className="text-xs text-stone-500 hover:text-stone-800 hover:underline transition-colors"
                     >
                         Wrong email? Go back to register
                     </Link>

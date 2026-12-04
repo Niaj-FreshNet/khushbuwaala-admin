@@ -74,16 +74,16 @@ export default function BestSelling() {
                             <BarChart
                                 data={rows}
                                 layout="vertical"
-                                margin={{ top: 0, right: 8, left: 0, bottom: 0 }}
+                                margin={{ top: 0, right: 8, left: 2, bottom: 0 }}
                             >
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={c.grid} />
                                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: c.tick }} axisLine={false} tickLine={false} />
                                 <YAxis
                                     type="category"
                                     dataKey="name"
-                                    width={104}
+                                    width={96}
                                     // long names would run off the left edge; the list below shows them in full
-                                    tickFormatter={(v: string) => (String(v).length > 15 ? `${String(v).slice(0, 14)}…` : String(v))}
+                                    tickFormatter={(v: string) => (String(v).length > 13 ? `${String(v).slice(0, 12).trim()}…` : String(v))}
                                     tick={{ fontSize: 11, fill: c.tickStrong, fontWeight: 500 }}
                                     axisLine={false}
                                     tickLine={false}

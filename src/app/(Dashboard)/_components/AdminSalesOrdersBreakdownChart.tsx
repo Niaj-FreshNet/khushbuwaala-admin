@@ -255,11 +255,14 @@ export default function AdminSalesOrdersBreakdownChart({
                             />
                             <YAxis
                                 tick={{ fontSize: 10, fill: c.tick }}
+                                yAxisId="sales"
                                 tickFormatter={salesTick}
                                 width={48}
                                 axisLine={false}
                                 tickLine={false}
                             />
+                            {/* orders are a few per day next to thousands of taka: their own (hidden) scale so the line shows */}
+                            <YAxis yAxisId="orders" orientation="right" hide allowDecimals={false} domain={[0, (max: number) => Math.max(4, Math.ceil(max * 1.15))]} />
                             <Tooltip
                                 content={({ active, payload, label }) => {
                                     if (!active || !payload?.length) return null;
@@ -281,8 +284,8 @@ export default function AdminSalesOrdersBreakdownChart({
                                     );
                                 }}
                             />
-                            <Bar dataKey="totalSales" name="Sales" fill={c.brand} radius={[4, 4, 0, 0]} maxBarSize={viewMode === "weekly" ? 40 : 10} />
-                            <Line type="monotone" dataKey="totalOrders" name="Orders" stroke={c.line} strokeWidth={2} dot={{ r: 1.5, fill: c.line }} activeDot={{ r: 4, fill: c.brand }} />
+                            <Bar yAxisId="sales" dataKey="totalSales" name="Sales" fill={c.brand} radius={[4, 4, 0, 0]} maxBarSize={viewMode === "weekly" ? 40 : 10} />
+                            <Line yAxisId="orders" type="monotone" dataKey="totalOrders" name="Orders" stroke={c.line} strokeWidth={2} dot={{ r: 1.5, fill: c.line }} activeDot={{ r: 4, fill: c.brand }} />
                         </ComposedChart>
                     </ResponsiveContainer>
                 </div>

@@ -82,8 +82,8 @@ export default function AdminDashboardClient() {
     return (
         <div className="space-y-2">
             {/* Filter Tabs & Refresh Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200 shadow-2xs">
-                <div role="tablist" aria-label="Which orders" className="grid grid-cols-3 gap-1.5 sm:flex">
+            <div className="flex items-center justify-between gap-2 bg-white px-2 py-2 sm:px-3 rounded-xl border border-stone-200 shadow-2xs">
+                <div role="tablist" aria-label="Which orders" className="grid min-w-0 flex-1 grid-cols-3 gap-1.5 sm:flex sm:flex-none">
                     {[
                         { key: "all", label: "All" },
                         { key: "website", label: "Website" },
@@ -95,7 +95,7 @@ export default function AdminDashboardClient() {
                             role="tab"
                             aria-selected={type === t.key}
                             onClick={() => setType(t.key as DashboardType)}
-                            className={`inline-flex h-10 items-center justify-center px-3 rounded-lg text-sm font-semibold border transition-all cursor-pointer ${type === t.key
+                            className={`inline-flex h-10 min-w-0 items-center justify-center px-2 sm:px-3 rounded-lg text-sm font-semibold border transition-all cursor-pointer ${type === t.key
                                 ? "bg-[#1b382b] text-white border-[#1b382b] shadow-sm"
                                 : "bg-white text-stone-600 border-stone-200 hover:bg-stone-50"
                                 }`}
@@ -111,11 +111,12 @@ export default function AdminDashboardClient() {
                     size="sm"
                     onClick={handleManualRefresh}
                     disabled={isFetching}
-                    className="bg-white border-stone-300 text-stone-700 hover:bg-stone-50 h-10 sm:h-9 text-xs px-3 flex items-center gap-1.5 shadow-2xs self-stretch sm:self-auto justify-center"
+                    className="bg-white border-stone-300 text-stone-700 hover:bg-stone-50 h-10 w-10 shrink-0 sm:w-auto sm:h-9 text-xs px-0 sm:px-3 flex items-center gap-1.5 shadow-2xs justify-center"
                     title="Refresh Dashboard"
+                    aria-label="Refresh"
                 >
-                    <RefreshCw className={cn("w-3 h-3 text-stone-600", isFetching && "animate-spin text-[#FB923C]")} />
-                    <span>Refresh</span>
+                    <RefreshCw className={cn("w-4 h-4 sm:w-3 sm:h-3 text-stone-600", isFetching && "animate-spin text-[#FB923C]")} />
+                    <span className="hidden sm:inline">Refresh</span>
                 </Button>
             </div>
 

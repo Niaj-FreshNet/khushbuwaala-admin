@@ -169,8 +169,9 @@ export default function RecentOrderList({ type = "all" }: { type?: Scope }) {
                   ) : null}
                 </div>
 
-                {/* money */}
-                <div className="flex items-center justify-between gap-2 md:block md:text-right">
+                {/* money and actions: one row on phones; separate grid cells from md */}
+                <div className="flex items-center justify-between gap-2 md:contents">
+                <div className="min-w-0 md:block md:text-right">
                   <p className={cn("text-sm font-bold text-gray-900", off && "text-gray-400 line-through")}>{formatTaka(Number(o.amount || 0))}</p>
                   <p className="text-[11px] text-gray-500">
                     <span className={cn("font-bold", o.isPaid ? "text-emerald-700" : "text-rose-600")}>{o.isPaid ? "Paid" : "Due"}</span>
@@ -180,7 +181,7 @@ export default function RecentOrderList({ type = "all" }: { type?: Scope }) {
                 </div>
 
                 {/* actions */}
-                <div className="flex items-center gap-1.5 md:justify-end">
+                <div className="flex shrink-0 items-center gap-1.5 md:justify-end">
                   <OrderMessageButton order={o} />
                   <Button
                     variant="outline"
@@ -192,6 +193,7 @@ export default function RecentOrderList({ type = "all" }: { type?: Scope }) {
                     {loadingInvoice && invoiceId === o.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
                     Invoice
                   </Button>
+                </div>
                 </div>
               </li>
             );
