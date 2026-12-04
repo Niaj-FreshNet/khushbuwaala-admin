@@ -13,7 +13,6 @@ import {
   Wallet,
   BookOpen,
   Boxes,
-  ClipboardList,
   CreditCard,
   LucideListOrdered,
   BadgeDollarSign,
@@ -24,9 +23,12 @@ import {
   Truck,
   Sparkles,
   MessageSquareText,
+  FileSpreadsheet,
+  FlaskConical,
+  ShieldCheck,
 } from "lucide-react";
 
-import { MdCategory, MdReviews } from "react-icons/md";
+import { MdReviews } from "react-icons/md";
 import { GiPerfumeBottle } from "react-icons/gi";
 import { GoReport } from "react-icons/go";
 
@@ -47,243 +49,105 @@ interface NavLink {
 }
 
 export const navLinks: NavLink[] = [
-  // ================= DASHBOARD =================
-  {
-    name: "Overview",
-    href: "/",
-    icon: LayoutDashboard,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
+  // Ordered by how often it is used: daily work first (orders, sales, the AI briefing), then
+  // products and stock, customers, money, the website, and settings last. Names stay short so
+  // they fit a phone. Inbox, Ask the AI, Weekly and Radar open from the AI Briefing page.
 
-  {
-    // The AI worker's morning briefing, its tasks and the Page post waiting for approval
-    name: "AI Briefing",
-    href: "/ai-briefing",
-    icon: Sparkles,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  // Inbox, Ask the AI, Weekly boardroom and Competitor radar open from the buttons at the top of AI Daily Briefing.
+  // ================= DAILY =================
+  { name: "Dashboard", href: "/", icon: LayoutDashboard, roles: ["ADMIN", "SUPER_ADMIN"]},
+  // website orders and manual sales together (tabs: All, Website, Manual)
+  { name: "Orders", href: "/orders", icon: LucideListOrdered, roles: ["ADMIN", "SUPER_ADMIN"]},
+  // One page with Retail and Wholesale tabs
+  { name: "New Sale", href: "/sales/add-sales", icon: Plus, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
+  // Salesmen cannot open Orders, so they have their own list
+  { name: "My Sales", href: "/sales", icon: List, roles: ["SALESMAN"] },
+  // The AI worker's morning briefing, its tasks and the Page post waiting for approval
+  { name: "AI Briefing", href: "/ai-briefing", icon: Sparkles, roles: ["ADMIN", "SUPER_ADMIN"]},
 
-  // ================= POS & SALES =================
-  // One Add Sales page with Retail and Wholesale tabs (no sub-menu). Admins see entered sales
-  // on the Orders page (Manual tab); salesmen, who cannot open Orders, have their own Sale List.
-  {
-    name: "Add Sales",
-    href: "/sales/add-sales",
-    icon: Plus,
-    roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "Sale List",
-    href: "/sales",
-    icon: List,
-    roles: ["SALESMAN"],
-  },
-
-
-  // ================= ORDERS =================
-  {
-    // website orders and manual sales together (tabs: All, Website, Manual)
-    name: "Orders",
-    href: "/orders",
-    icon: LucideListOrdered,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "Carts",
-    href: "/carts",
-    icon: ShoppingCart,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-
-  // ================= CATALOG =================
+  // ================= PRODUCTS & STOCK =================
   {
     name: "Products",
     href: "/products",
     icon: Package,
     roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "AI Product Studio",
-    href: "/products/studio",
-    icon: Sparkles,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "Categories",
-    href: "/categories",
-    icon: MdCategory,
-    roles: ["ADMIN", "SUPER_ADMIN"],
     subItems: [
-      {
-        name: "Category List",
-        href: "/categories",
-        icon: Tags,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "Fragrance Families",
-        href: "/fragrance-families",
-        icon: GiPerfumeBottle,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "Materials",
-        href: "/materials",
-        icon: Boxes,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "Fragrance data check",
-        href: "/fragrance-data",
-        icon: ClipboardList,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "Scent review (verify)",
-        href: "/scent-review",
-        icon: ClipboardList,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
+      { name: "All Products", href: "/products", icon: Package, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "AI Studio", href: "/products/studio", icon: Sparkles, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Price List", href: "/price-list", icon: FileSpreadsheet, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Categories", href: "/categories", icon: Tags, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Scent Families", href: "/fragrance-families", icon: GiPerfumeBottle, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Materials", href: "/materials", icon: Boxes, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Scent Review", href: "/scent-review", icon: ShieldCheck, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Scent Data Check", href: "/fragrance-data", icon: FlaskConical, roles: ["ADMIN", "SUPER_ADMIN"]},
     ],
   },
-
-  // ================= INVENTORY =================
   {
-    name: "Inventory",
+    name: "Stock",
     href: "/stock",
     icon: Warehouse,
     roles: ["ADMIN", "SUPER_ADMIN"],
     subItems: [
-      {
-        name: "Stock Management",
-        href: "/stock",
-        icon: Boxes,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "Low Stock Alerts",
-        href: "/stock/low-stock-alertz",
-        icon: GoReport,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
+      { name: "Stock", href: "/stock", icon: Boxes, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Low Stock", href: "/stock/low-stock-alertz", icon: GoReport, roles: ["ADMIN", "SUPER_ADMIN"]},
     ],
   },
 
-  // ================= FINANCIALS =================
-
-  {
-    name: "Investor",
-    href: "/investor",
-    icon: UserCog,
-    roles: ["INVESTOR"],
-  },
-  {
-    name: "Finance",
-    href: "/finance",
-    icon: Calculator,
-    roles: ["SUPER_ADMIN", "INVESTOR"],
-  },
-  {
-    name: "Payments",
-    href: "/payments",
-    icon: CreditCard,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    // Money Steadfast has paid us; cleared parcels become Completed + Paid (D-026)
-    name: "Courier Payouts",
-    href: "/courier-payouts",
-    icon: Truck,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "Expenses",
-    href: "#",
-    icon: Wallet,
-    // Salesmen record shop expenses and see their own (the API limits them to their own records)
-    roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
-    subItems: [
-      {
-        name: "Add Expense",
-        href: "/expense/add",
-        icon: Plus,
-        roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "Expense List",
-        href: "/expense",
-        icon: List,
-        roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"],
-      },
-    ],
-  },
-  {
-    name: "Discounts",
-    href: "/discounts",
-    icon: BadgeDollarSign,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-
-  // ================= CRM / CUSTOMERS =================
+  // ================= CUSTOMERS =================
   {
     name: "Customers",
     href: "/customer-list",
     icon: Users2,
-    // Admins handle orders and customers; the API already allowed them
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "Customer messages",
-    href: "/messages",
-    icon: MessageSquareText,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "Reviews",
-    href: "/reviews",
-    icon: MdReviews,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-
-  // ================= CONTENT =================
-  {
-    name: "Homepage",
-    href: "/storefront",
-    icon: Store,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    name: "Blogs",
-    href: "#",
-    icon: Newspaper,
     roles: ["ADMIN", "SUPER_ADMIN"],
     subItems: [
-      {
-        name: "Add Blog",
-        href: "/blogs/add",
-        icon: Plus,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
-      {
-        name: "All Blogs",
-        href: "/blogs",
-        icon: BookOpen,
-        roles: ["ADMIN", "SUPER_ADMIN"],
-      },
+      { name: "All Customers", href: "/customer-list", icon: Users2, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Messages", href: "/messages", icon: MessageSquareText, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Reviews", href: "/reviews", icon: MdReviews, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Carts", href: "/carts", icon: ShoppingCart, roles: ["ADMIN", "SUPER_ADMIN"]},
     ],
   },
 
+  // ================= MONEY =================
+  // Salesmen see only Add Expense and Expenses (the API limits them to their own records);
+  // the investor sees Finance.
   {
-    name: "Manage Investor",
-    href: "/manage-investor",
-    icon: UserCog,
-    roles: ["SUPER_ADMIN"],
+    name: "Money",
+    href: "#",
+    icon: Wallet,
+    roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN", "INVESTOR"],
+    subItems: [
+      { name: "Finance", href: "/finance", icon: Calculator, roles: ["SUPER_ADMIN", "INVESTOR"] },
+      { name: "Payments", href: "/payments", icon: CreditCard, roles: ["ADMIN", "SUPER_ADMIN"]},
+      // Money Steadfast has paid us; cleared parcels become Completed + Paid (D-026)
+      { name: "Courier Payouts", href: "/courier-payouts", icon: Truck, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Add Expense", href: "/expense/add", icon: Plus, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
+      { name: "Expenses", href: "/expense", icon: List, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
+    ],
   },
+  { name: "Investor", href: "/investor", icon: UserCog, roles: ["INVESTOR"] },
+
+  // ================= WEBSITE =================
   {
-    name: "Manage Roles",
-    href: "/role-manager",
+    name: "Website",
+    href: "/storefront",
+    icon: Store,
+    roles: ["ADMIN", "SUPER_ADMIN"],
+    subItems: [
+      { name: "Homepage", href: "/storefront", icon: Store, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Discounts", href: "/discounts", icon: BadgeDollarSign, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Blogs", href: "/blogs", icon: BookOpen, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "New Blog", href: "/blogs/add", icon: Newspaper, roles: ["ADMIN", "SUPER_ADMIN"]},
+    ],
+  },
+
+  // ================= SETTINGS (Super Admin) =================
+  {
+    name: "Settings",
+    href: "#",
     icon: Settings,
     roles: ["SUPER_ADMIN"],
+    subItems: [
+      { name: "Investors", href: "/manage-investor", icon: UserCog, roles: ["SUPER_ADMIN"] },
+      { name: "Roles", href: "/role-manager", icon: Settings, roles: ["SUPER_ADMIN"] },
+    ],
   },
 ];
