@@ -655,7 +655,7 @@ export default function AddExpensePage() {
             <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur lg:hidden">
                 <div className="mx-auto flex max-w-5xl items-center gap-3">
                     <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-medium text-gray-800">{finalTitle || 'Pick what it was for'}</p>
+                        <p className="truncate text-[13px] font-medium text-gray-800">{finalTitle || (isAdvance ? 'Who took it?' : 'Pick what it was for')}</p>
                         <p className="text-lg leading-tight font-bold text-gray-900">{amountNum > 0 ? taka(amountNum) : '৳0'}</p>
                     </div>
                     <Button type="button" onClick={save} disabled={saving} className="h-11 bg-green-600 px-6 text-base font-semibold hover:bg-green-700">
