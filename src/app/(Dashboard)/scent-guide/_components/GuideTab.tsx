@@ -120,12 +120,13 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const s = data.settings;
   const link = `${SHOP}/scent-guide?preview=${s.previewKey}`;
   const set = <K extends keyof GuideSettings>(k: K, v: GuideSettings[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
-  const dirty = (['name', 'guestNudgeAfter', 'guestDailyMessages', 'userDailyMessages', 'dailyUsd', 'facts'] as const).some((k) => form[k] !== s[k]);
+  const dirty = (['name', 'nameBn', 'guestNudgeAfter', 'guestDailyMessages', 'userDailyMessages', 'dailyUsd', 'facts'] as const).some((k) => form[k] !== s[k]);
 
   const saveAll = async () => {
     try {
       await save({
         name: form.name,
+        nameBn: form.nameBn,
         guestNudgeAfter: form.guestNudgeAfter,
         guestDailyMessages: form.guestDailyMessages,
         userDailyMessages: form.userDailyMessages,
@@ -240,8 +241,12 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       <Card title="Settings">
         <fieldset disabled={!isSuperAdmin} className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <label className="block text-xs font-medium text-gray-700 sm:col-span-3 lg:col-span-2">
-            Name customers see
+            Name customers see (English pages)
             <input value={form.name} onChange={(e) => set('name', e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" />
+          </label>
+          <label className="block text-xs font-medium text-gray-700 sm:col-span-3 lg:col-span-2">
+            Name on Bangla pages
+            <input value={form.nameBn} onChange={(e) => set('nameBn', e.target.value)} placeholder="খুশবুওয়ালা" className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" />
           </label>
           <Num label="Invite guests to sign in after" value={form.guestNudgeAfter} onChange={(n) => set('guestNudgeAfter', n)} hint="answers" />
           <Num label="Guest answers a day" value={form.guestDailyMessages} onChange={(n) => set('guestDailyMessages', n)} hint="then must sign in" />

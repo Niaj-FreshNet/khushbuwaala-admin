@@ -230,9 +230,11 @@ function SettingsSheet({ open, onClose, settings }: { open: boolean; onClose: ()
       await save({
         live: f.live,
         name: f.name,
+        nameBn: f.nameBn,
         regularFee: f.regularFee,
         fee: f.fee,
         feeNote: f.feeNote,
+        feeNoteBn: f.feeNoteBn,
         slots: slots.split(/[,\n]/).map((s) => s.trim().replace(/\s+/g, '')).filter(Boolean),
         daysAhead: f.daysAhead,
         minNoticeHours: f.minNoticeHours,
@@ -260,8 +262,12 @@ function SettingsSheet({ open, onClose, settings }: { open: boolean; onClose: ()
           </label>
           <p className="-mt-2 text-xs text-gray-500">Off: only staff with the preview link can book.</p>
           <label className="block text-xs font-medium text-gray-700">
-            Name customers see
+            Name customers see (English pages)
             <input value={f.name} onChange={(e) => set('name', e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" />
+          </label>
+          <label className="block text-xs font-medium text-gray-700">
+            Name on Bangla pages
+            <input value={f.nameBn} onChange={(e) => set('nameBn', e.target.value)} placeholder="খুশবুওয়ালা অ্যাট হোম" className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <Num label="Regular fee (৳)" value={f.regularFee} onChange={(n) => set('regularFee', n)} hint="shown crossed out when the fee is lower" />
@@ -270,6 +276,10 @@ function SettingsSheet({ open, onClose, settings }: { open: boolean; onClose: ()
           <label className="block text-xs font-medium text-gray-700">
             Note next to the fee
             <input value={f.feeNote} onChange={(e) => set('feeNote', e.target.value)} placeholder="Free during launch" className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" />
+          </label>
+          <label className="block text-xs font-medium text-gray-700">
+            Note next to the fee (Bangla pages)
+            <input value={f.feeNoteBn} onChange={(e) => set('feeNoteBn', e.target.value)} placeholder="লঞ্চ অফারে ফ্রি" className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" />
           </label>
           <label className="block text-xs font-medium text-gray-700">
             Time windows (24-hour, Dhaka time, comma separated)

@@ -9,6 +9,8 @@ const data = <T,>(res: ApiEnvelope<T>) => res.data;
 export type GuideSettings = {
   live: boolean;
   name: string;
+  /** the name on Bangla pages */
+  nameBn: string;
   previewKey: string;
   guestNudgeAfter: number;
   guestDailyMessages: number;
@@ -58,9 +60,11 @@ export type GuideMessage = {
 export type HomeSettings = {
   live: boolean;
   name: string;
+  nameBn: string;
   regularFee: number;
   fee: number;
   feeNote: string;
+  feeNoteBn: string;
   slots: string[];
   daysAhead: number;
   minNoticeHours: number;
