@@ -21,6 +21,7 @@ import {
     Building2,
     ChevronDown,
     Coffee,
+    FlaskConical,
     FileText,
     HandCoins,
     Landmark,
@@ -62,6 +63,7 @@ const METHODS = [
 ];
 
 const ICONS: Record<string, LucideIcon> = {
+    BOTTLES: FlaskConical,
     PACKAGING: Package,
     MARKETING: Megaphone,
     STAFF_MEALS: Coffee,
