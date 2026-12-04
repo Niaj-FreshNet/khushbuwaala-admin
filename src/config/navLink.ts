@@ -23,11 +23,7 @@ import {
   Settings,
   Truck,
   Sparkles,
-  Inbox,
-  MessageSquare,
   MessageSquareText,
-  Presentation,
-  Radar,
 } from "lucide-react";
 
 import { MdCategory, MdReviews } from "react-icons/md";
@@ -66,34 +62,7 @@ export const navLinks: NavLink[] = [
     icon: Sparkles,
     roles: ["ADMIN", "SUPER_ADMIN"],
   },
-  {
-    // Messenger and Instagram chats waiting for a reply, with an AI draft; only the Super Admin sends from here
-    name: "Inbox",
-    href: "/ai-briefing/inbox",
-    icon: Inbox,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
-  {
-    // Ask the AI about the business; it can only propose changes as action cards
-    name: "Ask the AI",
-    href: "/ai-briefing/chat",
-    icon: MessageSquare,
-    roles: ["SUPER_ADMIN"],
-  },
-  {
-    // Saturday's review of the week (sales, margins, buyers, returns, ads) and next week's moves; shows cost-based margins
-    name: "Weekly boardroom",
-    href: "/ai-briefing/boardroom",
-    icon: Presentation,
-    roles: ["SUPER_ADMIN"],
-  },
-  {
-    // What the watched competitors changed (prices, launches, stock, Instagram) and counter-move ideas; reads public pages only
-    name: "Competitor radar",
-    href: "/ai-briefing/radar",
-    icon: Radar,
-    roles: ["ADMIN", "SUPER_ADMIN"],
-  },
+  // Inbox, Ask the AI, Weekly boardroom and Competitor radar open from the buttons at the top of AI Daily Briefing.
 
   // ================= POS & SALES =================
   // One Add Sales page with Retail and Wholesale tabs (no sub-menu). Admins see entered sales
