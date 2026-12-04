@@ -55,17 +55,18 @@ export const navLinks: NavLink[] = [
   // they fit a phone. Inbox, Ask the AI, Weekly and Radar open from the AI Briefing page.
 
   // ================= DAILY =================
+  // Order chosen by the owner (2026-12-05): Dashboard, AI Briefing, New Sale, Orders, Add Expense
   { name: "Dashboard", href: "/", icon: LayoutDashboard, roles: ["ADMIN", "SUPER_ADMIN"]},
-  // website orders and manual sales together (tabs: All, Website, Manual)
-  { name: "Orders", href: "/orders", icon: LucideListOrdered, roles: ["ADMIN", "SUPER_ADMIN"]},
-  // One page with Retail and Wholesale tabs
-  { name: "New Sale", href: "/sales/add-sales", icon: Plus, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
-  // Spending is entered every day (tea, rickshaw, courier boxes, ads), so it sits with the daily work
-  { name: "Add Expense", href: "/expense/add", icon: Receipt, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
-  // Salesmen cannot open Orders, so they have their own list
-  { name: "My Sales", href: "/sales", icon: List, roles: ["SALESMAN"] },
   // The AI worker's morning briefing, its tasks and the Page post waiting for approval
   { name: "AI Briefing", href: "/ai-briefing", icon: Sparkles, roles: ["ADMIN", "SUPER_ADMIN"]},
+  // One page with Retail and Wholesale tabs
+  { name: "New Sale", href: "/sales/add-sales", icon: Plus, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
+  // Salesmen cannot open Orders, so they have their own list
+  { name: "My Sales", href: "/sales", icon: List, roles: ["SALESMAN"] },
+  // website orders and manual sales together (tabs: All, Website, Manual)
+  { name: "Orders", href: "/orders", icon: LucideListOrdered, roles: ["ADMIN", "SUPER_ADMIN"]},
+  // Spending is entered every day (tea, rickshaw, courier boxes, ads), so it sits with the daily work
+  { name: "Add Expense", href: "/expense/add", icon: Receipt, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
 
   // ================= PRODUCTS & STOCK =================
   {

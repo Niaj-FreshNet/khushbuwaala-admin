@@ -1,7 +1,7 @@
 "use client";
 
 // The account menu on the top bar: tap the picture (or name) at the top right to open
-// "My account & profile" and "Log out". It replaced the Logout button at the bottom of the side
+// "My Account" and "Log out". It replaced the Logout button at the bottom of the side
 // menu and the "My Account" menu item, so they sit where people look for them.
 import { useState } from "react";
 import Link from "next/link";
@@ -99,7 +99,7 @@ export default function AccountMenu() {
                 <DropdownMenuItem asChild className="h-11 cursor-pointer gap-2.5 rounded-lg px-2.5 text-sm">
                     <Link href="/account">
                         <UserCircle2 className="h-4 w-4 text-stone-500" />
-                        My account & profile
+                        My Account
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
