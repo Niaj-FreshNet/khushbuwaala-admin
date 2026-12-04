@@ -26,6 +26,7 @@ import {
   FileSpreadsheet,
   FlaskConical,
   ShieldCheck,
+  Receipt,
 } from "lucide-react";
 
 import { MdReviews } from "react-icons/md";
@@ -59,6 +60,8 @@ export const navLinks: NavLink[] = [
   { name: "Orders", href: "/orders", icon: LucideListOrdered, roles: ["ADMIN", "SUPER_ADMIN"]},
   // One page with Retail and Wholesale tabs
   { name: "New Sale", href: "/sales/add-sales", icon: Plus, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
+  // Spending is entered every day (tea, rickshaw, courier boxes, ads), so it sits with the daily work
+  { name: "Add Expense", href: "/expense/add", icon: Receipt, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
   // Salesmen cannot open Orders, so they have their own list
   { name: "My Sales", href: "/sales", icon: List, roles: ["SALESMAN"] },
   // The AI worker's morning briefing, its tasks and the Page post waiting for approval
@@ -107,7 +110,7 @@ export const navLinks: NavLink[] = [
   },
 
   // ================= MONEY =================
-  // Salesmen see only Add Expense and Expenses (the API limits them to their own records);
+  // Salesmen see Expenses (Add Expense is in the daily part) (the API limits them to their own records);
   // the investor sees Finance.
   {
     name: "Money",
@@ -119,7 +122,6 @@ export const navLinks: NavLink[] = [
       { name: "Payments", href: "/payments", icon: CreditCard, roles: ["ADMIN", "SUPER_ADMIN"]},
       // Money Steadfast has paid us; cleared parcels become Completed + Paid (D-026)
       { name: "Courier Payouts", href: "/courier-payouts", icon: Truck, roles: ["ADMIN", "SUPER_ADMIN"]},
-      { name: "Add Expense", href: "/expense/add", icon: Plus, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
       { name: "Expenses", href: "/expense", icon: List, roles: ["SALESMAN", "ADMIN", "SUPER_ADMIN"] },
     ],
   },

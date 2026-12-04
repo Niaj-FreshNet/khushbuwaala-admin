@@ -1,6 +1,6 @@
 import baseApi from '../baseApi';
 import type { ApiEnvelope } from '@/types/api.types';
-import type { CreateExpensePayload, Expense, ExpenseList, ExpenseListQuery, ExpenseStatus } from '@/types/expense.types';
+import type { CreateExpensePayload, Expense, ExpenseCategory, ExpenseList, ExpenseListQuery, ExpenseQuickPicks, ExpenseStatus } from '@/types/expense.types';
 
 const expenseApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -45,9 +45,14 @@ const expenseApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Expenses', 'Finance'],
     }),
-    getExpenseCategories: builder.query<{ data: { value: string; label: string }[] }, void>({
+    getExpenseCategories: builder.query<{ data: ExpenseCategory[] }, void>({
       query: () => '/expenses/categories',
       keepUnusedDataFor: 3600,
+    }),
+    // Frequent items, people who take advances, today/month totals, latest entries
+    getExpenseQuickPicks: builder.query<ApiEnvelope<ExpenseQuickPicks>, void>({
+      query: () => '/expenses/quick-picks',
+      providesTags: ['Expenses'],
     }),
     deleteExpense: builder.mutation<ApiEnvelope<Expense>, string>({
       query: (id) => ({
@@ -67,6 +72,7 @@ export const {
   useUpdateExpenseMutation,
   useEditExpenseMutation,
   useGetExpenseCategoriesQuery,
+  useGetExpenseQuickPicksQuery,
   useDeleteExpenseMutation,
 } = expenseApi;
 

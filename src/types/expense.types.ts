@@ -61,3 +61,29 @@ export type CreateExpensePayload = {
   reference?: string;
   category?: string;
 };
+
+/** /expenses/categories: COST counts in profit, NOT_COST is money out only (advance, owner took, supplier) */
+export interface ExpenseCategory {
+  value: string;
+  label: string;
+  kind: 'COST' | 'NOT_COST';
+  hint: string;
+}
+
+/** /expenses/quick-picks: what the Add Expense page offers for fast daily entry */
+export interface ExpenseQuickPicks {
+  today: string;
+  totals: {
+    todayCost: number;
+    todayNotCost: number;
+    todayCount: number;
+    monthCost: number;
+    monthNotCost: number;
+    monthCount: number;
+  };
+  picks: { title: string; category: string | null; method: string; lastAmount: number; isPaid: boolean; count: number }[];
+  people: string[];
+  recent: Pick<Expense, 'id' | 'ref' | 'title' | 'category' | 'method' | 'amount' | 'isPaid' | 'status' | 'expenseTime'>[];
+  usdRate: number;
+  metaVatPercent: number;
+}
