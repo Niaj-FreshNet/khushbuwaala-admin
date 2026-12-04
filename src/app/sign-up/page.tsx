@@ -33,6 +33,7 @@ export default function SignUp() {
     defaultValues: {
       fullName: '',
       email: '',
+      phone: '',
       password: '',
       confirmPassword: '',
       role: 'INVESTOR',
@@ -47,11 +48,11 @@ export default function SignUp() {
   } = methods;
 
   const onSubmit = async (data: SignUpValues) => {
-    const { fullName, email, password, role } = data;
+    const { fullName, email, phone, password, role } = data;
     const name = fullName;
 
     try {
-      await registerUser({ name, email, password, role }).unwrap();
+      await registerUser({ name, email, phone: phone?.trim() || undefined, password, role }).unwrap();
       toast.success('Please verify your email.');
       router.push(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch (error) {
@@ -104,6 +105,14 @@ export default function SignUp() {
               type="email"
               placeholder="your@email.com"
               required
+            />
+
+            {/* Mobile: optional for now; saved to the profile so it never has to be added again */}
+            <FormInput
+              name="phone"
+              label="Mobile Number (optional)"
+              type="tel"
+              placeholder="01XXXXXXXXX"
             />
 
             {/* Role Selection Field */}

@@ -31,6 +31,7 @@ interface FormInputProps {
   | 'text'
   | 'number'
   | 'email'
+  | 'tel'
   | 'password'
   | 'select'
   | 'file'
