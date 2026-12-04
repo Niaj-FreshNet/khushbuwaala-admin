@@ -57,7 +57,7 @@ export const navLinks: NavLink[] = [
 
   {
     // The AI worker's morning briefing, its tasks and the Page post waiting for approval
-    name: "AI Daily Briefing",
+    name: "AI Briefing",
     href: "/ai-briefing",
     icon: Sparkles,
     roles: ["ADMIN", "SUPER_ADMIN"],
