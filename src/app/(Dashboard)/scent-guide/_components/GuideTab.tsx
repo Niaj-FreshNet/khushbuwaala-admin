@@ -1,6 +1,6 @@
 'use client';
 
-// Khushbuwaali, the scent guide: is it open, what it costs today, what it knows, its settings, and the
+// The Khushbuwaala scent guide: is it open, what it costs today, what it knows, its settings, and the
 // chats customers had with it (read-only). Only the Super Admin changes settings.
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -118,7 +118,7 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   if (isLoading || !data || !form) return <Skeleton className="h-64" />;
 
   const s = data.settings;
-  const link = `${SHOP}/khushbuwaali?preview=${s.previewKey}`;
+  const link = `${SHOP}/scent-guide?preview=${s.previewKey}`;
   const set = <K extends keyof GuideSettings>(k: K, v: GuideSettings[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const dirty = (['name', 'guestNudgeAfter', 'guestDailyMessages', 'userDailyMessages', 'dailyUsd', 'facts'] as const).some((k) => form[k] !== s[k]);
 
@@ -141,7 +141,7 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
     if (
       live &&
       !(await confirm({
-        title: 'Open Khushbuwaali to every customer?',
+        title: 'Open the scent guide to every customer?',
         description:
           data.catalogue.live === 0
             ? 'No product has approved scent data yet, so customers would get no suggestions. Approve products in Scent Review first.'

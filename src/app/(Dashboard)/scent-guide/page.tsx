@@ -9,11 +9,11 @@ import GuideTab from './_components/GuideTab';
 import VisitsTab from './_components/VisitsTab';
 
 /**
- * Khushbuwaali: the shop's scent guide on the website (quiz + AI chat) and Khushbuwaali at Home (home
+ * Khushbuwaala scent guide on the website (quiz + AI chat) and Khushbuwaala at Home (home
  * visits in Dhaka). Both start in preview: only staff with the preview link can use them until the
  * Super Admin opens them. The tab is kept in the address (?tab=visits).
  */
-function KhushbuwaaliPage() {
+function ScentGuidePage() {
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
   const params = useSearchParams();
@@ -24,7 +24,7 @@ function KhushbuwaaliPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-3 sm:p-4">
       <div>
-        <h1 className="text-xl font-bold text-gray-900">Khushbuwaali</h1>
+        <h1 className="text-xl font-bold text-gray-900">Scent guide &amp; home visits</h1>
         <p className="text-sm text-gray-600">The scent guide on the website and home visits in Dhaka.</p>
       </div>
       <div className="flex gap-1 border-b border-gray-200">
@@ -53,7 +53,7 @@ function KhushbuwaaliPage() {
 export default function Page() {
   return (
     <Suspense fallback={null}>
-      <KhushbuwaaliPage />
+      <ScentGuidePage />
     </Suspense>
   );
 }

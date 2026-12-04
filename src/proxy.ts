@@ -68,7 +68,7 @@ export function proxy(request: NextRequest) {
     currentPath.startsWith("/scent-review") ||
     currentPath.startsWith("/ledger") ||
     currentPath.startsWith("/ai-briefing") ||
-    currentPath.startsWith("/khushbuwaali") ||
+    currentPath.startsWith("/scent-guide") ||
     currentPath.startsWith("/messages");
 
   if (isProtectedRoute) {
@@ -94,7 +94,7 @@ export function proxy(request: NextRequest) {
 
       // Price sheet: Super Admin and Admin only
       // admin-only screens (the API refuses other roles too; this just sends them home instead of to an error)
-      const adminOnly = currentPath.startsWith("/price-list") || currentPath.startsWith("/storefront") || currentPath.startsWith("/fragrance-data") || currentPath.startsWith("/scent-review") || currentPath.startsWith("/ai-briefing") || currentPath.startsWith("/khushbuwaali") || currentPath.startsWith("/messages");
+      const adminOnly = currentPath.startsWith("/price-list") || currentPath.startsWith("/storefront") || currentPath.startsWith("/fragrance-data") || currentPath.startsWith("/scent-review") || currentPath.startsWith("/ai-briefing") || currentPath.startsWith("/scent-guide") || currentPath.startsWith("/messages");
       if (adminOnly && role !== "SUPER_ADMIN" && role !== "ADMIN") {
         const home = role === "SALESMAN" ? "/sales/add-sales" : role === "INVESTOR" ? "/investor" : "/login";
         return NextResponse.redirect(new URL(home, request.url));
@@ -141,6 +141,6 @@ export const config = {
     "/scent-review/:path*",
     "/ledger/:path*",
     "/ai-briefing/:path*",
-    "/khushbuwaali/:path*",
+    "/scent-guide/:path*",
   ],
 };

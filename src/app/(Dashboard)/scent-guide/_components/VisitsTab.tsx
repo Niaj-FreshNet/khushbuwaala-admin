@@ -1,6 +1,6 @@
 'use client';
 
-// Khushbuwaali at Home: the visit requests (call, confirm, assign the person, mark done, link the sale by
+// Khushbuwaala at Home: the visit requests (call, confirm, assign the person, mark done, link the sale by
 // invoice) and the Super Admin's settings (open or preview, fee, times, areas). Nothing here charges or
 // messages a customer: Call and WhatsApp open the phone with the number.
 import { useEffect, useState } from 'react';
@@ -143,7 +143,7 @@ function VisitCard({ v, today }: { v: HomeVisit; today: string }) {
 
       <div className="mt-3 grid gap-2 sm:grid-cols-4">
         <label className="block text-[11px] font-medium text-gray-600">
-          Khushbuwaali going
+          Fragrance expert going
           <input value={staff} onChange={(e) => setStaff(e.target.value)} placeholder="Staff name" className="mt-0.5 h-9 w-full rounded-lg border border-gray-300 px-2 text-sm" />
         </label>
         <label className="block text-[11px] font-medium text-gray-600">
@@ -278,7 +278,7 @@ function SettingsSheet({ open, onClose, settings }: { open: boolean; onClose: ()
           <div className="grid grid-cols-2 gap-3">
             <Num label="Bookable days ahead" value={f.daysAhead} onChange={(n) => set('daysAhead', n)} />
             <Num label="Notice needed (hours)" value={f.minNoticeHours} onChange={(n) => set('minNoticeHours', n)} />
-            <Num label="Visits per time window" value={f.maxPerSlot} onChange={(n) => set('maxPerSlot', n)} hint="= Khushbuwaalis working" />
+            <Num label="Visits per time window" value={f.maxPerSlot} onChange={(n) => set('maxPerSlot', n)} hint="= fragrance experts working" />
             <Num label="Most scents a customer can ask for" value={f.maxTryItems} onChange={(n) => set('maxTryItems', n)} />
           </div>
           <div>
