@@ -27,6 +27,7 @@ import {
   FlaskConical,
   ShieldCheck,
   Receipt,
+  Home,
 } from "lucide-react";
 
 import { MdReviews } from "react-icons/md";
@@ -105,6 +106,8 @@ export const navLinks: NavLink[] = [
     subItems: [
       { name: "All Customers", href: "/customer-list", icon: Users2, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Messages", href: "/messages", icon: MessageSquareText, roles: ["ADMIN", "SUPER_ADMIN"]},
+      // Khushbuwaali at Home: visit requests to call, confirm and assign
+      { name: "Home Visits", href: "/khushbuwaali?tab=visits", icon: Home, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Reviews", href: "/reviews", icon: MdReviews, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Carts", href: "/carts", icon: ShoppingCart, roles: ["ADMIN", "SUPER_ADMIN"]},
     ],
@@ -136,6 +139,8 @@ export const navLinks: NavLink[] = [
     roles: ["ADMIN", "SUPER_ADMIN"],
     subItems: [
       { name: "Homepage", href: "/storefront", icon: Store, roles: ["ADMIN", "SUPER_ADMIN"]},
+      // the scent guide on the website (quiz + AI chat): preview link, settings, chats
+      { name: "Khushbuwaali", href: "/khushbuwaali", icon: Sparkles, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Discounts", href: "/discounts", icon: BadgeDollarSign, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Blogs", href: "/blogs", icon: BookOpen, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "New Blog", href: "/blogs/add", icon: Newspaper, roles: ["ADMIN", "SUPER_ADMIN"]},
