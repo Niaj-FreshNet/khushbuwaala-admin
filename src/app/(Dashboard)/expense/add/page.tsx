@@ -363,7 +363,7 @@ const AddExpensePage = () => {
                                                 aria-checked={isPaid === o.v}
                                                 onClick={() => setIsPaid(o.v)}
                                                 className={cn(
-                                                    'h-8 rounded-md text-xs font-bold transition',
+                                                    'h-10 rounded-md text-sm font-bold transition sm:h-8 sm:text-xs',
                                                     isPaid === o.v ? o.on : 'text-gray-600 hover:bg-white'
                                                 )}
                                             >

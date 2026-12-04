@@ -408,7 +408,7 @@ export default function InvoiceDialog({
                                     aria-checked={format === f}
                                     onClick={() => setFormat(f)}
                                     className={cn(
-                                        'rounded px-3 py-1.5 font-medium transition',
+                                        'min-h-9 rounded px-3 py-1.5 font-medium transition',
                                         format === f ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
                                     )}
                                 >

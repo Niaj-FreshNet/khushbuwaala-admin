@@ -581,13 +581,13 @@ const AddSalesPage = () => {
                                     aria-checked={on}
                                     onClick={() => setPlatform(on && p.value !== 'SHOWROOM' ? 'SHOWROOM' : p.value)}
                                     className={cn(
-                                        'inline-flex h-10 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full border px-2 text-sm font-medium transition sm:h-9 sm:justify-start sm:px-3.5',
+                                        'inline-flex h-10 min-w-0 shrink-0 items-center justify-center gap-1 rounded-full border px-1.5 text-[13px] font-medium whitespace-nowrap transition sm:h-9 sm:justify-start sm:gap-1.5 sm:px-3.5 sm:text-sm',
                                         on
                                             ? 'border-green-600 bg-green-600 text-white shadow-xs'
                                             : 'border-gray-200 bg-white text-gray-700 hover:border-green-300 hover:bg-green-50/50'
                                     )}
                                 >
-                                    <Icon className="h-4 w-4" />
+                                    <Icon className="h-4 w-4 shrink-0" />
                                     {p.label}
                                 </button>
                             );
@@ -932,7 +932,7 @@ const AddSalesPage = () => {
                                             aria-checked={isPaid === o.v}
                                             onClick={() => setIsPaid(o.v)}
                                             className={cn(
-                                                'h-8 rounded-md text-sm font-bold transition',
+                                                'h-10 rounded-md text-sm font-bold transition sm:h-8',
                                                 isPaid === o.v ? o.on : 'text-gray-600 hover:bg-white'
                                             )}
                                         >

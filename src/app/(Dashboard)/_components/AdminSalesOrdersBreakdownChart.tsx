@@ -115,6 +115,9 @@ export default function AdminSalesOrdersBreakdownChart({
 
     const formatBDT = (v: number) => `${Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} BDT`;
 
+    // the small tiles use ৳ so the amount fits a third of a phone screen
+    const taka = (v: number) => `৳${Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
     const salesTick = (v: number) => {
         const n = Number(v || 0);
         if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
@@ -130,12 +133,12 @@ export default function AdminSalesOrdersBreakdownChart({
     const currentMonthLabel = `${monthsNames[selectedMonth - 1]} ${selectedYear}`;
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-5 sm:p-7 transition-all duration-200">
+        <div className="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3 sm:p-6 transition-all duration-200">
             {/* Header section */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3 sm:mb-5">
                 <div>
-                    <h2 className="text-lg font-bold text-stone-900 font-serif tracking-tight">
-                        Sales & Orders Overview
+                    <h2 className="text-base sm:text-lg font-bold text-stone-900 font-serif tracking-tight">
+                        Sales & Orders
                     </h2>
                     <p className="text-xs text-stone-500 mt-0.5">
                         Performance overview for{" "}
@@ -145,25 +148,27 @@ export default function AdminSalesOrdersBreakdownChart({
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                     {viewMode === "monthly" && (
-                        <div className="flex items-center gap-1.5 bg-stone-100 border border-stone-200/60 rounded-xl px-2 py-1">
+                        <div className="flex items-center gap-1 bg-stone-100 border border-stone-200/60 rounded-xl p-1">
                             <button
                                 type="button"
                                 onClick={onPrevMonth}
-                                className="p-1 hover:bg-white rounded-lg text-stone-600 transition-all shadow-sm cursor-pointer"
-                                title="Previous Month"
+                                className="inline-flex h-8 w-8 max-md:h-9 max-md:w-9 items-center justify-center hover:bg-white rounded-lg text-stone-600 transition-all cursor-pointer"
+                                title="Previous month"
+                                aria-label="Previous month"
                             >
                                 <ChevronLeft size={16} />
                             </button>
-                            <span className="text-xs font-semibold text-stone-800 px-2 min-w-[95px] text-center">
+                            <span className="text-xs font-semibold text-stone-800 px-1 min-w-[64px] text-center tabular-nums">
                                 {monthsNames[selectedMonth - 1].slice(0, 3)} {selectedYear}
                             </span>
                             <button
                                 type="button"
                                 onClick={onNextMonth}
-                                className="p-1 hover:bg-white rounded-lg text-stone-600 transition-all shadow-sm cursor-pointer"
-                                title="Next Month"
+                                className="inline-flex h-8 w-8 max-md:h-9 max-md:w-9 items-center justify-center hover:bg-white rounded-lg text-stone-600 transition-all cursor-pointer"
+                                title="Next month"
+                                aria-label="Next month"
                             >
                                 <ChevronRight size={16} />
                             </button>
@@ -171,48 +176,52 @@ export default function AdminSalesOrdersBreakdownChart({
                     )}
 
                     {/* Range Tab Switcher */}
-                    <div className="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200/60">
+                    <div role="tablist" aria-label="Chart range" className="ml-auto sm:ml-0 inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200/60">
                         <button
                             type="button"
                             onClick={() => setViewMode("weekly")}
-                            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${viewMode === "weekly"
+                            role="tab"
+                            aria-selected={viewMode === "weekly"}
+                            className={`h-8 max-md:h-9 px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${viewMode === "weekly"
                                     ? "bg-white text-stone-900 shadow-sm"
                                     : "text-stone-500 hover:text-stone-900"
                                 }`}
                         >
-                            Last 7 Days
+                            7 Days
                         </button>
                         <button
                             type="button"
                             onClick={() => setViewMode("monthly")}
-                            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${viewMode === "monthly"
+                            role="tab"
+                            aria-selected={viewMode === "monthly"}
+                            className={`h-8 max-md:h-9 px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${viewMode === "monthly"
                                     ? "bg-white text-stone-900 shadow-sm"
                                     : "text-stone-500 hover:text-stone-900"
                                 }`}
                         >
-                            This Month
+                            Month
                         </button>
                     </div>
                 </div>
             </div>
 
             {/* Metric Overview Mini Badges */}
-            <div className="grid grid-cols-3 gap-3 mb-6">
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-3.5">
-                    <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Period Revenue</p>
-                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-[#8fd3ae] mt-0.5">
-                        {isLoading ? "..." : formatBDT(aggregateSummary.totalSales)}
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3 mb-3 sm:mb-5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-2 sm:p-3.5 min-w-0">
+                    <p className="text-[10px] sm:text-[11px] font-medium text-stone-500 uppercase tracking-wide leading-tight">Sales</p>
+                    <p className="text-[13px] sm:text-base font-bold tabular-nums break-words text-[#1b382b] dark:text-[#8fd3ae] mt-0.5">
+                        {isLoading ? "..." : taka(aggregateSummary.totalSales)}
                     </p>
                 </div>
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-3.5">
-                    <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Net Receivable</p>
-                    <p className="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">
-                        {isLoading ? "..." : formatBDT(aggregateSummary.totalNetReceivable)}
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-2 sm:p-3.5 min-w-0">
+                    <p className="text-[10px] sm:text-[11px] font-medium text-stone-500 uppercase tracking-wide leading-tight">Receivable</p>
+                    <p className="text-[13px] sm:text-base font-bold tabular-nums break-words text-emerald-700 mt-0.5">
+                        {isLoading ? "..." : taka(aggregateSummary.totalNetReceivable)}
                     </p>
                 </div>
-                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-3.5">
-                    <p className="text-[11px] font-medium text-stone-500 uppercase tracking-wider">Period Orders</p>
-                    <p className="text-sm sm:text-base font-bold text-[#1b382b] dark:text-[#8fd3ae] mt-0.5">
+                <div className="bg-[#F6F8F6] border border-[#E2E8E4] dark:bg-[#1f242c] dark:border-[#2a303a] rounded-xl p-2 sm:p-3.5 min-w-0">
+                    <p className="text-[10px] sm:text-[11px] font-medium text-stone-500 uppercase tracking-wide leading-tight">Orders</p>
+                    <p className="text-[13px] sm:text-base font-bold tabular-nums break-words text-[#1b382b] dark:text-[#8fd3ae] mt-0.5">
                         {isLoading ? "..." : aggregateSummary.totalOrders}
                     </p>
                 </div>
@@ -220,30 +229,34 @@ export default function AdminSalesOrdersBreakdownChart({
 
             {/* Chart Container */}
             {isLoading ? (
-                <div className="h-[320px] w-full flex flex-col items-center justify-center bg-stone-50/50 rounded-xl animate-pulse">
+                <div className="h-[240px] sm:h-[320px] w-full flex flex-col items-center justify-center bg-stone-50/50 rounded-xl animate-pulse">
                     <div className="w-8 h-8 rounded-full border-2 border-stone-300 border-t-[#1b382b] animate-spin mb-2" />
                     <p className="text-xs text-stone-400 font-medium">Loading sales data...</p>
                 </div>
             ) : activeData.length === 0 ? (
-                <div className="h-[320px] w-full flex flex-col items-center justify-center bg-stone-50/50 rounded-xl border border-dashed border-stone-200">
+                <div className="h-[240px] sm:h-[320px] w-full flex flex-col items-center justify-center bg-stone-50/50 rounded-xl border border-dashed border-stone-200">
                     <p className="text-sm font-medium text-stone-500">No data found for this range</p>
                 </div>
             ) : (
-                <div className="w-full h-[320px]">
+                <div className="w-full h-[240px] sm:h-[320px]">
                     <ResponsiveContainer width="100%" height="100%">
-                        <ComposedChart data={activeData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
+                        <ComposedChart data={activeData} margin={{ top: 8, right: 4, left: -18, bottom: 18 }}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={c.grid} />
                             <XAxis
                                 dataKey={viewMode === "weekly" ? "day" : "date"}
-                                interval={0}
+                                // a month has ~30 days: let the chart skip labels that would overlap on a phone
+                                interval={viewMode === "weekly" ? 0 : "preserveStartEnd"}
+                                minTickGap={2}
+                                tickFormatter={(v: string) => String(v ?? "").slice(0, 5)}
                                 angle={-45}
                                 textAnchor="end"
                                 dy={4}
-                                tick={{ fontSize: 11, fill: c.tick }}
+                                tick={{ fontSize: 10, fill: c.tick }}
                             />
                             <YAxis
-                                tick={{ fontSize: 11, fill: c.tick }}
+                                tick={{ fontSize: 10, fill: c.tick }}
                                 tickFormatter={salesTick}
+                                width={48}
                                 axisLine={false}
                                 tickLine={false}
                             />
@@ -252,7 +265,7 @@ export default function AdminSalesOrdersBreakdownChart({
                                     if (!active || !payload?.length) return null;
                                     const row = payload[0]?.payload as Row;
                                     return (
-                                        <div style={{ background: c.tooltipBg, border: `1px solid ${c.tooltipBorder}`, borderRadius: 12, padding: "12px 14px", boxShadow: "0 10px 25px rgba(0,0,0,.08)", minWidth: 210 }}>
+                                        <div style={{ background: c.tooltipBg, border: `1px solid ${c.tooltipBorder}`, borderRadius: 12, padding: "12px 14px", boxShadow: "0 10px 25px rgba(0,0,0,.08)", minWidth: 170 }}>
                                             <div style={{ fontWeight: 700, marginBottom: 8, color: c.text, fontSize: 13 }}>Date: {label}</div>
                                             <div style={{ fontSize: 12, display: "grid", gap: 6 }}>
                                                 <div style={{ display: "flex", justifyContent: "space-between" }}>

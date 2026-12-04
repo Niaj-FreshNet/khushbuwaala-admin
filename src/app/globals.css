@@ -640,11 +640,11 @@
     padding: 1rem;
   }
 
-  /* Better mobile tap targets */
-  /* switches and checkboxes are <button>s too; stretching them to 44px distorts them */
-  button:not([role="switch"]):not([role="checkbox"]):not([role="radio"]),
+  /* Tap targets: the 36px minimum lives in the base layer above (a page's own size wins there).
+     A 44px rule here, outside the layers, used to override every page's button sizes on phones
+     (icon buttons, chips, pagination, tabs grew and rows went out of line); removed 2026-12-04. */
+  button,
   .btn {
-    min-height: 44px;
     touch-action: manipulation;
   }
 

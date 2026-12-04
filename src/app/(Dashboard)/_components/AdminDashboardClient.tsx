@@ -51,26 +51,30 @@ export default function AdminDashboardClient() {
     const monthlyData = metricsData?.thisMonth;
     const last3MonthsData = metricsData?.last3Months;
 
-    // 4 Consolidated Metric Cards showing Orders & Sales Amount beside each other
+    // The four period cards: order count, and the sales amount (hidden until tapped)
     const metrics = [
         {
             label: "Today's",
-            value: `Orders: ${todayData?.orders ?? 0} | Sales: ${formatBDT(todayData?.sales ?? 0)}`,
+            orders: todayData?.orders ?? 0,
+            sales: formatBDT(todayData?.sales ?? 0),
             circleColor: "#FF8C38",
         },
         {
             label: "This Week",
-            value: `Orders: ${weekData?.orders ?? 0} | Sales: ${formatBDT(weekData?.sales ?? 0)}`,
+            orders: weekData?.orders ?? 0,
+            sales: formatBDT(weekData?.sales ?? 0),
             circleColor: "#6366f1",
         },
         {
             label: "This Month",
-            value: `Orders: ${monthlyData?.orders ?? 0} | Sales: ${formatBDT(monthlyData?.sales ?? 0)}`,
+            orders: monthlyData?.orders ?? 0,
+            sales: formatBDT(monthlyData?.sales ?? 0),
             circleColor: "#FFD700",
         },
         {
             label: "Last 3 Months",
-            value: `Orders: ${last3MonthsData?.orders ?? 0} | Sales: ${formatBDT(last3MonthsData?.sales ?? 0)}`,
+            orders: last3MonthsData?.orders ?? 0,
+            sales: formatBDT(last3MonthsData?.sales ?? 0),
             circleColor: "#00C4B4",
         },
     ];
@@ -115,13 +119,14 @@ export default function AdminDashboardClient() {
                 </Button>
             </div>
 
-            {/* Metrics Section: Displayed neatly in 4 cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Metrics: two per row on phones and tablets, four from lg */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                 {isLoading ? (
                     [...Array(4)].map((_, i) => (
-                        <div key={i} className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-sm animate-pulse space-y-3">
-                            <div className="h-3 w-24 bg-stone-100 rounded" />
-                            <div className="h-7 w-36 bg-stone-200 rounded" />
+                        <div key={i} className="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-3 border border-stone-200/80 shadow-sm animate-pulse space-y-2">
+                            <div className="h-3 w-16 bg-stone-100 rounded" />
+                            <div className="h-6 w-20 bg-stone-200 rounded" />
+                            <div className="h-5 w-24 bg-stone-100 rounded" />
                         </div>
                     ))
                 ) : isError ? (
@@ -140,11 +145,12 @@ export default function AdminDashboardClient() {
             </div>
 
             {/* Chart + Best Selling Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-6 gap-4">
-                <div className="lg:col-span-4 bg-white shadow-sm rounded-2xl border border-stone-200/80">
+            {/* Each box draws its own card (no second border around it) */}
+            <div className="grid grid-cols-1 lg:grid-cols-6 gap-2 sm:gap-4">
+                <div className="min-w-0 lg:col-span-4">
                     <AdminChartData type={type} />
                 </div>
-                <div className="lg:col-span-2 bg-white shadow-sm rounded-2xl border border-stone-200/80">
+                <div className="min-w-0 lg:col-span-2">
                     <BestSelling />
                 </div>
             </div>

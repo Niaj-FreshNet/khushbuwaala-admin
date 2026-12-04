@@ -138,7 +138,7 @@ export function OrderMessageDialog({ order, onClose }: { order: Order; onClose: 
         <div role="radiogroup" aria-label="Send by" className="grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1">
           {(["WHATSAPP", "SMS"] as const).map((c) => (
             <button key={c} type="button" role="radio" aria-checked={channel === c} onClick={() => switchChannel(c)}
-              className={cn("h-9 rounded-md text-xs font-semibold", channel === c ? "bg-white text-gray-900 shadow-sm" : "text-gray-600")}>
+              className={cn("h-10 rounded-md text-sm font-semibold sm:h-9 sm:text-xs", channel === c ? "bg-white text-gray-900 shadow-sm" : "text-gray-600")}>
               {c === "WHATSAPP" ? "WhatsApp" : "SMS"}
             </button>
           ))}

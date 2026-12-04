@@ -42,10 +42,10 @@ export default function BestSelling() {
     }, [data]);
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-5 sm:p-7 h-full flex flex-col justify-between">
+        <div className="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-3 sm:p-6 h-full flex flex-col justify-between">
             <div className="flex items-center justify-between mb-4">
                 <div>
-                    <h2 className="text-lg font-bold text-stone-900 font-serif tracking-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-stone-900 font-serif tracking-tight">
                         Best Selling
                     </h2>
                     <p className="text-xs text-stone-500 mt-0.5">Top performing products</p>
@@ -74,14 +74,16 @@ export default function BestSelling() {
                             <BarChart
                                 data={rows}
                                 layout="vertical"
-                                margin={{ top: 0, right: 10, left: 10, bottom: 0 }}
+                                margin={{ top: 0, right: 8, left: 0, bottom: 0 }}
                             >
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={c.grid} />
                                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: c.tick }} axisLine={false} tickLine={false} />
                                 <YAxis
                                     type="category"
                                     dataKey="name"
-                                    width={110}
+                                    width={104}
+                                    // long names would run off the left edge; the list below shows them in full
+                                    tickFormatter={(v: string) => (String(v).length > 15 ? `${String(v).slice(0, 14)}…` : String(v))}
                                     tick={{ fontSize: 11, fill: c.tickStrong, fontWeight: 500 }}
                                     axisLine={false}
                                     tickLine={false}
@@ -108,11 +110,11 @@ export default function BestSelling() {
                     <div className="mt-5 pt-4 border-t border-stone-100 space-y-2.5">
                         {rows.map((r, i) => (
                             <div key={r.name} className="flex items-center justify-between text-xs">
-                                <div className="flex items-center gap-2 truncate pr-2">
+                                <div className="flex min-w-0 items-center gap-2 pr-2">
                                     <span className="w-4 text-stone-400 font-mono text-[10px]">0{i + 1}</span>
                                     <span className="text-stone-700 font-medium truncate">{r.name}</span>
                                 </div>
-                                <span className="font-bold text-[#1b382b] dark:text-[#8fd3ae] bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200/60">
+                                <span className="shrink-0 font-bold text-[#1b382b] dark:text-[#8fd3ae] bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200/60">
                                     {r.sold} sold
                                 </span>
                             </div>
