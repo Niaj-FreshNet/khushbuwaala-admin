@@ -1,295 +1,70 @@
-'use client';
+"use client";
 
-import { useUrlParam } from '@/lib/useUrlParam';
-import 'jodit/es5/jodit.min.css';
-import { useState, useMemo, useEffect } from 'react';
-import dynamic from 'next/dynamic';
-import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Search, Plus, Edit, Trash, X, Upload, Loader2, Tags, HelpCircle, FileText, ExternalLink } from 'lucide-react';
-import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
-import {
-  useGetAdminBlogsQuery,
-  useUpdateBlogMutation,
-  useDeleteBlogMutation,
-} from '@/redux/store/api/blog/blogApi';
-import { uploadToCloudinary } from '@/lib/helper/uploadToCloudinary';
-import { useConfirm } from '@/components/admin/ConfirmProvider';
-import { MobileCard, MobileCardList } from '@/components/admin/MobileCards';
+import { useUrlParam } from "@/lib/useUrlParam";
+import { useState, useMemo, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, Plus, Edit, Trash, Loader2, FileText, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
+import { BLOG_CATEGORIES, useGetAdminBlogsQuery, useUpdateBlogMutation, useDeleteBlogMutation, type BlogData } from "@/redux/store/api/blog/blogApi";
+import { useConfirm } from "@/components/admin/ConfirmProvider";
+import { MobileCard, MobileCardList } from "@/components/admin/MobileCards";
 import Thumb from "@/components/admin/Thumb";
+import { apiErrorMessage } from "@/lib/apiError";
 
-const JoditEditor = dynamic(() => import('jodit-react'), { ssr: false });
-
-interface BlogData {
-  id: string;
-  title: string;
-  content: string;
-  imageUrl: string;
-  imageAltText?: string;
-  others?: string;
-  isPublish: boolean;
-  createdAt: string;
-  updatedAt: string;
-  metaTitle?: string;
-  metaDescription?: string;
-  keywords?: string;
-  slug?: string;
-}
-
-interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-const formSchema = z.object({
-  title: z.string().min(1, 'Blog title is required').max(120, 'Title must be 120 characters or less'),
-  metaTitle: z.string().min(1, 'SEO title is required').max(70, 'SEO title must be 70 characters or less'),
-  metaDescription: z.string().min(1, 'Meta description is required').max(160, 'Meta description must be 160 characters or less'),
-  keywords: z.string().optional(),
-  tags: z.string().optional(),
-  imageAltText: z.string().optional(),
-  isPublish: z.boolean(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-const joditConfig = {
-  readonly: false,
-  height: 300,
-  toolbar: true,
-  spellcheck: true,
-  language: 'en',
-  toolbarButtonSize: 'small' as const,
-  toolbarAdaptive: false,
-  showCharsCounter: false,
-  showWordsCounter: false,
-  showXPathInStatusbar: false,
-  buttons: ['bold', 'italic', 'underline', '|', 'ul', 'ol', '|', 'fontsize', 'paragraph', '|', 'align', 'link', 'image', 'table', '|', 'undo', 'redo'],
-};
+const categoryLabel = (id?: string | null) => BLOG_CATEGORIES.find((c) => c.id === id)?.label ?? "No category";
 
 const BlogList = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const pageParam = Number(searchParams.get('page')) || 1;
+  const pageParam = Number(searchParams.get("page")) || 1;
 
   const [currentPage, setCurrentPage] = useState(pageParam);
-  const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editingBlog, setEditingBlog] = useState<BlogData | null>(null);
-  const [blogContent, setBlogContent] = useState('');
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [faqs, setFaqs] = useState<FaqItem[]>([{ question: '', answer: '' }]);
-
-  // Track toggling row state to prevent full page layout shifts
+  const [searchTerm, setSearchTerm] = useUrlParam<string>("q", "");
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   useEffect(() => {
     setCurrentPage(pageParam);
   }, [pageParam]);
 
-  const { data, isLoading, isFetching } = useGetAdminBlogsQuery({
-    page: currentPage,
-    limit: 10,
-  });
-
-  const [updateBlog, { isLoading: isUpdating }] = useUpdateBlogMutation();
+  const { data, isLoading, isFetching } = useGetAdminBlogsQuery({ page: currentPage, limit: 10 });
+  const [updateBlog] = useUpdateBlogMutation();
   const [deleteBlog] = useDeleteBlogMutation();
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { isPublish: false },
-  });
-
-  const isPublishValue = useWatch({ control, name: 'isPublish' });
-
   const allBlogs: BlogData[] = useMemo(() => data?.data?.data ?? [], [data]);
-
   const meta = data?.data?.meta;
+  const filteredBlogs = useMemo(
+    () => allBlogs.filter((blog) => blog.title.toLowerCase().includes(searchTerm.toLowerCase())),
+    [allBlogs, searchTerm],
+  );
 
-  const filteredBlogs = useMemo(() => {
-    return allBlogs.filter((blog) =>
-      blog.title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [allBlogs, searchTerm]);
-
-  useEffect(() => {
-    return () => {
-      if (imagePreview && imagePreview.startsWith('blob:')) {
-        URL.revokeObjectURL(imagePreview);
-      }
-    };
-  }, [imagePreview]);
-
-  const handleEdit = (blog: BlogData) => {
-    setEditingBlog(blog);
-    setIsEditModalOpen(true);
-    setBlogContent(blog.content || '');
-    setImagePreview(blog.imageUrl);
-    setImageFile(null);
-
-    try {
-      if (blog.others) {
-        const parsedOthers = JSON.parse(blog.others);
-        if (parsedOthers?.faqs && Array.isArray(parsedOthers.faqs)) {
-          setFaqs(parsedOthers.faqs.length > 0 ? parsedOthers.faqs : [{ question: '', answer: '' }]);
-        } else {
-          setFaqs([{ question: '', answer: '' }]);
-        }
-      } else {
-        setFaqs([{ question: '', answer: '' }]);
-      }
-    } catch {
-      setFaqs([{ question: '', answer: '' }]);
-    }
-
-    setValue('title', blog.title);
-    setValue('metaTitle', blog.metaTitle || blog.title);
-    setValue('metaDescription', blog.metaDescription || '');
-    setValue('keywords', blog.keywords || '');
-    setValue('tags', 'Attar, Ruh Khus, Vetiver, Perfume Guide');
-    setValue('imageAltText', blog.imageAltText || '');
-    setValue('isPublish', blog.isPublish);
-  };
+  const handleEdit = (blog: BlogData) => router.push(`/blogs/${blog.id}/edit`);
 
   const confirmDialog = useConfirm();
   const handleDelete = async (id: string) => {
-    if (!(await confirmDialog({ title: "Delete this article?", description: "It is removed from the website for good.", danger: true }))) {
-      return;
-    }
-
+    if (!(await confirmDialog({ title: "Delete this article?", description: "It is removed from the website for good.", danger: true }))) return;
     try {
       await deleteBlog(id).unwrap();
-      toast.success('Blog deleted successfully');
-    } catch {
-      toast.error('Failed to delete blog');
+      toast.success("Article deleted");
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Could not delete the article"));
     }
   };
 
-  // ⚡ Partial background update without reloading whole page
+  // Only the publish flag is sent; everything else stays as saved.
   const handlePublishToggle = async (checked: boolean, blog: BlogData) => {
     setTogglingId(blog.id);
     try {
-      const payload = {
-        isPublish: checked,
-        title: blog.title,
-        content: blog.content,
-        imageUrl: blog.imageUrl,
-        metaTitle: blog.metaTitle,
-        metaDescription: blog.metaDescription,
-        keywords: blog.keywords,
-        imageAltText: blog.imageAltText || '',
-        others: blog.others || null,
-      };
-
-      await updateBlog({ id: blog.id, data: payload }).unwrap();
-    } catch {
-      toast.error('Failed to update publication status');
+      await updateBlog({ id: blog.id, data: { isPublish: checked } }).unwrap();
+      toast.success(checked ? "Published on the website" : "Moved back to draft");
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Could not change the status"));
     } finally {
       setTogglingId(null);
-    }
-  };
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        toast.error('Only JPG/PNG/WebP files allowed!');
-        return;
-      }
-      if (file.size / 1024 / 1024 > 25) {
-        toast.error('Image must be under 25MB!');
-        return;
-      }
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
-  };
-
-  const handleAddFaq = () => {
-    setFaqs([...faqs, { question: '', answer: '' }]);
-  };
-
-  const handleRemoveFaq = (index: number) => {
-    setFaqs(faqs.filter((_, i) => i !== index));
-  };
-
-  const handleFaqChange = (index: number, field: 'question' | 'answer', value: string) => {
-    const updated = [...faqs];
-    updated[index][field] = value;
-    setFaqs(updated);
-  };
-
-  const handleUpdate = async (formDataValues: FormValues) => {
-    if (!editingBlog) return;
-    if (!blogContent || blogContent.trim() === '<p><br></p>') {
-      toast.error('Blog content is required');
-      return;
-    }
-
-    try {
-      let imageUrl = editingBlog.imageUrl;
-
-      if (imageFile) {
-        toast.loading('Uploading banner image...');
-        imageUrl = await uploadToCloudinary(imageFile, 'blogs');
-        toast.dismiss();
-      }
-
-      const payload = {
-        title: formDataValues.title,
-        metaTitle: formDataValues.metaTitle,
-        metaDescription: formDataValues.metaDescription,
-        keywords: formDataValues.keywords || '',
-        tags: formDataValues.tags || '',
-        content: blogContent,
-        faqs: JSON.stringify(faqs.filter(f => f.question.trim() && f.answer.trim())),
-        isPublish: formDataValues.isPublish,
-        imageUrl: imageUrl,
-        imageAltText: formDataValues.imageAltText || '',
-      };
-
-      await updateBlog({ id: editingBlog.id, data: payload }).unwrap();
-      toast.success('Blog guide updated successfully');
-
-      setIsEditModalOpen(false);
-      setEditingBlog(null);
-      setBlogContent('');
-      setImageFile(null);
-      setImagePreview(null);
-      reset();
-    } catch {
-      toast.dismiss();
-      toast.error('Failed to update blog guide');
     }
   };
 
@@ -307,8 +82,8 @@ const BlogList = () => {
             <FileText className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="text-xs sm:text-sm font-bold text-gray-900 leading-tight">Blog Articles Management</h1>
-            <p className="text-[10px] text-gray-500">Manage expert guides, publication states, and SEO content</p>
+            <h1 className="text-xs sm:text-sm font-bold text-gray-900 leading-tight">Blog articles</h1>
+            <p className="text-[10px] text-gray-500">Write, edit and publish the shop&apos;s articles</p>
           </div>
         </div>
 
@@ -344,7 +119,7 @@ const BlogList = () => {
                 <Thumb src={blog.imageUrl || '/images/placeholder.webp'} alt="" size={56} className="h-12 w-14 rounded-md border border-gray-200 object-cover" />
               }
               title={blog.title}
-              subtitle={new Date(blog.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+              subtitle={`${categoryLabel(blog.category)}${blog.hasBn ? " · Bangla too" : ""} · ${new Date(blog.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}
               onOpen={() => handleEdit(blog)}
               actions={
                 <>
@@ -446,7 +221,7 @@ const BlogList = () => {
                       </TableCell>
                       <TableCell className="hidden md:table-cell py-2">
                         <p className="text-[11px] text-gray-500 line-clamp-1 leading-relaxed">
-                          {plainExcerpt || 'No text content available'}
+                          {categoryLabel(blog.category)}{blog.hasBn ? " · Bangla too" : ""} · {plainExcerpt || "No text yet"}
                         </p>
                       </TableCell>
                       <TableCell className="text-center py-2">
@@ -531,208 +306,6 @@ const BlogList = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
-      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="w-[calc(100vw-1rem)] sm:max-w-2xl max-h-[92vh] overflow-y-auto text-xs p-3 sm:p-6">
-          <DialogHeader className="pb-2 border-b border-gray-100">
-            <DialogTitle className="text-sm font-bold text-gray-900">
-              Edit Article Guide
-            </DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit(handleUpdate)} className="space-y-3 pt-2">
-            <div>
-              <Label htmlFor="title" className="text-[11px] font-semibold text-gray-700">
-                Blog Title *
-              </Label>
-              <Input
-                id="title"
-                placeholder="Enter blog title"
-                {...register('title')}
-                className="mt-1 text-xs h-7 bg-white border-gray-300"
-              />
-              {errors.title && (
-                <p className="text-rose-600 text-[10px] mt-0.5">{errors.title.message}</p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <Label htmlFor="metaTitle" className="text-[11px] font-semibold text-gray-700">
-                  SEO Title *
-                </Label>
-                <Input
-                  id="metaTitle"
-                  placeholder="Search engine title..."
-                  {...register('metaTitle')}
-                  className="mt-1 text-xs h-7 bg-white border-gray-300"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="tags" className="text-[11px] font-semibold text-gray-700 flex items-center gap-1">
-                  <Tags className="w-3 h-3 text-emerald-600" /> Tags
-                </Label>
-                <Input
-                  id="tags"
-                  placeholder="Attar, Ruh Khus, Vetiver"
-                  {...register('tags')}
-                  className="mt-1 text-xs h-7 bg-white border-gray-300"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="metaDescription" className="text-[11px] font-semibold text-gray-700">
-                Meta Description *
-              </Label>
-              <Textarea
-                id="metaDescription"
-                rows={2}
-                placeholder="Snippet under 160 chars..."
-                {...register('metaDescription')}
-                className="mt-1 text-xs resize-none bg-white border-gray-300"
-              />
-            </div>
-
-            {/* Cover Banner */}
-            <div>
-              <Label className="text-[11px] font-semibold text-gray-700">Cover Banner</Label>
-              <div className="mt-1 border border-dashed border-gray-300 rounded-lg p-2.5 text-center bg-gray-50/50 hover:bg-gray-50">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleImageChange}
-                  className="hidden"
-                  id="image-upload-edit"
-                />
-                <Label htmlFor="image-upload-edit" className="cursor-pointer block">
-                  <div className="flex items-center justify-center gap-2 text-gray-600">
-                    <Upload className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span className="text-[11px]">Click to replace banner image</span>
-                  </div>
-                </Label>
-              </div>
-
-              {imagePreview && (
-                <div className="mt-2 flex items-center gap-2 p-1.5 bg-gray-50 border rounded-lg">
-                  <div className="relative w-12 h-9 rounded overflow-hidden border bg-white shrink-0">
-                    <Thumb src={imagePreview} alt="Preview" size={48} className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImageFile(null);
-                        setImagePreview(editingBlog?.imageUrl || null);
-                      }}
-                      className="absolute top-0.5 right-0.5 bg-rose-600 text-white rounded-full p-0.5"
-                    >
-                      <X className="w-2.5 h-2.5" />
-                    </button>
-                  </div>
-                  <div className="flex-1">
-                    <Input
-                      placeholder="Image Alt Text"
-                      {...register('imageAltText')}
-                      className="border-gray-300 text-[11px] h-6 bg-white"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Editor */}
-            <div>
-              <Label className="text-[11px] font-semibold text-gray-700">Body Content *</Label>
-              <div className="mt-1 rounded-lg border border-gray-300 overflow-hidden bg-white">
-                <JoditEditor
-                  value={blogContent}
-                  config={joditConfig}
-                  onBlur={(newContent) => setBlogContent(newContent)}
-                />
-              </div>
-            </div>
-
-            {/* Quick Questions / FAQs Builder */}
-            <div className="pt-2 border-t border-gray-100 space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-[11px] font-bold text-gray-900 flex items-center gap-1">
-                  <HelpCircle className="w-3.5 h-3.5 text-emerald-600" /> Quick Questions / FAQs Section
-                </Label>
-                <Button type="button" size="sm" variant="ghost" onClick={handleAddFaq} className="h-6 text-[11px] text-emerald-700 hover:bg-emerald-50">
-                  <Plus className="w-3 h-3 mr-1" /> Add Question
-                </Button>
-              </div>
-
-              <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
-                {faqs.map((faq, index) => (
-                  <div key={index} className="p-2 bg-gray-50 border border-gray-200 rounded-lg space-y-1.5 relative">
-                    <button type="button" onClick={() => handleRemoveFaq(index)} className="absolute top-1.5 right-1.5 text-rose-500 hover:text-rose-700">
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                    <Input
-                      placeholder={`Question ${index + 1}`}
-                      value={faq.question}
-                      onChange={(e) => handleFaqChange(index, 'question', e.target.value)}
-                      className="h-6 text-[11px] bg-white border-gray-300 pr-6"
-                    />
-                    <Textarea
-                      placeholder="Concise expert answer..."
-                      value={faq.answer}
-                      onChange={(e) => handleFaqChange(index, 'answer', e.target.value)}
-                      className="text-[11px] bg-white border-gray-300 h-8 resize-none"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Publish Toggle */}
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-              <div>
-                <Label htmlFor="isPublish" className="text-[11px] font-bold text-gray-900">Publish Immediately</Label>
-                <p className="text-[9px] text-gray-500">Make live on storefront</p>
-              </div>
-              <Switch
-                id="isPublish"
-                checked={!!isPublishValue}
-                onCheckedChange={(checked) => setValue('isPublish', checked)}
-                className="data-[state=checked]:bg-emerald-600"
-              />
-            </div>
-
-            {/* Dialog Actions */}
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setIsEditModalOpen(false);
-                  setEditingBlog(null);
-                  reset();
-                }}
-                className="text-xs h-9 sm:h-7 border-gray-300"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={isUpdating}
-                size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7 px-4 shadow-2xs"
-              >
-                {isUpdating ? (
-                  <span className="flex items-center gap-1.5">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
-                  </span>
-                ) : (
-                  'Save Changes'
-                )}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

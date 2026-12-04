@@ -1,23 +1,63 @@
 import { baseApi } from '../baseApi';
 
-interface BlogData {
+export type BlogFaq = { question: string; answer: string };
+
+export const BLOG_CATEGORIES = [
+    { id: 'GUIDE', label: 'Buying guide' },
+    { id: 'ATTAR', label: 'Attar & oud' },
+    { id: 'OCCASION', label: 'Occasions' },
+    { id: 'INSPIRED', label: 'Inspired by' },
+    { id: 'CARE', label: 'Care & how-to' },
+] as const;
+
+export interface BlogData {
     id: string;
     title: string;
     content: string;
-    imageUrl: string;
+    imageUrl: string | null;
     isPublish: boolean;
     createdAt: string;
     updatedAt: string;
+    publishedAt?: string | null;
     userId: string;
-    metaTitle?: string;
-    metaDescription?: string;
-    keywords?: string;
-    slug?: string;
-    imageAltText?: string;
-    others?: string;
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    keywords?: string | null;
+    slug: string;
+    imageAltText?: string | null;
+    others?: string | null;
+    category?: string | null;
+    productSlugs?: string[];
+    hasBn?: boolean;
 }
 
-// GET /blog/get-all-blogs(/admin): { success, data: { meta, data: [...] } }
+/** One post as the admin editor gets it (GET /blog/admin/:id). */
+export interface AdminBlog extends BlogData {
+    faqs: BlogFaq[];
+    bn: {
+        title: string | null;
+        content: string | null;
+        metaTitle: string | null;
+        metaDescription: string | null;
+        faqs: BlogFaq[];
+        updatedAt?: string | null;
+        updatedBy?: string | null;
+    } | null;
+    products: { id: string; name: string; slug: string; primaryImage: string; published: boolean }[];
+    url: string;
+    previewUrl: string;
+}
+
+export interface BanglaBlogDraft {
+    title: string;
+    content: string;
+    metaTitle: string | null;
+    metaDescription: string | null;
+    faqs: BlogFaq[];
+    note: string | null;
+}
+
+// GET /blog/get-all-blogs/admin: { success, data: { meta, data: [...] } }
 interface BlogResponse {
     success?: boolean;
     data: {
@@ -26,72 +66,30 @@ interface BlogResponse {
     };
 }
 
-interface SingleBlogResponse {
-    blog: BlogData & {
-        user: {
-            id: string;
-            name: string;
-            imageUrl: string | null;
-            email: string;
-        };
-    };
-    relatedBlogs: {
-        id: string;
-        title: string;
-        content: string;
-        imageUrl: string;
-        metaTitle?: string;
-        metaDescription?: string;
-        keywords?: string;
-        slug?: string;
-    }[];
-}
-
 export const blogApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        addBlog: builder.mutation<BlogData, Record<string, unknown>>({
-            query: (payload) => ({
-                url: '/blog/create-blog',
-                method: 'POST',
-                body: payload,
-            }),
+        addBlog: builder.mutation<{ data: BlogData }, Record<string, unknown>>({
+            query: (payload) => ({ url: '/blog/create-blog', method: 'POST', body: payload }),
             invalidatesTags: ['Blog'],
         }),
         getAdminBlogs: builder.query<BlogResponse, { page?: number; limit?: number }>({
-            query: ({ page = 1, limit = 10 }) => ({
-                url: `/blog/get-all-blogs/admin?page=${page}&limit=${limit}`,
-                method: 'GET',
-            }),
+            query: ({ page = 1, limit = 10 }) => ({ url: `/blog/get-all-blogs/admin?page=${page}&limit=${limit}`, method: 'GET' }),
             providesTags: ['Blog'],
         }),
-        getAllBlogs: builder.query<BlogResponse, { page?: number; limit?: number }>({
-            query: ({ page = 1, limit = 10 }) => ({
-                url: `/blog/get-all-blogs?page=${page}&limit=${limit}`,
-                method: 'GET',
-            }),
+        getAdminBlog: builder.query<{ data: AdminBlog }, string>({
+            query: (id) => ({ url: `/blog/admin/${id}`, method: 'GET' }),
             providesTags: ['Blog'],
         }),
-        updateBlog: builder.mutation<BlogData, { id: string; data: Record<string, unknown> }>({
-            query: ({ id, data }) => ({
-                url: `/blog/update-blog/${id}`,
-                method: 'PATCH',
-                body: data,
-            }),
+        updateBlog: builder.mutation<{ data: BlogData }, { id: string; data: Record<string, unknown> }>({
+            query: ({ id, data }) => ({ url: `/blog/update-blog/${id}`, method: 'PATCH', body: data }),
             invalidatesTags: ['Blog'],
         }),
         deleteBlog: builder.mutation<void, string>({
-            query: (id) => ({
-                url: `/blog/delete-blog/${id}`,
-                method: 'DELETE',
-            }),
+            query: (id) => ({ url: `/blog/delete-blog/${id}`, method: 'DELETE' }),
             invalidatesTags: ['Blog'],
         }),
-        getBlog: builder.query<SingleBlogResponse, string>({
-            query: (slug) => ({
-                url: `/blog/get-blog/${slug}`,
-                method: 'GET',
-            }),
-            providesTags: ['Blog'],
+        draftBlogBangla: builder.mutation<{ data: { draft: BanglaBlogDraft; costUsd: number; left: number } }, { id: string; note?: string }>({
+            query: ({ id, note }) => ({ url: `/blog/admin/${id}/bangla-draft`, method: 'POST', body: note ? { note } : {} }),
         }),
     }),
     overrideExisting: false,
@@ -100,10 +98,10 @@ export const blogApi = baseApi.injectEndpoints({
 export const {
     useAddBlogMutation,
     useGetAdminBlogsQuery,
-    useGetAllBlogsQuery,
+    useGetAdminBlogQuery,
     useUpdateBlogMutation,
     useDeleteBlogMutation,
-    useGetBlogQuery,
+    useDraftBlogBanglaMutation,
 } = blogApi;
 
 export default blogApi;
