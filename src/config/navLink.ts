@@ -28,6 +28,7 @@ import {
   ShieldCheck,
   Receipt,
   Home,
+  FileText,
 } from "lucide-react";
 
 import { MdReviews } from "react-icons/md";
@@ -143,6 +144,8 @@ export const navLinks: NavLink[] = [
       { name: "Scent Guide", href: "/scent-guide", icon: Sparkles, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Discounts", href: "/discounts", icon: BadgeDollarSign, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Blogs", href: "/blogs", icon: BookOpen, roles: ["ADMIN", "SUPER_ADMIN"]},
+      // shipping, exchange, refund, privacy and terms pages of the shop (Super Admin edits them)
+      { name: "Policy pages", href: "/policy-pages", icon: FileText, roles: ["SUPER_ADMIN"]},
       { name: "New Blog", href: "/blogs/add", icon: Newspaper, roles: ["ADMIN", "SUPER_ADMIN"]},
     ],
   },

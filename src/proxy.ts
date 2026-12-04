@@ -69,6 +69,7 @@ export function proxy(request: NextRequest) {
     currentPath.startsWith("/ledger") ||
     currentPath.startsWith("/ai-briefing") ||
     currentPath.startsWith("/scent-guide") ||
+    currentPath.startsWith("/policy-pages") ||
     currentPath.startsWith("/messages");
 
   if (isProtectedRoute) {
@@ -97,6 +98,12 @@ export function proxy(request: NextRequest) {
       const adminOnly = currentPath.startsWith("/price-list") || currentPath.startsWith("/storefront") || currentPath.startsWith("/fragrance-data") || currentPath.startsWith("/scent-review") || currentPath.startsWith("/ai-briefing") || currentPath.startsWith("/scent-guide") || currentPath.startsWith("/messages");
       if (adminOnly && role !== "SUPER_ADMIN" && role !== "ADMIN") {
         const home = role === "SALESMAN" ? "/sales/add-sales" : role === "INVESTOR" ? "/investor" : "/login";
+        return NextResponse.redirect(new URL(home, request.url));
+      }
+
+      // Super Admin only: the shop's policy pages (the API refuses saves from others too)
+      if (currentPath.startsWith("/policy-pages") && role !== "SUPER_ADMIN") {
+        const home = role === "ADMIN" ? "/" : role === "SALESMAN" ? "/sales/add-sales" : role === "INVESTOR" ? "/investor" : "/login";
         return NextResponse.redirect(new URL(home, request.url));
       }
     } catch {
@@ -142,5 +149,6 @@ export const config = {
     "/ledger/:path*",
     "/ai-briefing/:path*",
     "/scent-guide/:path*",
+    "/policy-pages/:path*",
   ],
 };

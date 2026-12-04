@@ -93,6 +93,7 @@ export const baseApi = createApi({
     "Finance",
     "Courier",
     "Storefront",
+    "PolicyPage",
     "AiBriefing",
     "AiAction",
     "AiPulse",
