@@ -58,13 +58,19 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
+/** "2025-11-02" → "November 02, 2025", as the shop writes it */
+const longDate = (ymd: string) => {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? ymd : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit', timeZone: 'UTC' });
+};
+
 export default function PolicyPreview({ content, centered }: { content: PolicyContent; centered: boolean }) {
   return (
     <div className="kw-light rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
       <div className={centered ? 'text-center' : ''}>
         <h1 className="text-2xl font-bold tracking-tight text-gray-900 break-words">{content.title || 'Heading'}</h1>
         {content.badge ? <span className="mt-2 inline-block rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">{content.badge}</span> : null}
-        {content.lastUpdated ? <p className="mt-2 text-sm text-gray-500">Last updated: {content.lastUpdated}</p> : null}
+        {content.lastUpdated ? <p className="mt-2 text-sm text-gray-500">Last updated: {longDate(content.lastUpdated)}</p> : null}
       </div>
       <div className="mt-4 break-words [&>*+*]:mt-3.5 [&>h2]:mt-7 [&>h3]:mt-5 [&>hr]:mt-8 text-[15px] leading-relaxed text-gray-700">
         {parsePolicyText(content.body).map((b, i) => (
