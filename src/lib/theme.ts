@@ -1,6 +1,6 @@
 "use client";
 
-// Light / Dark / System look for the admin. The choice is kept in this browser (localStorage
+// Light / Dark / System look for the admin (System, i.e. same as the device, until someone picks). The choice is kept in this browser (localStorage
 // `kw-theme`); nothing is saved on the server. The `dark` class on <html> switches the colours
 // (see src/app/dark-theme.css). The root layout runs THEME_SCRIPT before the page paints, so a
 // dark-mode page never flashes white while it loads.
@@ -11,7 +11,7 @@ export type ThemeChoice = "light" | "dark" | "system";
 export const THEME_KEY = "kw-theme";
 
 /** Runs in <head> before anything is drawn. Keep it small and free of imports. */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light"}catch(e){}})()`;
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light"}catch(e){}})()`;
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 const listeners = new Set<() => void>();
@@ -20,9 +20,10 @@ const notify = () => listeners.forEach((l) => l());
 export function readChoice(): ThemeChoice {
     try {
         const t = localStorage.getItem(THEME_KEY);
-        return t === "dark" || t === "system" ? t : "light";
+        // nothing saved yet = follow the device (the default since 2026-12-04)
+        return t === "dark" || t === "light" ? t : "system";
     } catch {
-        return "light";
+        return "system";
     }
 }
 
@@ -66,9 +67,9 @@ function subscribe(cb: () => void) {
     };
 }
 
-/** The saved choice ("light" on the server and before the page has loaded). */
+/** The saved choice ("system" on the server and before the page has loaded). */
 export function useThemeChoice(): ThemeChoice {
-    return useSyncExternalStore(subscribe, readChoice, () => "light");
+    return useSyncExternalStore(subscribe, readChoice, () => "system");
 }
 
 /** What is showing now: "dark" or "light" (System resolved). */
