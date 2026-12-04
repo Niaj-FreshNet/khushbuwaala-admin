@@ -102,6 +102,7 @@ export const baseApi = createApi({
     "AiWeekly",
     "AiRadar",
     "ScentReview",
+    "ProductStudio",
   ],
   endpoints: () => ({}),
 });

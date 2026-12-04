@@ -135,6 +135,12 @@ export const navLinks: NavLink[] = [
     roles: ["ADMIN", "SUPER_ADMIN"],
   },
   {
+    name: "AI Product Studio",
+    href: "/products/studio",
+    icon: Sparkles,
+    roles: ["ADMIN", "SUPER_ADMIN"],
+  },
+  {
     name: "Categories",
     href: "/categories",
     icon: MdCategory,

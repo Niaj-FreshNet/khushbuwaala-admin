@@ -27,7 +27,7 @@ import {
   Search, Plus, Trash2, Calendar, Tag, Layers,
   Star, PackageOpen, Edit, Loader2, CheckCircle2,
   XCircle, DollarSign,
-  TableProperties
+  TableProperties, Sparkles
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -219,6 +219,14 @@ const ProductList = () => {
           >
             <TableProperties className="w-3.5 h-3.5 text-emerald-600" />
             <span>Price Sheet</span>
+          </Button>
+          <Button
+            variant="outline"
+            className="border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 h-8 text-xs px-3 font-bold shrink-0 shadow-2xs gap-1.5"
+            onClick={() => router.push('/products/studio')}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Add with AI</span>
           </Button>
           <Button
             className="bg-green-600 hover:bg-green-800 text-white h-8 text-xs px-3.5 font-semibold shrink-0 shadow-2xs"

@@ -22,10 +22,9 @@ import { RichDescriptionEditor } from '../_component/RichDescriptionEditor';
 import CategorySizesUpdater from '../_component/CategorySizesUpdater';
 import { VariantForForm } from '@/types/product.types';
 import { uploadToCloudinary } from '@/lib/helper/uploadToCloudinary';
-import { Sparkles, Layers, Info, Sliders, ShieldCheck, SearchCheck, Wand2 } from 'lucide-react';
+import { Sparkles, Layers, Info, Sliders, ShieldCheck, SearchCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProductMediaSection } from '../_component/ProductMediaSection';
-import { useFormContext } from 'react-hook-form';
 import { apiErrorMessage } from "@/lib/apiError";
 import type { Path, UseFormReturn } from 'react-hook-form';
 
@@ -58,100 +57,6 @@ interface FormValues {
   stock: number;
   supplier: string;
 }
-
-// ⚡ Comprehensive One-Click Full SEO Metadata & Tags Generator Button
-const AutoGenerateAllSeoFieldsButton = ({ categories, materials, fragrances }: { categories: Category[], materials: Material[], fragrances: Fragrance[] }) => {
-  const form = useFormContext<FormValues>();
-
-  const handleGenerateAllSeo = () => {
-    const values = form.getValues();
-
-    const name = values.name?.trim() || 'Signature Perfume';
-    const brand = values.brand?.trim() || 'Khushbuwaala';
-    const gender = values.gender?.toLowerCase() || 'unisex';
-
-    const categoryObj = categories.find(c => c.id === values.categoryId);
-    const categoryName = categoryObj?.categoryName || 'Fragrance';
-
-    const selectedMaterials = (values.materialIds || [])
-      .map(id => materials.find(m => m.id === id)?.materialName)
-      .filter(Boolean);
-
-    const selectedFragrances = (values.fragranceIds || [])
-      .map(id => fragrances.find(f => f.id === id)?.fragranceName)
-      .filter(Boolean);
-
-    const accordsList = (values.accords || '').split(',').map(s => s.trim()).filter(Boolean);
-    const topNotes = (values.perfumeNotes?.top || '').split(',').map(s => s.trim()).filter(Boolean);
-    const baseNotes = (values.perfumeNotes?.base || '').split(',').map(s => s.trim()).filter(Boolean);
-
-    // 1. Generate Title Case Category & SEO Meta Title
-    const toTitleCase = (str: string) => {
-      return str.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
-    };
-    const formattedCategoryName = toTitleCase(categoryName);
-    const generatedTitle = `${name} - ${brand} | Premium ${formattedCategoryName} in Bangladesh`;
-    form.setValue('metaTitle', generatedTitle, { shouldDirty: true, shouldValidate: true });
-
-    // 2. Generate SEO Meta Description (under 155 chars)
-    const notesSummary = topNotes.length ? ` Featuring notes of ${topNotes.slice(0, 3).join(', ')}.` : '';
-    const generatedDescription = `Buy authentic ${name} ${categoryName.toLowerCase()} by ${brand}. Long-lasting ${gender} fragrance with ${accordsList.slice(0, 3).join(', ')} accords.${notesSummary} Order online in Bangladesh.`;
-    form.setValue('metaDescription', generatedDescription.substring(0, 155), { shouldDirty: true, shouldValidate: true });
-
-    // 3. Generate Clean Unique Tags & Keywords
-    const khushbuwaalaSEOKeywords = [
-      brand,
-      'Khushbuwaala perfume',
-      'Khushbuwaala attar',
-      'luxury perfume Bangladesh',
-      'long lasting attar',
-      'premium oudh oil',
-      'oriental attar online',
-      'best niche fragrance',
-      'best designer perfume',
-    ];
-
-    const rawTags = [
-      name,
-      `${name} perfume`,
-      `${name} attar`,
-      brand,
-      gender,
-      categoryName,
-      ...selectedMaterials,
-      ...selectedFragrances,
-      ...accordsList,
-      ...topNotes,
-      ...baseNotes,
-      ...khushbuwaalaSEOKeywords,
-    ];
-
-    const uniqueTagsSet = new Set<string>();
-    rawTags.forEach(tag => {
-      if (typeof tag !== 'string') return;
-      const cleaned = tag.replace(/[^a-zA-Z0-9\s-]/g, '').trim();
-      if (cleaned.length > 1) {
-        uniqueTagsSet.add(cleaned);
-      }
-    });
-
-    const finalTagsString = Array.from(uniqueTagsSet).join(', ');
-    form.setValue('tags', finalTagsString, { shouldDirty: true, shouldValidate: true });
-
-    toast.success('Complete SEO profile (Title, Description & Tags) generated successfully!');
-  };
-
-  return (
-    <Button
-      type="button"
-      onClick={handleGenerateAllSeo}
-      size="sm"
-      className="bg-blue-600 hover:bg-blue-700 text-white text-[11px] h-7 px-2.5 font-semibold gap-1 shadow-2xs shrink-0"
-    >
-      <Wand2 className="w-3.5 h-3.5" /> Auto-Generate All SEO Fields
-    </Button>
-  );
-};
 
 interface AddProductContentProps {
   categories: Category[];
@@ -206,7 +111,6 @@ const AddProductContent = ({ categories, materials, fragrances, setSelectedSizes
             <SearchCheck className="w-3.5 h-3.5 text-blue-600" />
             <h3 className="text-xs font-bold text-blue-900 uppercase tracking-wide">1.5 Advanced SEO & Metadata</h3>
           </div>
-          <AutoGenerateAllSeoFieldsButton categories={categories} materials={materials} fragrances={fragrances} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <FormInput
@@ -666,6 +570,19 @@ const AddProductPage = () => {
           className="text-xs font-semibold h-7 border-gray-300 hover:bg-gray-50"
         >
           Cancel
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-2">
+          <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+          <p className="text-xs text-emerald-900">
+            <b>Faster: add with AI.</b> Type one or many product names; the AI researches each one on the web (notes, accords,
+            description, Google text, Bangla name) with its sources. You check, add photo and price, and create.
+          </p>
+        </div>
+        <Button type="button" size="sm" onClick={() => router.push('/products/studio')} className="h-8 shrink-0 bg-emerald-700 text-xs font-bold text-white hover:bg-emerald-800">
+          Open AI Product Studio
         </Button>
       </div>
 
