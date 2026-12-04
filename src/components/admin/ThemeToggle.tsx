@@ -30,7 +30,7 @@ export default function ThemeToggle() {
                     type="button"
                     aria-label="Screen look: light or dark"
                     title="Light or dark screen"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-emerald-600/40 focus-visible:outline-none data-[state=open]:bg-stone-100"
+                    className="flex h-9 w-9 min-h-0 items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-emerald-600/40 focus-visible:outline-none data-[state=open]:bg-stone-100"
                 >
                     <Icon className="h-5 w-5" />
                 </button>

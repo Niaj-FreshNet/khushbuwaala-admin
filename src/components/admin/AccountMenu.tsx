@@ -75,9 +75,9 @@ export default function AccountMenu() {
                 <button
                     type="button"
                     aria-label="Account menu"
-                    className="flex h-11 items-center gap-2.5 rounded-xl pr-1.5 pl-1 text-left transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-emerald-600/40 focus-visible:outline-none data-[state=open]:bg-stone-100"
+                    className="flex h-10 min-h-0 items-center gap-2 rounded-xl pr-1 pl-0.5 lg:h-11 text-left transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-emerald-600/40 focus-visible:outline-none data-[state=open]:bg-stone-100"
                 >
-                    <Avatar user={user} size={36} />
+                    <Avatar user={user} size={32} />
                     <span className="hidden leading-tight sm:block">
                         <span className="block max-w-[150px] truncate text-xs font-bold text-stone-900">{user?.name || "Administrator"}</span>
                         <span className="mt-0.5 block text-[11px] font-medium text-green-700">{niceRole(user?.role)}</span>
