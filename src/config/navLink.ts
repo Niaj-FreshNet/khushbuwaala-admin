@@ -164,6 +164,12 @@ export const navLinks: NavLink[] = [
         icon: ClipboardList,
         roles: ["ADMIN", "SUPER_ADMIN"],
       },
+      {
+        name: "Scent review (verify)",
+        href: "/scent-review",
+        icon: ClipboardList,
+        roles: ["ADMIN", "SUPER_ADMIN"],
+      },
     ],
   },
 
