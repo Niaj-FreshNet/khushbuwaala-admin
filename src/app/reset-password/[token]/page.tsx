@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import Link from 'next/link';
 import { Loader2, ArrowRight } from 'lucide-react';
 import AuthLayout, { authLink, authPrimaryBtn } from '@/components/Layout/AuthLayout/AuthLayout';
-import FormWrapper from '@/components/ReusableUI/FormWrapper';
+import { useForm, FormProvider } from 'react-hook-form';
 import FormInput from '@/components/ReusableUI/FormInput';
 import { useResetPasswordMutation } from '@/redux/store/api/auth/authApi';
 import { apiErrorMessage } from "@/lib/apiError";
@@ -16,6 +16,10 @@ import { apiErrorMessage } from "@/lib/apiError";
 export default function ResetPassword() {
   const [resetPassword, { isLoading }] = useResetPasswordMutation();
   const router = useRouter();
+  const methods = useForm<{ password: string; confirmPassword: string }>({
+    resolver: zodResolver(resetPasswordSchema),
+    defaultValues: { password: '', confirmPassword: '' },
+  });
   const params = useParams();
 
   // Extract token from dynamic route path parameters
@@ -45,11 +49,8 @@ export default function ResetPassword() {
         </>
       }
     >
-      <FormWrapper
-        resolver={zodResolver(resetPasswordSchema)}
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
+      <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="space-y-4" noValidate>
         {/* the eye is built into FormInput */}
         <FormInput name="password" label="New Password" type="password" placeholder="Enter new password" required />
         <FormInput name="confirmPassword" label="Confirm Password" type="password" placeholder="Confirm new password" required />
@@ -67,7 +68,8 @@ export default function ResetPassword() {
             </>
           )}
         </button>
-      </FormWrapper>
+      </form>
+      </FormProvider>
     </AuthLayout>
   );
 }
