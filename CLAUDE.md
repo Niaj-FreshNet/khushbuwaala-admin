@@ -97,3 +97,7 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 ## Policy pages (2026-12-05)
 - `/policy-pages` (SUPER_ADMIN only: `src/proxy.ts` in three places, nav item under Website): edit the shop's shipping, exchange, refund, privacy and terms pages in English and Bangla, live preview (`PolicyPreview.tsx`, kept light), Save with confirm, earlier versions with Restore, "Remove Bangla", and the list of other places that state the same facts.
 - `src/lib/policyText.ts` is a copy of the backend's page-text format; change backend, storefront and admin together. API `src/redux/store/api/policyPages/policyPagesApi.ts` (tag `PolicyPage`), types `src/types/policyPages.types.ts`.
+
+## Exchange (2026-12-05)
+- New sale form: "Exchange an earlier item" (`sales/_components/ExchangePicker.tsx`) lists the customer's earlier delivered items by the typed phone (`useLazyGetExchangeableQuery`). Ticked items come off the total as credit; outside the 7-day policy or bought at a discount shows an amber note and can still go ahead (owner's rule: flexible). A total below zero reads "Give back". The backend works out the real credit and amount.
+- `src/lib/exchange.ts` (types and helpers). Invoices (`SaleInvoiceDialog`, `InvoiceSheet` via `OrderInvoice`/`SalesInvoice`) show "Exchange: item ... −৳x"; details modals use `components/admin/ExchangeSummary.tsx`; lists use `components/admin/ExchangeBadge.tsx` (own "Exchange" line on phone cards). Edit totals subtract `exchangeCredit`.
