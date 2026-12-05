@@ -518,7 +518,7 @@ const SaleListClient = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-1.5 pt-1 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 pt-1 sm:pt-0 border-t sm:border-t-0 border-gray-100">
 
           {/* 🔒 SUPER ADMIN ONLY: Sync Old Profits Button */}
           {isSuperAdmin && (

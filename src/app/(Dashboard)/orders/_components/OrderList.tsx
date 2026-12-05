@@ -750,7 +750,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
 
         <div className="flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0 border-t sm:border-t-0 border-gray-100">
 
-          <div className="flex items-center gap-1.5 ml-auto sm:ml-0">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto sm:ml-0">
 
             {/* 🔒 SUPER ADMIN ONLY: Sync Old Profits Button */}
             {isSuperAdmin && (
