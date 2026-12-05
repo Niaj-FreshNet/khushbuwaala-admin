@@ -55,6 +55,10 @@ type WithExchange = { exchange?: { items?: ExchangeItem[] } | null; exchangeCred
 export const exchangeItemsOf = (order: WithExchange): ExchangeItem[] =>
     Array.isArray(order?.exchange?.items) ? order!.exchange!.items! : [];
 
+/** A new sale that took items back, or an earlier order whose item came back. */
+export const hasExchange = (order: WithExchange & { exchangedOut?: ExchangedOut[] | null }) =>
+    exchangeItemsOf(order).length > 0 || (Array.isArray(order?.exchangedOut) && order!.exchangedOut!.length > 0);
+
 export const exchangeCreditOf = (order: WithExchange) => Number(order?.exchangeCredit) || 0;
 
 export const sizeLabel = (size: number | null | undefined, unit: string | null | undefined) =>

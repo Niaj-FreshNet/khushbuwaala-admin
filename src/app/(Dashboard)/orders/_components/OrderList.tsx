@@ -3,6 +3,7 @@
 
 import { exchangeCreditOf } from "@/lib/exchange";
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
+import { hasExchange } from "@/lib/exchange";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Link from "next/link";
 import { IOrderData } from "@/redux/store/api/order/ordersApi";
@@ -1204,8 +1205,12 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
               >
                 <MobileField label="Items" full>
                   <span className={cn(m.isCanceledOrReturned && "line-through text-gray-400")}>{itemsText}</span>
-                  <ExchangeBadge order={order} />
                 </MobileField>
+                {hasExchange(order) ? (
+                  <MobileField label="Exchange" full>
+                    <ExchangeBadge order={order} detail />
+                  </MobileField>
+                ) : null}
                 <MobileField label="Total (COD)">৳{m.codOrTotalAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })} · {methodLabel(order.method)}</MobileField>
                 <MobileField label="You receive"><span className={cn("font-bold", m.rcvColorClass)}>৳{m.netReceivable.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span></MobileField>
                 {isSuperAdmin && (

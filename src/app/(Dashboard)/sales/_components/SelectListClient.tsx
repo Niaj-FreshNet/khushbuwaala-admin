@@ -1,6 +1,7 @@
 'use client';
 
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
+import { hasExchange } from "@/lib/exchange";
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
@@ -959,8 +960,12 @@ const SaleListClient = () => {
               >
                 <MobileField label="Items" full>
                   <span className={cn(['CANCELED', 'RETURNED'].includes(String(sale.status)) && 'line-through text-gray-400')}>{itemsText}</span>
-                  <ExchangeBadge order={sale} />
                 </MobileField>
+                {hasExchange(sale) ? (
+                  <MobileField label="Exchange" full>
+                    <ExchangeBadge order={sale} detail />
+                  </MobileField>
+                ) : null}
                 <MobileField label="Amount">
                   <span className="font-bold">৳{Number(sale.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>{' '}
                   <span className={cn('ml-1 rounded px-1 text-[10px] font-bold text-white', sale.isPaid ? 'bg-emerald-600' : 'bg-rose-600')}>{sale.isPaid ? 'PAID' : 'DUE'}</span>
