@@ -876,7 +876,7 @@ const SaleListClient = () => {
                   </button>
                 }
                 title={<span>#{sale.invoice} · {sale.name || 'Walk-in'}</span>}
-                subtitle={`${when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'No date'} · ${source}${sale.shipping?.district ? ` · ${sale.shipping.district}` : ''}`}
+                subtitle={`${when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'No date'}${sale.shipping?.district ? ` · ${sale.shipping.district}` : ''} · ${source}`}
                 badge={
                   <Badge className={`${statusBadgeClass(sale.status)} text-[10px] px-2 py-0.5`}>{sale.status}</Badge>
                 }
