@@ -44,7 +44,7 @@ export default function SideBar({
   );
 
   const containerClasses = cn(
-    "kw-light flex flex-col h-screen transition-all duration-300 ease-in-out fixed top-0 left-0 z-50 border-r",
+    "kw-light flex flex-col h-dvh transition-all duration-300 ease-in-out fixed top-0 left-0 z-50 border-r",
     dark ? "bg-slate-950 border-slate-800 text-white" : "bg-white border-slate-200 text-slate-900"
   );
 
@@ -78,8 +78,8 @@ export default function SideBar({
         className={cn(containerClasses, "w-64 sm:w-72 lg:hidden shadow-2xl", isOpen ? "translate-x-0" : "-translate-x-full")}
         style={{ touchAction: "pan-y" }}
       >
-        <div className="flex flex-col h-full p-4">
-          <div className="flex-1 overflow-y-auto custom-scrollbar">
+        <div className="flex flex-col h-full min-h-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="flex-1 min-h-0">
             <MainNavLink dark={dark} isShort={false} setIsShort={setIsShort} additionalRoutes={additionalRoutes} navLink={combinedNavLinks} role={user.role} onLinkClick={() => setIsOpen && setIsOpen(false)} />
           </div>
         </div>
@@ -87,8 +87,8 @@ export default function SideBar({
 
       {/* Desktop Sidebar */}
       <div className={cn(containerClasses, "hidden lg:flex shadow-2xl", isShort ? "w-20" : "w-64")}>
-        <div className="flex flex-col h-full p-4">
-          <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
+        <div className="flex flex-col h-full min-h-0 p-4">
+          <div className="flex-1 min-h-0 overflow-x-hidden">
             <MainNavLink dark={dark} isShort={isShort} setIsShort={setIsShort} additionalRoutes={additionalRoutes} navLink={combinedNavLinks} role={user.role} />
           </div>
         </div>

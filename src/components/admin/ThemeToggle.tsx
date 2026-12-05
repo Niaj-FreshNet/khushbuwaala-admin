@@ -1,18 +1,12 @@
 "use client";
 
-// The sun / moon button on the top bar, next to the account menu: Light, Dark or System
-// (follows the phone or computer setting). Remembered in this browser only.
-import { Check, Monitor, Moon, Sun } from "lucide-react";
-import { setChoice, useResolvedTheme, useThemeChoice, type ThemeChoice } from "@/lib/theme";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+// The sun / moon button on the top bar, next to the account menu. One tap moves to the next look:
+// Light -> Dark -> Same as device (follows the phone or computer) -> Light. Remembered in this browser only.
+import { Monitor, Moon, Sun } from "lucide-react";
+import { toast } from "sonner";
+import { setChoice, useThemeChoice, type ThemeChoice } from "@/lib/theme";
 
-const OPTIONS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
+const LOOKS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
     { value: "light", label: "Light", Icon: Sun },
     { value: "dark", label: "Dark", Icon: Moon },
     { value: "system", label: "Same as device", Icon: Monitor },
@@ -20,31 +14,23 @@ const OPTIONS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
 
 export default function ThemeToggle() {
     const choice = useThemeChoice();
-    const shown = useResolvedTheme();
-    const Icon = shown === "dark" ? Moon : Sun;
+    const index = Math.max(0, LOOKS.findIndex((l) => l.value === choice));
+    const current = LOOKS[index];
+    const next = LOOKS[(index + 1) % LOOKS.length];
+    const Icon = current.Icon;
 
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <button
-                    type="button"
-                    aria-label="Screen look: light or dark"
-                    title="Light or dark screen"
-                    className="flex h-9 w-9 min-h-0 items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-emerald-600/40 focus-visible:outline-none data-[state=open]:bg-stone-100"
-                >
-                    <Icon className="h-5 w-5" />
-                </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">Screen look</DropdownMenuLabel>
-                {OPTIONS.map(({ value, label, Icon: OptionIcon }) => (
-                    <DropdownMenuItem key={value} onSelect={() => setChoice(value)} className="gap-2.5 py-2">
-                        <OptionIcon className="h-4 w-4" />
-                        <span className="flex-1">{label}</span>
-                        {choice === value ? <Check className="h-4 w-4 text-emerald-600" /> : null}
-                    </DropdownMenuItem>
-                ))}
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <button
+            type="button"
+            onClick={() => {
+                setChoice(next.value);
+                toast(`Screen look: ${next.label}`, { id: "theme-look", duration: 1500 });
+            }}
+            aria-label={`Screen look: ${current.label}. Tap for ${next.label}`}
+            title={`${current.label} (tap for ${next.label})`}
+            className="flex h-9 w-9 min-h-0 items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-emerald-600/40 focus-visible:outline-none"
+        >
+            <Icon className="h-5 w-5" />
+        </button>
     );
 }

@@ -66,7 +66,7 @@ export default function MainNavLink({
   };
 
   return (
-    <nav className="flex flex-col h-full">
+    <nav className="flex flex-col h-full min-h-0">
       <div className={cn('flex items-center justify-between mb-8 px-2', isShort && 'justify-center')}>
         {!isShort && (
           <div className="flex flex-col">
@@ -94,7 +94,7 @@ export default function MainNavLink({
         </button>
       </div>
 
-      <ul className="flex-1 space-y-1.5 overflow-y-auto pr-2 custom-scrollbar">
+      <ul className="flex-1 min-h-0 space-y-1.5 overflow-y-auto overscroll-contain pr-2 pb-8 custom-scrollbar">
         {allLinks.map((link) => {
           const subItemActive = link.subItems?.some((sub) => pathname === sub.href) ?? false;
           const isActive = !subItemActive && pathname === link.href;

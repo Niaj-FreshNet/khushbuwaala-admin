@@ -6,10 +6,32 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+// Radix opens a menu the moment a finger touches its button, so scrolling a list with the finger
+// on a "Status" button opened that menu. On touch and pen the menu now opens on a real tap
+// (the browser sends no click after a scroll); a mouse still opens it on press, keys as before.
+const MenuOpenContext = React.createContext<{ open: boolean; setOpen: (open: boolean) => void } | null>(null)
+
 function DropdownMenu({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  const [openState, setOpenState] = React.useState(defaultOpen ?? false)
+  const open = openProp ?? openState
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (openProp === undefined) setOpenState(next)
+      onOpenChange?.(next)
+    },
+    [openProp, onOpenChange]
+  )
+  const value = React.useMemo(() => ({ open, setOpen }), [open, setOpen])
+  return (
+    <MenuOpenContext.Provider value={value}>
+      <DropdownMenuPrimitive.Root data-slot="dropdown-menu" open={open} onOpenChange={setOpen} {...props} />
+    </MenuOpenContext.Provider>
+  )
 }
 
 function DropdownMenuPortal({
@@ -21,11 +43,28 @@ function DropdownMenuPortal({
 }
 
 function DropdownMenuTrigger({
+  onPointerDown,
+  onClick,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  const menu = React.useContext(MenuOpenContext)
+  const pointerType = React.useRef<string>("mouse")
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        pointerType.current = event.pointerType
+        // a prevented press is skipped by Radix: touch waits for the tap below
+        if (menu && event.pointerType !== "mouse") event.preventDefault()
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented || !menu) return
+        // detail 0 = a key press (Radix already handled it); a mouse opened on press
+        if (event.detail > 0 && pointerType.current !== "mouse") menu.setOpen(!menu.open)
+        pointerType.current = "mouse"
+      }}
       {...props}
     />
   )

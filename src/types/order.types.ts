@@ -205,6 +205,8 @@ export type Order = {
   address?: string | null;
   orderItems?: OrderLine[];
   orderItemCosts?: OrderItemCostRow[];
+  /** This row's part of the list summary, worked out by the backend's finance rule. */
+  summaryShare?: OrderSummaryShare;
 
   // Steadfast courier
   consignmentId?: number | null;
@@ -225,6 +227,15 @@ export type Order = {
 };
 
 export type PaginationMeta = { page: number; limit: number; total: number; totalPage?: number };
+
+export type OrderSummaryShare = {
+  counted: boolean; // not canceled or returned
+  valid: number;
+  cod: number;
+  bill: number;
+  rcv: number;
+  paid: boolean;
+};
 
 /** `summary` of GET /order/get-all-orders (same formula as Finance) */
 export type OrderListSummary = {

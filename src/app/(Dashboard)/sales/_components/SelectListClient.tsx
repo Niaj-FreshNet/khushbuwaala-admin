@@ -59,6 +59,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import SaleDetailsModal from './SaleDetailsModal';
 import SalesInvoice from './SalesInvoice';
 import { OrderMessageButton } from "@/components/admin/OrderMessage";
+import { profitOfRows, summaryOfRows } from "@/lib/orderSummary";
 import { cn } from '@/lib/utils';
 import { thisMonthRange, useUrlParam } from '@/lib/useUrlParam';
 
@@ -318,6 +319,15 @@ const SaleListClient = () => {
       return sum + orderProfit;
     }, 0);
   }, [sortedSales, isSuperAdmin]);
+
+  // Ticked rows: the cards show their totals instead of the whole list's.
+  const tickedRows = useMemo(() => {
+    const ids = new Set(selectedSaleIds);
+    return sortedSales.filter((r) => ids.has(r.id));
+  }, [selectedSaleIds, sortedSales]);
+  const ticking = tickedRows.length > 0;
+  const shownSummary = useMemo(() => (ticking ? summaryOfRows(tickedRows) : summaryMetrics), [ticking, tickedRows, summaryMetrics]);
+  const shownProfit = ticking ? profitOfRows(tickedRows) : filteredNetProfit;
 
   // A sale that went out with Steadfast and comes back: ask what the customer paid (D-025), like orders do
   const askReturnCharge = useCourierReturnPrompt();
@@ -759,6 +769,13 @@ const SaleListClient = () => {
         </div>
       )}
 
+      {ticking && (
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs">
+          <span className="font-semibold text-orange-800">Totals for {tickedRows.length} ticked {tickedRows.length === 1 ? 'sale' : 'sales'}</span>
+          <button type="button" onClick={() => setSelectedSaleIds([])} className="font-semibold text-orange-700 underline underline-offset-2">Clear</button>
+        </div>
+      )}
+
       {/* METRICS BAR */}
       <div className={cn(
         "grid grid-cols-2 sm:grid-cols-3 gap-2",
@@ -766,8 +783,8 @@ const SaleListClient = () => {
       )}>
         <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Filtered Sales</p>
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900">{summaryMetrics.totalValidCount} / {summaryMetrics.totalCount}</h3>
+            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">{ticking ? 'Ticked Sales' : 'Filtered Sales'}</p>
+            <h3 className="text-xs sm:text-sm font-bold text-gray-900">{shownSummary.totalValidCount} / {shownSummary.totalCount}</h3>
           </div>
           <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
             <TrendingUp className="w-3.5 h-3.5" />
@@ -777,7 +794,7 @@ const SaleListClient = () => {
         <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
           <div>
             <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total COD</p>
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900">৳{summaryMetrics.totalCodAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
+            <h3 className="text-xs sm:text-sm font-bold text-gray-900">৳{shownSummary.totalCodAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
           </div>
           <div className="p-1.5 bg-amber-50 text-amber-600 rounded-lg">
             <Truck className="w-3.5 h-3.5" />
@@ -787,7 +804,7 @@ const SaleListClient = () => {
         <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
           <div>
             <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total Bill</p>
-            <h3 className="text-xs sm:text-sm font-bold text-blue-600">৳{summaryMetrics.totalBillAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
+            <h3 className="text-xs sm:text-sm font-bold text-blue-600">৳{shownSummary.totalBillAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
           </div>
           <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
             <FileText className="w-3.5 h-3.5" />
@@ -797,7 +814,7 @@ const SaleListClient = () => {
         <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
           <div>
             <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total RCV</p>
-            <h3 className="text-xs sm:text-sm font-bold text-green-700">৳{summaryMetrics.totalRcvAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
+            <h3 className="text-xs sm:text-sm font-bold text-green-700">৳{shownSummary.totalRcvAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
           </div>
           <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
             <DollarSign className="w-3.5 h-3.5" />
@@ -807,7 +824,7 @@ const SaleListClient = () => {
         <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
           <div>
             <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Paid Sales</p>
-            <h3 className="text-xs sm:text-sm font-bold text-emerald-600">{summaryMetrics.paidCount}</h3>
+            <h3 className="text-xs sm:text-sm font-bold text-emerald-600">{shownSummary.paidCount}</h3>
           </div>
           <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -817,7 +834,7 @@ const SaleListClient = () => {
         <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
           <div>
             <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Due / Unpaid</p>
-            <h3 className="text-xs sm:text-sm font-bold text-rose-600">{summaryMetrics.dueCount}</h3>
+            <h3 className="text-xs sm:text-sm font-bold text-rose-600">{shownSummary.dueCount}</h3>
           </div>
           <div className="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
             <Clock className="w-3.5 h-3.5" />
@@ -829,8 +846,8 @@ const SaleListClient = () => {
           <div className="bg-white p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/20 shadow-2xs flex items-center justify-between col-span-2 sm:col-span-1">
             <div>
               <p className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider">Net Profit</p>
-              <h3 className={cn("text-xs sm:text-sm font-black", filteredNetProfit >= 0 ? "text-emerald-700" : "text-rose-600")}>
-                ৳{filteredNetProfit.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+              <h3 className={cn("text-xs sm:text-sm font-black", shownProfit >= 0 ? "text-emerald-700" : "text-rose-600")}>
+                ৳{shownProfit.toLocaleString('en-US', { maximumFractionDigits: 2 })}
               </h3>
             </div>
             <div className="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
