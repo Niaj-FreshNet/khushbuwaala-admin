@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from "react";
+import { exchangeCreditOf, exchangeItemLabel, exchangeItemsOf } from "@/lib/exchange";
 import { InvoiceDialog, type InvoiceView } from "@/components/admin/InvoiceSheet";
 import type { Order } from "@/types/order.types";
 import { paymentMethodLabel } from "@/lib/paymentMethods";
@@ -91,10 +92,14 @@ export default function SalesInvoice({ sale, visible, onClose }: SalesInvoicePro
         const shipping = Math.max(0, Number(sale?.shippingCost ?? 0));
         const tax = 0; // sales carry no tax (this read a storefront field that sales never had)
 
-        const totalPayable = Math.max(
-            0,
-            Number(sale?.amount ?? (subtotalOriginal - displayDiscountAmount + shipping + tax))
-        );
+        // An exchange credit comes off too; then the total may be below zero (money given back)
+        const exchangeCredit = exchangeCreditOf(sale);
+        const exchange = exchangeItemsOf(sale).map((x) => ({
+            label: exchangeItemLabel(x),
+            credit: Math.round(Number(x.unitCredit) * Number(x.quantity)),
+        }));
+        const rawTotal = Number(sale?.amount ?? (subtotalOriginal - displayDiscountAmount - exchangeCredit + shipping + tax));
+        const totalPayable = exchangeCredit > 0 ? rawTotal : Math.max(0, rawTotal);
         const received = sale?.isPaid ? totalPayable : 0;
         const due = Math.max(0, totalPayable - received);
 
@@ -104,6 +109,7 @@ export default function SalesInvoice({ sale, visible, onClose }: SalesInvoicePro
             shipping,
             tax,
             totalPayable,
+            exchange,
             received,
             due,
         };
@@ -124,6 +130,7 @@ export default function SalesInvoice({ sale, visible, onClose }: SalesInvoicePro
             totals: {
                 subtotalOriginal: totals.subtotalOriginal,
                 discount: totals.displayDiscountAmount,
+                exchange: totals.exchange,
                 shipping: totals.shipping,
                 total: totals.totalPayable,
                 received: totals.received,

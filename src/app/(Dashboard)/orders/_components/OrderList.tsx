@@ -1,6 +1,8 @@
 // File: components/OrderList.tsx
 "use client";
 
+import { exchangeCreditOf } from "@/lib/exchange";
+import ExchangeBadge from "@/components/admin/ExchangeBadge";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Link from "next/link";
 import { IOrderData } from "@/redux/store/api/order/ordersApi";
@@ -111,10 +113,12 @@ function getOrderRowMoney(order: Order) {
   // is what makes the lines add up to the order total (so a discount already inside the line
   // prices is never taken off twice).
   const orderDiscount = Math.max(0, Number(order.discountAmount || 0));
+  // Exchange: items brought back from an earlier order come off the bill (their profit is reversed in the cost rows)
+  const exchangeCredit = exchangeCreditOf(order);
   const discountIsOutsideLines =
-    orderDiscount > 0 && Math.abs(itemsSubtotal - orderDiscount + shipping - Number(order.amount || 0)) <= 1;
+    orderDiscount > 0 && Math.abs(itemsSubtotal - orderDiscount - exchangeCredit + shipping - Number(order.amount || 0)) <= 1;
   const productBill = itemsSubtotal > 0
-    ? Math.max(0, itemsSubtotal - (discountIsOutsideLines ? orderDiscount : 0))
+    ? Math.max(0, itemsSubtotal - (discountIsOutsideLines ? orderDiscount : 0) - exchangeCredit)
     : Math.max(0, Number(order.amount || 0) - shipping);
 
   const districtLower = String(order.shipping?.district || "").toLowerCase();
@@ -1121,6 +1125,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                 title={
                   <span>
                     #{order.invoice} · {order.shipping?.name || order.customer?.name || order.name || "Guest"}
+                    <ExchangeBadge order={order} />
                     {isManual(order) ? (
                       <span className="ml-1.5 rounded bg-violet-100 px-1 py-0.5 align-middle text-[10px] font-bold uppercase text-violet-800">
                         {SOURCE_LABEL[String(order.orderSource)] || "Manual"}
@@ -1306,6 +1311,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                               className="text-blue-600 hover:underline font-bold text-left cursor-pointer"
                             >
                               #{order.invoice}
+                              <ExchangeBadge order={order} />
                               {isManual(order) ? (
                                 <span className="ml-1 rounded bg-violet-100 px-1 py-0.5 align-middle text-[10px] font-bold uppercase text-violet-800">
                                   {SOURCE_LABEL[String(order.orderSource)] || "Manual"}

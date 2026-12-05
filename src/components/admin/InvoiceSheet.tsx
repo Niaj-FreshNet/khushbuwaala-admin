@@ -50,6 +50,8 @@ export type InvoiceView = {
         subtotalOriginal: number;
         discount: number;
         coupon?: string | null;
+        /** Items the customer brought back (exchange): each comes off the total */
+        exchange?: { label: string; credit: number }[];
         shipping: number;
         total: number;
         received: number;
@@ -247,10 +249,13 @@ export function InvoicePaper({ view }: { view: InvoiceView }) {
                             className="font-medium text-emerald-700"
                         />
                     ) : null}
+                    {(totals.exchange ?? []).map((x, i) => (
+                        <Row key={i} label={`Exchange: ${x.label}`} value={`−${taka(x.credit)}`} className="font-medium text-emerald-700" />
+                    ))}
                     <Row label="Delivery" value={totals.shipping === 0 ? "Free" : taka(totals.shipping)} />
                     <div className="flex justify-between border-t-2 border-gray-900 pt-2 text-sm font-black text-gray-900">
-                        <span>Total</span>
-                        <span className="text-green-700">{taka(totals.total)}</span>
+                        <span>{totals.total < 0 ? "Given back" : "Total"}</span>
+                        <span className="text-green-700">{taka(Math.abs(totals.total))}</span>
                     </div>
                     <Row label="Paid" value={taka(totals.received)} className="text-gray-500" />
                     <div className={`flex justify-between rounded-md px-2 py-1.5 font-bold ${totals.due > 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>

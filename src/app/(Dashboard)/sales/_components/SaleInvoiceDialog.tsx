@@ -55,6 +55,8 @@ export interface InvoiceData {
     items: InvoiceItem[];
     subtotal: number;
     discount: number;
+    /** Items the customer brought back (exchange): each comes off the total */
+    exchange?: { name: string; variant?: string; qty: number; credit: number; fromInvoice: string }[];
     deliveryCharge: number;
     total: number;
     isPaid: boolean;
@@ -117,11 +119,17 @@ function InvoiceDocument({ data, format }: { data: InvoiceData; format: InvoiceF
                 {data.discount > 0 && (
                     <div className="flex justify-between"><span>Discount</span><span>-{tk(data.discount)}</span></div>
                 )}
+                {(data.exchange ?? []).map((x, i) => (
+                    <div key={`x${i}`} className="flex justify-between gap-2">
+                        <span>Exchange: {x.name}{x.variant ? ` (${x.variant})` : ''}{x.qty > 1 ? ` ×${x.qty}` : ''} #{x.fromInvoice}</span>
+                        <span className="shrink-0">-{tk(x.credit)}</span>
+                    </div>
+                ))}
                 {data.deliveryCharge > 0 && (
                     <div className="flex justify-between"><span>Delivery</span><span>{tk(data.deliveryCharge)}</span></div>
                 )}
                 <div className="mt-1 flex justify-between border-t border-black pt-1 text-[14px] font-bold">
-                    <span>TOTAL</span><span>{tk(data.total)}</span>
+                    <span>{data.total < 0 ? 'GIVEN BACK' : 'TOTAL'}</span><span>{tk(Math.abs(data.total))}</span>
                 </div>
                 <div className="mt-1 flex justify-between">
                     <span>{data.isPaid ? 'PAID' : 'DUE'}</span>
@@ -227,11 +235,20 @@ function InvoiceDocument({ data, format }: { data: InvoiceData; format: InvoiceF
                     {data.discount > 0 && (
                         <div className="flex justify-between"><span className="text-gray-600">Discount</span><span className="tabular-nums">-{tk(data.discount)}</span></div>
                     )}
+                    {(data.exchange ?? []).map((x, i) => (
+                        <div key={`x${i}`} className="flex justify-between gap-3">
+                            <span className="text-gray-600">
+                                Exchange: {x.name}{x.variant ? ` (${x.variant})` : ''}{x.qty > 1 ? ` × ${x.qty}` : ''}
+                                <span className="block text-[11px] text-gray-500">returned from invoice #{x.fromInvoice}</span>
+                            </span>
+                            <span className="shrink-0 tabular-nums">-{tk(x.credit)}</span>
+                        </div>
+                    ))}
                     {data.deliveryCharge > 0 && (
                         <div className="flex justify-between"><span className="text-gray-600">Delivery</span><span className="tabular-nums">{tk(data.deliveryCharge)}</span></div>
                     )}
                     <div className="flex justify-between border-t-2 border-gray-900 pt-2 text-[16px] font-bold">
-                        <span>Total</span><span className="tabular-nums">{tk(data.total)}</span>
+                        <span>{data.total < 0 ? 'Given back to customer' : 'Total'}</span><span className="tabular-nums">{tk(Math.abs(data.total))}</span>
                     </div>
                 </div>
             </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import ExchangeBadge from "@/components/admin/ExchangeBadge";
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
@@ -892,7 +893,7 @@ const SaleListClient = () => {
                     {isSelected ? <CheckSquare className="h-5 w-5 text-[#FB923C]" /> : <Square className="h-5 w-5" />}
                   </button>
                 }
-                title={<span>#{sale.invoice} · {sale.name || 'Walk-in'}</span>}
+                title={<span>#{sale.invoice} · {sale.name || 'Walk-in'}<ExchangeBadge order={sale} /></span>}
                 subtitle={`${when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'No date'}${sale.shipping?.district ? ` · ${sale.shipping.district}` : ''} · ${source}`}
                 badge={
                   <Badge className={`${statusBadgeClass(sale.status)} text-[10px] px-2 py-0.5`}>{sale.status}</Badge>
@@ -1077,6 +1078,7 @@ const SaleListClient = () => {
                             className="text-blue-600 hover:underline font-bold text-left cursor-pointer"
                           >
                             #{sale.invoice}
+                            <ExchangeBadge order={sale} />
                           </button>
 
                           {sale.consignmentId && (

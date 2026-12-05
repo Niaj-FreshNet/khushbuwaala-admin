@@ -1,6 +1,7 @@
 
 "use client";
 
+import { exchangeCreditOf } from "@/lib/exchange";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
@@ -181,8 +182,12 @@ export default function EditSaleModal({
         const shipping = normalizeNumber(form?.shippingCost);
         const discount = normalizeNumber(form?.discountAmount);
 
-        return Math.max(0, computedItemsTotal + shipping - discount);
+        // an exchange credit (items brought back) comes off too, and may take the total below zero
+        const credit = exchangeCreditOf(sale);
+        const total = computedItemsTotal + shipping - discount - credit;
+        return credit > 0 ? Math.round(total) : Math.max(0, total);
     }, [
+        sale,
         computedItemsTotal,
         form?.shippingCost,
         form?.discountAmount,

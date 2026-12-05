@@ -1,5 +1,6 @@
 import baseApi from "../baseApi";
 import type { ApiEnvelope, PagedEnvelope } from "@/types/api.types";
+import type { ExchangeableOrder } from "@/lib/exchange";
 import type { Order, OrderListQuery, OrderListResponse, OrderStatus, SaleType } from "@/types/order.types";
 
 // A "sale" is an Order made in the admin (orderSource SHOWROOM / MANUAL / WHOLESALE).
@@ -23,6 +24,8 @@ export type CreateSalePayload = {
   customerInfo?: { name?: string; phone?: string; address?: string; email?: string; reference?: string; district?: string };
   /** Notes for the team, shown on the sale and its invoice details (like an order's notes) */
   additionalNotes?: string;
+  /** Items the customer brings back from earlier orders; the backend works out the credit and the total */
+  exchange?: { orderId: string; lineId: string; quantity: number }[];
 };
 
 /** PATCH /sales/update-sale/:id: any subset of the sale's fields */
@@ -86,6 +89,11 @@ const salesApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Sales'],
     }),
+    /** The customer's earlier delivered items that can come back in an exchange */
+    getExchangeable: builder.query<ApiEnvelope<ExchangeableOrder[]>, string>({
+      query: (phone) => ({ url: `/sales/exchangeable/${encodeURIComponent(phone)}`, method: "GET" }),
+      providesTags: ['Sales'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -97,6 +105,7 @@ export const {
   useAddSaleMutation,
   useGetSaleByIdQuery,
   useLazyGetSalesByCustomerQuery,
+  useLazyGetExchangeableQuery,
 } = salesApi;
 
 export default salesApi;

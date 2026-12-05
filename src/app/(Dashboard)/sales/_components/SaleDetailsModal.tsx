@@ -1,5 +1,6 @@
 'use client';
 
+import ExchangeSummary from "@/components/admin/ExchangeSummary";
 import { OrderMessageButton } from '@/components/admin/OrderMessage';
 import { useMemo, useState, useEffect } from 'react';
 import Image from 'next/image';
@@ -528,13 +529,15 @@ const SaleDetailsModal = ({ saleId, visible, onClose }: SaleDetailsModalProps) =
                       </span>
                     </div>
 
+                    <ExchangeSummary order={sale} />
+
                     <div className="border-t border-dashed border-gray-200 pt-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wider text-gray-900">
                           Total Amount
                         </span>
                         <span className="text-base font-black tracking-tight text-orange-600">
-                          ৳{formatBDT(totalAmount)}
+                          {Number(totalAmount) < 0 ? 'Given back ' : ''}৳{formatBDT(Math.abs(Number(totalAmount)))}
                         </span>
                       </div>
                     </div>

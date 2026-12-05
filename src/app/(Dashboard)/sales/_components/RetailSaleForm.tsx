@@ -50,6 +50,7 @@ import type { IProductVariantResponse } from '@/types/product.types';
 /** What the sale form needs from a product: a full product or a search hit (search hits have no price) */
 type SaleProduct = { id: string; name: string; primaryImage?: string; price?: number };
 import InvoiceDialog, { InvoiceData } from './SaleInvoiceDialog';
+import ExchangePicker, { pickedCredit, type PickedExchange } from './ExchangePicker';
 import { apiErrorMessage } from "@/lib/apiError";
 import { PAYMENT_METHODS } from '@/lib/paymentMethods';
 import { PLATFORMS, type PlatformValue } from '@/lib/salePlatforms';
@@ -278,6 +279,10 @@ const AddSalesPage = () => {
     const [deliveryCharge, setDeliveryCharge] = useState('');
     const [status, setStatus] = useState<OrderStatus | ''>('');
     const [statusTouched, setStatusTouched] = useState(false);
+    // Exchange: items the customer brings back from an earlier order (cleared when the phone changes)
+    const [exchangePicked, setExchangePicked] = useState<PickedExchange[]>([]);
+    const phoneDigits = phone.replace(/\D/g, '');
+    useEffect(() => setExchangePicked([]), [phoneDigits]);
 
     // UI
     const [attempted, setAttempted] = useState(false);
@@ -375,7 +380,11 @@ const AddSalesPage = () => {
         ? (extra / itemsTotal) * 100
         : 0;
     const delivery = Math.max(0, parseFloat(deliveryCharge) || 0);
-    const grandTotal = Math.max(0, itemsTotal - extra + delivery);
+    const exchangeCredit = pickedCredit(exchangePicked);
+    // With an exchange the total can go below zero: the shop gives that much back (owner's rule)
+    const grandTotal = exchangePicked.length
+        ? Math.round(itemsTotal - extra - exchangeCredit + delivery)
+        : Math.max(0, itemsTotal - extra + delivery);
 
     const errors = useMemo(() => {
         const e: { cart?: string; items: Record<string, string>; phone?: string; method?: string } = {
@@ -430,6 +439,7 @@ const AddSalesPage = () => {
         setDeliveryCharge('');
         setStatus('');
         setStatusTouched(false);
+        setExchangePicked([]);
         setAttempted(false);
     };
 
@@ -482,6 +492,9 @@ const AddSalesPage = () => {
                     district: district || undefined,
                 },
                 additionalNotes: notes.trim() || undefined,
+                exchange: exchangePicked.length
+                    ? exchangePicked.map((p) => ({ orderId: p.orderId, lineId: p.lineId, quantity: p.quantity }))
+                    : undefined,
             }).unwrap();
 
             if (!res?.success) throw new Error(res?.message || 'Sale creation failed');
@@ -509,8 +522,16 @@ const AddSalesPage = () => {
                 })),
                 subtotal: itemsTotal,
                 discount: extra,
+                exchange: exchangePicked.map((p) => ({
+                    name: p.name,
+                    variant: p.size ? `${p.size} ${String(p.unit ?? '').toLowerCase()}`.trim() : undefined,
+                    qty: p.quantity,
+                    credit: p.unitCredit * p.quantity,
+                    fromInvoice: p.invoice,
+                })),
                 deliveryCharge: delivery,
-                total: grandTotal,
+                // the server's figure (it works the exchange out again)
+                total: Number(order?.amount ?? grandTotal),
                 isPaid,
                 method: methodLabel,
             });
@@ -551,7 +572,8 @@ const AddSalesPage = () => {
         return () => window.removeEventListener('keydown', onKey);
     }, []);
 
-    const saveLabel = `Save sale · ৳${money(grandTotal)}`;
+    const totalText = grandTotal < 0 ? `Give back ৳${money(-grandTotal)}` : `৳${money(grandTotal)}`;
+    const saveLabel = `Save sale · ${totalText}`;
 
     return (
         <div className="min-h-screen bg-gray-50/50 pb-24 lg:pb-6">
@@ -960,6 +982,8 @@ const AddSalesPage = () => {
                             )}
                         </section>
 
+                        <ExchangePicker phone={phone} value={exchangePicked} onChange={setExchangePicked} />
+
                         <section className="rounded-xl border bg-white p-3 shadow-2xs">
                             <h2 className="mb-2 text-sm font-bold text-gray-800">Payment</h2>
 
@@ -1087,6 +1111,12 @@ const AddSalesPage = () => {
                                         <dd className="tabular-nums text-red-600">−৳{money(extra)}</dd>
                                     </div>
                                 )}
+                                {exchangeCredit > 0 && (
+                                    <div className="flex justify-between text-gray-600">
+                                        <dt>Exchange credit</dt>
+                                        <dd className="tabular-nums text-red-600">−৳{money(exchangeCredit)}</dd>
+                                    </div>
+                                )}
                                 {delivery > 0 && (
                                     <div className="flex justify-between text-gray-600">
                                         <dt>Delivery</dt>
@@ -1094,8 +1124,10 @@ const AddSalesPage = () => {
                                     </div>
                                 )}
                                 <div className="flex items-center justify-between border-t pt-2 text-base font-bold text-gray-900">
-                                    <dt>Total</dt>
-                                    <dd className="tabular-nums text-green-700 text-lg">৳{money(grandTotal)}</dd>
+                                    <dt>{grandTotal < 0 ? 'Give back to customer' : 'Total'}</dt>
+                                    <dd className={cn('tabular-nums text-lg', grandTotal < 0 ? 'text-amber-700' : 'text-green-700')}>
+                                        ৳{money(Math.abs(grandTotal))}
+                                    </dd>
                                 </div>
                             </dl>
 
@@ -1123,8 +1155,8 @@ const AddSalesPage = () => {
                         <div className="text-[11px] font-medium text-gray-500">
                             {active.length} item{active.length === 1 ? '' : 's'} · {isPaid ? 'Paid' : 'Due'}
                         </div>
-                        <div className="text-lg font-bold leading-tight tabular-nums text-green-700">
-                            ৳{money(grandTotal)}
+                        <div className={cn('text-lg font-bold leading-tight tabular-nums', grandTotal < 0 ? 'text-amber-700' : 'text-green-700')}>
+                            {totalText}
                         </div>
                     </div>
                     <Button

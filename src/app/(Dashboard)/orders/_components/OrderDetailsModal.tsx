@@ -1,5 +1,6 @@
 'use client';
 
+import ExchangeSummary from "@/components/admin/ExchangeSummary";
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -665,6 +666,8 @@ const OrderDetailsModal = ({
                       </div>
                     )}
 
+                    <ExchangeSummary order={order} />
+
                     <div className="flex items-center justify-between text-xs">
                       <span className="flex items-center gap-1.5 text-gray-500">
                         <Truck className="h-3.5 w-3.5" />
@@ -683,7 +686,7 @@ const OrderDetailsModal = ({
                           Total Amount
                         </span>
                         <span className="text-base font-black tracking-tight text-emerald-700">
-                          ৳{formatBDT(totals.totalAmount)}
+                          {totals.totalAmount < 0 ? 'Given back ' : ''}৳{formatBDT(Math.abs(totals.totalAmount))}
                         </span>
                       </div>
                     </div>

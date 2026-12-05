@@ -1,3 +1,4 @@
+import type { ExchangeItem, ExchangedOut } from '@/lib/exchange';
 // Orders as the backend sends them (Prisma `Order` + the relations the admin endpoints include).
 // Dates arrive as ISO strings. Keep in step with khushbuwaala-backend/prisma/schema.prisma.
 
@@ -207,6 +208,11 @@ export type Order = {
   orderItemCosts?: OrderItemCostRow[];
   /** This row's part of the list summary, worked out by the backend's finance rule. */
   summaryShare?: OrderSummaryShare;
+  /** Exchange (lib/exchange.ts): on a new sale, items brought back and their credit; on an old order, where they went. */
+  exchange?: { items?: ExchangeItem[] } | null;
+  exchangeCredit?: number | null;
+  exchangedOut?: ExchangedOut[] | null;
+  deliveredAt?: string | null;
 
   // Steadfast courier
   consignmentId?: number | null;

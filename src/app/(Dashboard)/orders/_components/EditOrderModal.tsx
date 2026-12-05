@@ -1,5 +1,6 @@
 "use client";
 
+import { exchangeCreditOf } from "@/lib/exchange";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Loader2, Receipt, Save, ChevronDown, ChevronUp, Trash2, Plus, Search, X} from "lucide-react";
@@ -147,8 +148,11 @@ export default function EditOrderModal({ orderId, visible, onClose }: EditOrderM
     const calculatedGrandTotal = useMemo(() => {
         const shipping = normalizeNumber(form?.shippingCost);
         const discount = normalizeNumber(form?.discountAmount);
-        return Math.max(0, computedItemsTotal + shipping - discount);
-    }, [computedItemsTotal, form?.shippingCost, form?.discountAmount]);
+        // an exchange credit (items brought back) comes off too, and may take the total below zero
+        const credit = exchangeCreditOf(order);
+        const total = computedItemsTotal + shipping - discount - credit;
+        return credit > 0 ? Math.round(total) : Math.max(0, total);
+    }, [order, computedItemsTotal, form?.shippingCost, form?.discountAmount]);
 
     const setField = <K extends keyof IUpdateOrderPayload>(key: K, value: IUpdateOrderPayload[K]) => {
         setForm((prev) => {

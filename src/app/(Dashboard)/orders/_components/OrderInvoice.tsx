@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { exchangeCreditOf, exchangeItemLabel, exchangeItemsOf } from "@/lib/exchange";
 import { InvoiceDialog, type InvoiceView } from "@/components/admin/InvoiceSheet";
 import type { Order } from "@/types/order.types";
 import { paymentMethodLabel } from "@/lib/paymentMethods";
@@ -98,10 +99,14 @@ export default function OrderInvoice({ order, visible, onClose }: OrderInvoicePr
         const shipping = Math.max(0, Number(order?.shippingCost ?? 0));
         const tax = 0; // orders carry no tax (the storefront field this read never existed on admin orders)
 
-        const totalPayable = Math.max(
-            0,
-            Number(order?.amount ?? (subtotalOriginal - displayDiscountAmount + shipping + tax))
-        );
+        // An exchange credit comes off too; then the total may be below zero (money given back)
+        const exchangeCredit = exchangeCreditOf(order);
+        const exchange = exchangeItemsOf(order).map((x) => ({
+            label: exchangeItemLabel(x),
+            credit: Math.round(Number(x.unitCredit) * Number(x.quantity)),
+        }));
+        const rawTotal = Number(order?.amount ?? (subtotalOriginal - displayDiscountAmount - exchangeCredit + shipping + tax));
+        const totalPayable = exchangeCredit > 0 ? rawTotal : Math.max(0, rawTotal);
         const received = order?.isPaid ? totalPayable : 0;
         const due = Math.max(0, totalPayable - received);
 
@@ -112,6 +117,7 @@ export default function OrderInvoice({ order, visible, onClose }: OrderInvoicePr
             shipping,
             tax,
             totalPayable,
+            exchange,
             received,
             due,
         };
@@ -132,6 +138,7 @@ export default function OrderInvoice({ order, visible, onClose }: OrderInvoicePr
             totals: {
                 subtotalOriginal: totals.subtotalOriginal,
                 discount: totals.displayDiscountAmount,
+                exchange: totals.exchange,
                 coupon: totals.coupon,
                 shipping: totals.shipping,
                 total: totals.totalPayable,
