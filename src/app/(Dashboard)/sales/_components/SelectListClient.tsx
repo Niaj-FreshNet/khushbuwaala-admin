@@ -893,7 +893,7 @@ const SaleListClient = () => {
                     {isSelected ? <CheckSquare className="h-5 w-5 text-[#FB923C]" /> : <Square className="h-5 w-5" />}
                   </button>
                 }
-                title={<span>#{sale.invoice} · {sale.name || 'Walk-in'}<ExchangeBadge order={sale} /></span>}
+                title={<span>#{sale.invoice} · {sale.name || 'Walk-in'}</span>}
                 subtitle={`${when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'No date'}${sale.shipping?.district ? ` · ${sale.shipping.district}` : ''} · ${source}`}
                 badge={
                   <Badge className={`${statusBadgeClass(sale.status)} text-[10px] px-2 py-0.5`}>{sale.status}</Badge>
@@ -959,6 +959,7 @@ const SaleListClient = () => {
               >
                 <MobileField label="Items" full>
                   <span className={cn(['CANCELED', 'RETURNED'].includes(String(sale.status)) && 'line-through text-gray-400')}>{itemsText}</span>
+                  <ExchangeBadge order={sale} />
                 </MobileField>
                 <MobileField label="Amount">
                   <span className="font-bold">৳{Number(sale.amount || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>{' '}

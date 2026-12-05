@@ -1125,7 +1125,6 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                 title={
                   <span>
                     #{order.invoice} · {order.shipping?.name || order.customer?.name || order.name || "Guest"}
-                    <ExchangeBadge order={order} />
                     {isManual(order) ? (
                       <span className="ml-1.5 rounded bg-violet-100 px-1 py-0.5 align-middle text-[10px] font-bold uppercase text-violet-800">
                         {SOURCE_LABEL[String(order.orderSource)] || "Manual"}
@@ -1205,6 +1204,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
               >
                 <MobileField label="Items" full>
                   <span className={cn(m.isCanceledOrReturned && "line-through text-gray-400")}>{itemsText}</span>
+                  <ExchangeBadge order={order} />
                 </MobileField>
                 <MobileField label="Total (COD)">৳{m.codOrTotalAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })} · {methodLabel(order.method)}</MobileField>
                 <MobileField label="You receive"><span className={cn("font-bold", m.rcvColorClass)}>৳{m.netReceivable.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span></MobileField>
