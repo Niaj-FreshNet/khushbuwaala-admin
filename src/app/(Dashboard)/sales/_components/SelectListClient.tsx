@@ -876,7 +876,7 @@ const SaleListClient = () => {
                   </button>
                 }
                 title={<span>#{sale.invoice} · {sale.name || 'Walk-in'}</span>}
-                subtitle={`${when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'No date'} · ${source}`}
+                subtitle={`${when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'No date'} · ${source}${sale.shipping?.district ? ` · ${sale.shipping.district}` : ''}`}
                 badge={
                   <Badge className={`${statusBadgeClass(sale.status)} text-[10px] px-2 py-0.5`}>{sale.status}</Badge>
                 }
@@ -1149,6 +1149,9 @@ const SaleListClient = () => {
                             </a>
                           )}
                         </div>
+                        {sale.shipping?.district && (
+                          <div className="mt-0.5 truncate text-[11px] text-gray-500" title={sale.shipping?.address ?? undefined}>{sale.shipping.district}</div>
+                        )}
                       </TableCell>
 
                       <TableCell className="align-top py-3 max-w-[260px]">

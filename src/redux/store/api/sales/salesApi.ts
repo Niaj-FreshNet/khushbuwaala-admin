@@ -20,7 +20,7 @@ export type CreateSalePayload = {
   saleTime?: string;
   discount?: number;
   deliveryCharge?: number;
-  customerInfo?: { name?: string; phone?: string; address?: string; email?: string; reference?: string };
+  customerInfo?: { name?: string; phone?: string; address?: string; email?: string; reference?: string; district?: string };
   /** Notes for the team, shown on the sale and its invoice details (like an order's notes) */
   additionalNotes?: string;
 };

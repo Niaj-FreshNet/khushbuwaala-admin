@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { BD_DISTRICTS, detectDistrict } from '@/lib/bdDistrict';
 import {
     Check,
     ChevronDown,
@@ -259,6 +260,11 @@ const AddSalesPage = () => {
     const [phone, setPhone] = useState('');
     const [name, setName] = useState('');
     const [address, setAddress] = useState('');
+    // District: read from the address as staff type; a pick from the list overrides it.
+    const [districtPick, setDistrictPick] = useState('');
+    const [pickingDistrict, setPickingDistrict] = useState(false);
+    const detectedDistrict = useMemo(() => detectDistrict(address), [address]);
+    const district = districtPick || detectedDistrict || '';
     const [email, setEmail] = useState('');
     const [notes, setNotes] = useState('');
     const [showMore, setShowMore] = useState(false);
@@ -411,6 +417,8 @@ const AddSalesPage = () => {
         setPhone('');
         setName('');
         setAddress('');
+        setDistrictPick('');
+        setPickingDistrict(false);
         setEmail('');
         setNotes('');
         setShowMore(false);
@@ -471,6 +479,7 @@ const AddSalesPage = () => {
                     phone: phone.trim(),
                     address: address.trim(),
                     email: email.trim(),
+                    district: district || undefined,
                 },
                 additionalNotes: notes.trim() || undefined,
             }).unwrap();
@@ -859,6 +868,45 @@ const AddSalesPage = () => {
                                     className="min-h-0 resize-none py-1.5 text-sm"
                                 />
                             </Field>
+                            {(address.trim() || districtPick) && (
+                                <div className="mt-1 flex min-h-8 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                                    <span className="text-gray-500">District:</span>
+                                    {pickingDistrict ? (
+                                        <select
+                                            autoFocus
+                                            aria-label="District"
+                                            value={districtPick || detectedDistrict || ''}
+                                            onChange={(e) => {
+                                                setDistrictPick(e.target.value === detectedDistrict ? '' : e.target.value);
+                                                setPickingDistrict(false);
+                                            }}
+                                            onBlur={() => setPickingDistrict(false)}
+                                            className="h-8 min-w-0 max-w-full rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-900"
+                                        >
+                                            <option value="">Not sure</option>
+                                            {BD_DISTRICTS.map((d) => (
+                                                <option key={d.en} value={d.en}>
+                                                    {d.en} ({d.bn})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    ) : (
+                                        <>
+                                            <span className={cn('font-semibold', district ? 'text-gray-900' : 'text-amber-700')}>
+                                                {district || 'Not found in address'}
+                                            </span>
+                                            {district && !districtPick && <span className="text-gray-400">(from address)</span>}
+                                            <button
+                                                type="button"
+                                                onClick={() => setPickingDistrict(true)}
+                                                className="font-semibold text-green-700 hover:text-green-800"
+                                            >
+                                                {district ? 'Change' : 'Choose'}
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            )}
 
                             <button
                                 type="button"
