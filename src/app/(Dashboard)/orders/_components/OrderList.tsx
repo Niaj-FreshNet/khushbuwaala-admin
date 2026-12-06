@@ -360,7 +360,8 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
       searchTerm: debouncedSearch?.trim() || undefined,
       page,
       limit,
-      ...(scope === "WEBSITE" ? { orderSource: "WEBSITE" } : {}),
+      // a search looks through website orders AND manual sales (the Website tab used to hide the sheet orders)
+      ...(scope === "WEBSITE" && !debouncedSearch?.trim() ? { orderSource: "WEBSITE" } : {}),
     };
 
     if (activeTab === "pending_online") {

@@ -213,8 +213,11 @@ const SaleListClient = () => {
     if (status !== 'ALL') args.status = status;
     if (payment !== 'ALL') args.payment = payment;
     if (method !== 'ALL') args.method = method;
-    if (dateFrom) args.dateFrom = dateFrom;
-    if (dateTo) args.dateTo = dateTo;
+    // searching looks through all dates
+    if (!debouncedSearch?.trim()) {
+      if (dateFrom) args.dateFrom = dateFrom;
+      if (dateTo) args.dateTo = dateTo;
+    }
     return args;
   }, [debouncedSearch, page, limit, status, payment, method, dateFrom, dateTo, platformFilter]);
 
