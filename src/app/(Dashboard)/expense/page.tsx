@@ -187,8 +187,11 @@ const ExpenseListPage = () => {
     if (payment !== 'ALL') args.isPaid = payment === 'PAID';
     if (method !== 'ALL') args.method = method;
     if (category !== 'ALL') args.category = category;
-    if (dateFrom) args.dateFrom = dateFrom;
-    if (dateTo) args.dateTo = dateTo;
+    // searching looks through ALL dates
+    if (!debouncedSearch?.trim()) {
+      if (dateFrom) args.dateFrom = dateFrom;
+      if (dateTo) args.dateTo = dateTo;
+    }
     return args;
   }, [debouncedSearch, page, limit, status, payment, method, category, dateFrom, dateTo]);
 
@@ -465,7 +468,7 @@ const ExpenseListPage = () => {
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                 <Input
-                  placeholder="#ID, title, expense by..."
+                  placeholder="Title, note, amount, #ID... (all dates)"
                   value={searchTerm}
                   onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
                   className={cn(

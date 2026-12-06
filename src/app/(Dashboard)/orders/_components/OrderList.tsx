@@ -373,8 +373,11 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
       if (method !== "ALL") args.method = method;
     }
 
-    if (dateFrom) args.dateFrom = dateFrom;
-    if (dateTo) args.dateTo = dateTo;
+    // searching looks through ALL dates (the default "this month" used to hide older orders)
+    if (!debouncedSearch?.trim()) {
+      if (dateFrom) args.dateFrom = dateFrom;
+      if (dateTo) args.dateTo = dateTo;
+    }
     if (productId) args.productId = productId;
 
     return args;
@@ -851,7 +854,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
               <div className="relative">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                 <Input
-                  placeholder="Invoice, phone..."
+                  placeholder="Phone, name, invoice... (all dates)"
                   value={searchTerm}
                   onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
                   className={cn(
