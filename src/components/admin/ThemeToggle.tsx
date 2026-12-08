@@ -3,7 +3,6 @@
 // The sun / moon button on the top bar, next to the account menu. One tap moves to the next look:
 // Light -> Dark -> Same as device (follows the phone or computer) -> Light. Remembered in this browser only.
 import { Monitor, Moon, Sun } from "lucide-react";
-import { toast } from "sonner";
 import { setChoice, useThemeChoice, type ThemeChoice } from "@/lib/theme";
 
 const LOOKS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
@@ -22,10 +21,7 @@ export default function ThemeToggle() {
     return (
         <button
             type="button"
-            onClick={() => {
-                setChoice(next.value);
-                toast(`Screen look: ${next.label}`, { id: "theme-look", duration: 1500 });
-            }}
+            onClick={() => setChoice(next.value)}
             aria-label={`Screen look: ${current.label}. Tap for ${next.label}`}
             title={`${current.label} (tap for ${next.label})`}
             className="flex h-9 w-9 min-h-0 items-center justify-center rounded-xl text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-emerald-600/40 focus-visible:outline-none"
