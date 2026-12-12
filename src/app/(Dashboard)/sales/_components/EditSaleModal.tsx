@@ -4,6 +4,7 @@
 import { exchangeCreditOf } from "@/lib/exchange";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import {
     Loader2,
     Receipt,
@@ -615,6 +616,7 @@ export default function EditSaleModal({
                                                         <p className="font-medium text-xs text-gray-900 truncate flex-1 sm:w-44">
                                                             {item.product?.name || "Product Item"}
                                                         </p>
+                                                        <PreOrderBadge show={item.isPreOrder} />
                                                     </div>
 
                                                     <div className="grid grid-cols-4 sm:flex items-center gap-2 w-full sm:w-auto ml-auto">

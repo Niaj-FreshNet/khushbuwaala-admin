@@ -1,5 +1,6 @@
 'use client';
 
+import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
 import { hasExchange } from "@/lib/exchange";
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -963,6 +964,7 @@ const SaleListClient = () => {
               >
                 <MobileField label="Items" full>
                   <span className={cn(['CANCELED', 'RETURNED'].includes(String(sale.status)) && 'line-through text-gray-400')}>{itemsText}</span>
+                  <PreOrderBadge show={saleItems.some((it) => it.isPreOrder)} className="ml-1" />
                 </MobileField>
                 {hasExchange(sale) ? (
                   <MobileField label="Exchange" full>
@@ -1088,6 +1090,7 @@ const SaleListClient = () => {
                           >
                             #{sale.invoice}
                             <ExchangeBadge order={sale} />
+                            <PreOrderBadge show={saleItems.some((it) => it.isPreOrder)} className="ml-1" />
                           </button>
 
                           {sale.consignmentId && (
@@ -1203,6 +1206,7 @@ const SaleListClient = () => {
                                     <span className="truncate" title={`${productName} ${itemSize} ${itemUnit}`}>
                                       {productName} <span className="text-[10px]">{itemSize}</span> <span className="text-[10px]">{itemUnit}</span>
                                     </span>
+                                    <PreOrderBadge show={item.isPreOrder} />
                                     {slug && !isCanceledOrReturned && (
                                       <Link
                                         href={`https://khushbuwaala.com/products/${slug}`}

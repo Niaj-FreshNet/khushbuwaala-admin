@@ -23,10 +23,14 @@ export type HomeRow = {
   enabled: boolean;
 };
 
+/** What customers read when a product that shows its stock has run out. */
+export type PreOrderSettings = { leadText: { en: string; bn: string }; leadDays: number };
+
 export type StorefrontSettings = {
   notices: string[];
   hero: HeroSlide[];
   homeRows: HomeRow[];
+  preOrder: PreOrderSettings;
 };
 
 export type StorefrontLimits = {
@@ -38,6 +42,8 @@ export type StorefrontLimits = {
   label: number;
   alt: number;
   query: number;
+  leadText: number;
+  leadDays: number;
 };
 
 /** Fragrance data check (backend: GET /discover/data-check) */

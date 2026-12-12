@@ -2,6 +2,7 @@
 "use client";
 
 import { exchangeCreditOf } from "@/lib/exchange";
+import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
 import { hasExchange } from "@/lib/exchange";
 import { useEffect, useMemo, useState, useCallback } from "react";
@@ -1209,6 +1210,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
               >
                 <MobileField label="Items" full>
                   <span className={cn(m.isCanceledOrReturned && "line-through text-gray-400")}>{itemsText}</span>
+                  <PreOrderBadge show={items.some((it) => it.isPreOrder)} className="ml-1" />
                 </MobileField>
                 {hasExchange(order) ? (
                   <MobileField label="Exchange" full>
@@ -1321,6 +1323,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                             >
                               #{order.invoice}
                               <ExchangeBadge order={order} />
+                              <PreOrderBadge show={orderItems.some((it) => it.isPreOrder)} className="ml-1" />
                               {isManual(order) ? (
                                 <span className="ml-1 rounded bg-violet-100 px-1 py-0.5 align-middle text-[10px] font-bold uppercase text-violet-800">
                                   {SOURCE_LABEL[String(order.orderSource)] || "Manual"}
@@ -1442,6 +1445,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                                     <span className="truncate" title={`${productName} ${itemSize} ${itemUnit}`}>
                                       {productName} <span className="text-[10px]">{itemSize}</span> <span className="text-[10px]">{itemUnit}</span>
                                     </span>
+                                    <PreOrderBadge show={item.isPreOrder} />
                                     {slug && !isCanceledOrReturned && (
                                       <Link
                                         href={`https://khushbuwaala.com/products/${slug}`}

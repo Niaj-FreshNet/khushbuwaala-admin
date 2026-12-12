@@ -101,3 +101,8 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 ## Exchange (2026-12-05)
 - New sale form: "Exchange an earlier item" (`sales/_components/ExchangePicker.tsx`) lists the customer's earlier delivered items by the typed phone (`useLazyGetExchangeableQuery`). Ticked items come off the total as credit; outside the 7-day policy or bought at a discount shows an amber note and can still go ahead (owner's rule: flexible). A total below zero reads "Give back". The backend works out the real credit and amount.
 - `src/lib/exchange.ts` (types and helpers). Invoices (`SaleInvoiceDialog`, `InvoiceSheet` via `OrderInvoice`/`SalesInvoice`) show "Exchange: item ... −৳x"; details modals use `components/admin/ExchangeSummary.tsx`; lists use `components/admin/ExchangeBadge.tsx` (own "Exchange" line on phone cards). Edit totals subtract `exchangeCredit`.
+
+## Show stock to customers, and pre-order (2026-12-13)
+- `Product.showStockPublicly` (off = customers always see the product as available; on = a pre-order at stock 0). Admin screens always show the real stock. Changed in: product add/edit form (`products/_component/ShowStockSwitch.tsx`), products list (toggle, and tick products for the bulk bar, `useBulkStockVisibilityMutation`), Master Price Sheet (column `showstock`, drawer, Bulk edit).
+- `isPreOrder` on order lines is set by the server and never sent back; shown with `components/admin/PreOrderBadge.tsx` on order and sale lists, details and edit screens (`orderDisplayLines`, `toEditableLines` carry it).
+- The customers' note (English, Bangla) and the longest wait in days are on `/storefront` ("Pre-order note"). Needs the backend that returns `settings.preOrder`: deploy the backend first.

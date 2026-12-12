@@ -83,7 +83,7 @@ type SheetCategory = { id?: string; _id?: string; categoryName?: string; unit?: 
 /** A product after the sheet merged in unsaved edits and resolved its category */
 interface SheetProduct {
     id: string; name: string; primaryImage?: string; categoryId?: string; category?: SheetCategory | null;
-    published?: boolean; stock?: number; totalStock?: number; brand?: string | null; supplier?: string | null;
+    published?: boolean; showStockPublicly?: boolean; stock?: number; totalStock?: number; brand?: string | null; supplier?: string | null;
     salesCount?: number; averageRating?: number; reviewCount?: number; tags?: string[];
     createdAt?: string; updatedAt?: string;
     variants: SheetVariant[];
@@ -332,6 +332,14 @@ const liveNode = (on: boolean) => (
     </span>
 );
 
+// On: customers see the real stock (a pre-order at 0). Off: always shown to them as available.
+const showStockNode = (on: boolean) => (
+    <span title={on ? 'Customers see this stock: at 0 it becomes a pre-order' : 'Customers always see it as available'}
+        className={cn('inline-flex items-center justify-center min-w-8 h-5 px-1.5 rounded text-[11px] font-bold', on ? 'text-emerald-600 bg-emerald-500/15' : 'text-gray-400 bg-gray-500/10')}>
+        {on ? 'On' : 'Off'}
+    </span>
+);
+
 function buildColumns(sizeCols: { key: string; label: string }[], categories: Category[]): ColDef[] {
     const P: ViewMode[] = ['products'];
     const V: ViewMode[] = ['variants'];
@@ -345,6 +353,7 @@ function buildColumns(sizeCols: { key: string; label: string }[], categories: Ca
         { id: 'name', label: 'Product', width: 250, min: 140, views: P, get: (r) => r.p.name, edit: pEdit('name', 'text', { required: true }), render: (r) => nameNode(r.p) },
         { id: 'category', label: 'Category', width: 130, views: P, get: (r) => r.p.categoryId, text: (r) => r.p.category?.categoryName || '', edit: pEdit('categoryId', 'select', { options: catOptions }), render: (r) => <span className="truncate">{r.p.category?.categoryName || '—'}</span> },
         { id: 'live', label: 'Live', width: 64, align: 'center', views: P, get: (r) => !!r.p.published, edit: pEdit('published', 'bool'), render: (r) => liveNode(!!r.p.published) },
+        { id: 'showstock', label: 'Show stock', width: 92, align: 'center', views: P, get: (r) => !!r.p.showStockPublicly, text: (r) => (r.p.showStockPublicly ? 'On' : 'Off'), edit: pEdit('showStockPublicly', 'bool'), render: (r) => showStockNode(!!r.p.showStockPublicly) },
         { id: 'pstock', label: 'Stock', width: 100, align: 'right', views: P, mono: true, get: (r) => pStock(r.p), edit: pEdit('stock', 'number'), render: (r, raw) => <span>{num(raw)}<span className="ml-1 text-[10px] opacity-60">{r.p.category?.unit || ''}</span></span> },
         ...sizeCols.map<ColDef>((sc) => ({
             id: `size:${sc.key}`, label: sc.label, width: 92, align: 'right', views: P, mono: true, money: true,
@@ -523,6 +532,7 @@ function ProductDrawer({ p, categories, isSuper, save, onClose, onFull }: { p: S
                         {field('Supplier', <MiniField value={p.supplier} onSave={(v) => save('PRODUCT', p.id, 'supplier', v, p.supplier)} />)}
                         {field(`Total stock (${p.category?.unit || 'unit'})`, <MiniField type="number" value={pStock(p)} onSave={(v) => save('PRODUCT', p.id, 'stock', v, pStock(p))} />)}
                         {field('Visible on website', <div className="flex items-center gap-2 h-8"><Switch on={!!p.published} onChange={(v) => save('PRODUCT', p.id, 'published', v, !!p.published)} /><span>{p.published ? 'Live' : 'Hidden'}</span></div>)}
+                        {field('Show stock to customers', <div className="flex items-center gap-2 min-h-8"><Switch on={!!p.showStockPublicly} onChange={(v) => save('PRODUCT', p.id, 'showStockPublicly', v, !!p.showStockPublicly)} /><span>{p.showStockPublicly ? 'On: a pre-order at stock 0' : 'Off: always shown as available'}</span></div>)}
                         <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--kw-border)]">
                             {[['Sold', p.salesCount ?? 0], ['Rating', p.averageRating ? `★ ${Number(p.averageRating).toFixed(1)} (${p.reviewCount || 0})` : '—'], ['Created', fmtDate(p.createdAt)], ['Updated', fmtDate(p.updatedAt)]].map(([a, b]) => (
                                 <div key={String(a)} className="rounded-md bg-[var(--kw-bg)] p-2"><div className="opacity-60 text-[10px] uppercase font-bold">{a}</div><div className="font-bold">{b}</div></div>
@@ -600,9 +610,9 @@ function ProductDrawer({ p, categories, isSuper, save, onClose, onFull }: { p: S
 // ============================================================
 type BulkChange = { p: SheetProduct; v: SheetVariant; field: string; from: number; to: number };
 
-function BulkModal({ targets, sizeOptions, isSuper, selCount, onClose, onApply, onVisibility }: {
+function BulkModal({ targets, sizeOptions, isSuper, selCount, onClose, onApply, onVisibility, onShowStock }: {
     targets: { p: SheetProduct; v: SheetVariant }[]; sizeOptions: { value: string; label: string }[]; isSuper: boolean; selCount: number;
-    onClose: () => void; onApply: (c: BulkChange[]) => Promise<void>; onVisibility: (live: boolean) => Promise<void>;
+    onClose: () => void; onApply: (c: BulkChange[]) => Promise<void>; onVisibility: (live: boolean) => Promise<void>; onShowStock: (on: boolean) => Promise<void>;
 }) {
     const [field, setField] = useState<'price' | 'compareAtPrice' | 'costPrice'>('price');
     const [mode, setMode] = useState<'percent' | 'add' | 'set' | 'ofPrice'>('percent');
@@ -666,6 +676,14 @@ function BulkModal({ targets, sizeOptions, isSuper, selCount, onClose, onApply, 
                     <div className="flex gap-2">
                         <Btn disabled={busy} onClick={() => run(() => onVisibility(true))}><Eye className="w-3.5 h-3.5" /> Set selected Live</Btn>
                         <Btn disabled={busy} onClick={() => run(() => onVisibility(false))}><EyeOff className="w-3.5 h-3.5" /> Hide selected</Btn>
+                    </div>
+                </section>
+                <section className="space-y-2 pt-3 border-t border-[var(--kw-border)]">
+                    <h3 className="font-extrabold">Show stock to customers</h3>
+                    <p className="opacity-60">Off: always shown as available. On: at stock 0 it becomes a pre-order. Applies to the whole product, not one size.</p>
+                    <div className="flex gap-2">
+                        <Btn disabled={busy} onClick={() => run(() => onShowStock(true))}>Turn on</Btn>
+                        <Btn disabled={busy} onClick={() => run(() => onShowStock(false))}>Turn off</Btn>
                     </div>
                 </section>
                 <p className="opacity-60">Every bulk change can be undone with Ctrl+Z (or the Undo button) right after.</p>
@@ -1033,6 +1051,19 @@ export default function DedicatedPriceListPage() {
         });
         pushUndo(done);
         toast.success(`${done.length} item(s) ${live ? 'set live' : 'hidden'}`);
+    };
+
+    // per product: in the sizes view several ticked rows can be the same product
+    const bulkShowStock = async (on: boolean) => {
+        const done: Change[] = [];
+        const products = [...new Map(selectedRows.map((r) => [r.p.id, r.p])).values()].filter((p) => !!p.showStockPublicly !== on);
+        await runPool(products, async (p) => {
+            const t = { entity: 'PRODUCT' as const, id: p.id, field: 'showStockPublicly' };
+            if (await runCommit(t, on, !on)) done.push({ t, from: !on, to: on });
+        });
+        pushUndo(done);
+        if (done.length < products.length) toast.error(`${done.length} updated, ${products.length - done.length} failed`);
+        else toast.success(`"Show stock to customers" turned ${on ? 'on' : 'off'} for ${done.length} product(s)`);
     };
 
     // ---------- keyboard / navigation ----------
@@ -1508,7 +1539,7 @@ export default function DedicatedPriceListPage() {
                     <ProductDrawer p={drawerProduct} categories={categories} isSuper={isSuper} save={drawerSave} onClose={() => setDrawerPid(null)} onFull={() => router.push(FULL_EDITOR_ROUTE(drawerProduct.id))} />
                 )}
                 {bulkOpen && (
-                    <BulkModal targets={bulkTargets} sizeOptions={sizeOptions} isSuper={isSuper} selCount={selected.size} onClose={() => setBulkOpen(false)} onApply={bulkApply} onVisibility={bulkVisibility} />
+                    <BulkModal targets={bulkTargets} sizeOptions={sizeOptions} isSuper={isSuper} selCount={selected.size} onClose={() => setBulkOpen(false)} onApply={bulkApply} onVisibility={bulkVisibility} onShowStock={bulkShowStock} />
                 )}
             </div>
         </VarsCtx.Provider>

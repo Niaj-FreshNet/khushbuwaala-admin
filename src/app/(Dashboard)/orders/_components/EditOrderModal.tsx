@@ -3,6 +3,7 @@
 import { exchangeCreditOf } from "@/lib/exchange";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import { Loader2, Receipt, Save, ChevronDown, ChevronUp, Trash2, Plus, Search, X} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -451,6 +452,7 @@ export default function EditOrderModal({ orderId, visible, onClose }: EditOrderM
                                                             className="rounded object-cover border flex-shrink-0"
                                                         />
                                                         <p className="font-medium text-xs text-gray-900 truncate flex-1 sm:w-44">{item.product?.name || "Product Item"}</p>
+                                                        <PreOrderBadge show={item.isPreOrder} />
                                                     </div>
 
                                                     {/* Editable item fields */}

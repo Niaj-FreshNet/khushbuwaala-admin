@@ -33,6 +33,7 @@ export type OrderLine = {
   originalPrice?: number | null;
   discount?: number | null;
   status?: 'IN_CART' | 'ORDERED' | 'SOLD';
+  isPreOrder?: boolean; // out of stock when ordered (set by the server)
   orderId?: string | null;
   product?: {
     id: string;
@@ -74,6 +75,7 @@ export type EditableOrderLine = {
   unit: string;
   quantity: number;
   price: number;
+  isPreOrder?: boolean;
   product?: { name?: string; primaryImage?: string } | null;
 };
 export type EditableLineField = 'size' | 'unit' | 'price' | 'quantity';
@@ -87,6 +89,7 @@ type LineInput = {
   quantity?: number;
   qty?: number;
   price?: number;
+  isPreOrder?: boolean;
   product?: { id?: string; name?: string; primaryImage?: string } | null;
 };
 
@@ -100,6 +103,7 @@ export const toEditableLines = (lines: LineInput[] = [], defaultUnit = 'ML'): Ed
     unit: it.unit ?? defaultUnit,
     quantity: Number(it.quantity ?? it.qty ?? 1),
     price: Number(it.price ?? 0),
+    isPreOrder: it.isPreOrder,
     product: it.product ?? null,
   }));
 
@@ -142,6 +146,7 @@ export type DisplayLine = {
   qty?: number;
   price?: number;
   amount?: number;
+  isPreOrder?: boolean;
   variant?: { size?: number; unit?: string } | null;
 };
 

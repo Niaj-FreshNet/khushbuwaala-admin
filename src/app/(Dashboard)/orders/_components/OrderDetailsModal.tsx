@@ -3,6 +3,7 @@
 import ExchangeSummary from "@/components/admin/ExchangeSummary";
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
 import {
@@ -541,6 +542,7 @@ const OrderDetailsModal = ({
                                           ? `${size} ${unit || ''}`.trim()
                                           : 'Standard'}
                                       </span>
+                                      <PreOrderBadge show={item.isPreOrder} />
                                     </div>
                                   </div>
                                 </div>

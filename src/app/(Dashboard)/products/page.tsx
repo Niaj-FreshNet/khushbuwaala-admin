@@ -53,7 +53,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import CostingModal from '../finance/_components/CostingModal';
 import { useAuth } from '@/redux/store/hooks/useAuth';
-import { apiErrorMessage } from '@/types/api.types';
+import { apiErrorMessage } from '@/lib/apiError';
 
 const ProductList = () => {
   // page, page size and search are kept in the address (refresh or share: same list)
@@ -137,6 +137,7 @@ const ProductList = () => {
       setIsDeleting(true);
       await deleteProduct(deleteId).unwrap();
       toast.success('Product deleted successfully!');
+      setSelectedIds((prev) => prev.filter((id) => id !== deleteId));
       setDeleteId(null);
     } catch {
       toast.error('Failed to delete product');
@@ -369,7 +370,7 @@ const ProductList = () => {
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Price Range</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Variants & Stock</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm whitespace-nowrap" title="Off: customers always see it as available. On: at stock 0 it becomes a pre-order.">Show stock</TableHead>
-                <TableHead className="font-bold py-3 text-xs sm:text-sm hidden xl:table-cell">Accords</TableHead>
+                <TableHead className="font-bold py-3 text-xs sm:text-sm hidden md:table-cell">Accords</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm hidden lg:table-cell">Sales / Rating</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm hidden xl:table-cell">Created Date</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Status</TableHead>
@@ -563,7 +564,7 @@ const ProductList = () => {
                       </TableCell>
 
                       {/* Accords / Tags */}
-                      <TableCell className="align-top py-3 max-w-[200px] hidden xl:table-cell">
+                      <TableCell className="align-top py-3 max-w-[200px] hidden md:table-cell">
                         {accords.length > 0 ? (
                           <div className="flex flex-wrap gap-1 max-h-14 overflow-hidden">
                             {accords.map((accord: string, aIdx: number) => (

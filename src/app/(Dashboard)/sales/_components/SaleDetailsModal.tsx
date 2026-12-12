@@ -4,6 +4,7 @@ import ExchangeSummary from "@/components/admin/ExchangeSummary";
 import { OrderMessageButton } from '@/components/admin/OrderMessage';
 import { useMemo, useState, useEffect } from 'react';
 import Image from 'next/image';
+import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import {
   Receipt,
   Loader2,
@@ -50,6 +51,7 @@ type CartOrOrderItem = {
   sellingUnitPrice?: number;
   quantity?: number;
   originalPrice?: number | null;
+  isPreOrder?: boolean;
   variant?: { sku?: string; size?: number; unit?: string } | null;
 };
 
@@ -482,6 +484,7 @@ const SaleDetailsModal = ({ saleId, visible, onClose }: SaleDetailsModalProps) =
                                       <span className="rounded bg-gray-100 px-1.5 py-0.5 font-medium text-gray-700">
                                         {size ? `${size} ${unit || ''}`.trim() : 'Standard'}
                                       </span>
+                                      <PreOrderBadge show={item.isPreOrder} />
                                     </div>
                                   </div>
                                 </div>

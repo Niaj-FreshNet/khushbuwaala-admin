@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Loader2, Megaphone, Monitor, Smartphone, X, Plus, RotateCcw, Rows3, Save, Store, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, ExternalLink, ImagePlus, Loader2, Megaphone, Monitor, Smartphone, X, Plus, RotateCcw, Rows3, Save, Store, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -227,6 +227,7 @@ export default function StorefrontContentPage() {
   const setSlide = (i: number, patch: Partial<HeroSlide>) => set({ hero: draft.hero.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   // the shop's banner box, worked out exactly as the shop does it
   const box = heroBoxShape(draft.hero);
+  const setLeadText = (lang: 'en' | 'bn', value: string) => set({ preOrder: { ...draft.preOrder, leadText: { ...draft.preOrder.leadText, [lang]: value } } });
   const setRow = (i: number, patch: Partial<HomeRow>) => set({ homeRows: draft.homeRows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
 
   const handleSave = async () => {
@@ -234,9 +235,15 @@ export default function StorefrontContentPage() {
       notices: draft.notices.map((n) => n.trim()).filter(Boolean),
       hero: draft.hero,
       homeRows: draft.homeRows,
+      preOrder: {
+        leadText: { en: draft.preOrder.leadText.en.trim(), bn: draft.preOrder.leadText.bn.trim() },
+        leadDays: draft.preOrder.leadDays,
+      },
     };
     if (cleaned.hero.some((s) => !s.image)) return void toast.error('Every banner needs a picture.');
     if (cleaned.homeRows.some((r) => !r.title.trim())) return void toast.error('Every product row needs a title.');
+    if (!cleaned.preOrder.leadText.en || !cleaned.preOrder.leadText.bn) return void toast.error('The pre-order note is needed in English and in Bangla.');
+    if (!Number.isInteger(cleaned.preOrder.leadDays) || cleaned.preOrder.leadDays < 1 || cleaned.preOrder.leadDays > limits.leadDays) return void toast.error(`The longest wait must be a whole number from 1 to ${limits.leadDays} days.`);
     try {
       await save(cleaned).unwrap();
       toast.success('Saved. The shop shows the change within about a minute.');
@@ -246,7 +253,7 @@ export default function StorefrontContentPage() {
   };
 
   const handleReset = async () => {
-    const ok = await confirm({ title: 'Put back the original content?', description: 'This fills the form with the original announcement messages, banners and rows. Nothing changes on the shop until you press Save.' });
+    const ok = await confirm({ title: 'Put back the original content?', description: 'This fills the form with the original announcement messages, banners, rows and pre-order note. Nothing changes on the shop until you press Save.' });
     if (ok) setDraft(defaults);
   };
 
@@ -412,6 +419,25 @@ export default function StorefrontContentPage() {
           >
             <Plus className="w-4 h-4" /> Add a row
           </Button>
+        </div>
+      </SectionCard>
+
+      {/* Pre-order note */}
+      <SectionCard icon={<Clock className="w-4 h-4" />} title="Pre-order note" hint="Shown on products that have &quot;Show stock to customers&quot; on and no stock left. Customers can still order them.">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <Label htmlFor="lead-en" className="text-xs font-semibold text-gray-700">Note in English</Label>
+            <Input id="lead-en" value={draft.preOrder.leadText.en} maxLength={limits.leadText} onChange={(e) => setLeadText('en', e.target.value)} placeholder={defaults.preOrder.leadText.en} className="h-10 text-sm mt-1" />
+          </div>
+          <div>
+            <Label htmlFor="lead-bn" className="text-xs font-semibold text-gray-700">Note in Bangla</Label>
+            <Input id="lead-bn" value={draft.preOrder.leadText.bn} maxLength={limits.leadText} onChange={(e) => setLeadText('bn', e.target.value)} placeholder={defaults.preOrder.leadText.bn} className="h-10 text-sm mt-1" />
+          </div>
+          <div>
+            <Label htmlFor="lead-days" className="text-xs font-semibold text-gray-700">Longest wait in days</Label>
+            <Input id="lead-days" type="number" inputMode="numeric" min={1} max={limits.leadDays} value={draft.preOrder.leadDays || ''} onChange={(e) => set({ preOrder: { ...draft.preOrder, leadDays: Number(e.target.value) } })} className="h-10 text-sm mt-1" />
+            <p className="text-[11px] text-gray-500 mt-1">Google gets the date this many days from today. Keep it in step with the note.</p>
+          </div>
         </div>
       </SectionCard>
 

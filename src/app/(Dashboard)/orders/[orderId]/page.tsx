@@ -4,6 +4,7 @@ import { exchangeCreditOf } from "@/lib/exchange";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import { ArrowLeft, Loader2, Receipt, Save, ChevronDown, ChevronUp, Trash2, Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -470,7 +471,7 @@ export default function Page() {
                                     />
 
                                     <div className="flex-1 min-w-[210px]">
-                                        <p className="font-medium text-xs text-gray-900 truncate">{item.product?.name || "Product Item"}</p>
+                                        <p className="font-medium text-xs text-gray-900 truncate">{item.product?.name || "Product Item"} <PreOrderBadge show={item.isPreOrder} /></p>
                                         <div className="flex items-center gap-2 mt-1">
                                             <div className="w-16">
                                                 <span className="text-[9px] text-gray-400 block">Size</span>
