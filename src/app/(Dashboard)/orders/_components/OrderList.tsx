@@ -1209,8 +1209,8 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                 }
               >
                 <MobileField label="Items" full>
+                  <PreOrderBadge show={items.some((it) => it.isPreOrder)} className="mr-1" />
                   <span className={cn(m.isCanceledOrReturned && "line-through text-gray-400")}>{itemsText}</span>
-                  <PreOrderBadge show={items.some((it) => it.isPreOrder)} className="ml-1" />
                 </MobileField>
                 {hasExchange(order) ? (
                   <MobileField label="Exchange" full>

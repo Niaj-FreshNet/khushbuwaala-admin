@@ -372,7 +372,7 @@ const ProductList = () => {
                 <TableHead className="font-bold py-3 text-xs sm:text-sm whitespace-nowrap" title="Off: customers always see it as available. On: at stock 0 it becomes a pre-order.">Show stock</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm hidden md:table-cell">Accords</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm hidden lg:table-cell">Sales / Rating</TableHead>
-                <TableHead className="font-bold py-3 text-xs sm:text-sm hidden xl:table-cell">Created Date</TableHead>
+                <TableHead className="font-bold py-3 text-xs sm:text-sm hidden 2xl:table-cell">Created Date</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Status</TableHead>
                 <TableHead className="text-right font-bold pr-4 py-3 text-xs sm:text-sm w-[1%] whitespace-nowrap">Actions</TableHead>
               </TableRow>
@@ -588,7 +588,7 @@ const ProductList = () => {
                       </TableCell>
 
                       {/* Created Date */}
-                      <TableCell className="align-top py-3 text-xs text-gray-600 whitespace-nowrap font-medium hidden xl:table-cell">
+                      <TableCell className="align-top py-3 text-xs text-gray-600 whitespace-nowrap font-medium hidden 2xl:table-cell">
                         <div className="flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                           <span>{formatDate(product.createdAt)}</span>
@@ -692,7 +692,7 @@ const ProductList = () => {
       {/* Ticked products: change all of them at once */}
       {selectedIds.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white px-3 py-2.5 shadow-lg md:bottom-4 md:left-auto md:right-4 md:rounded-xl md:border">
-          <span className="mr-auto text-xs font-semibold text-gray-700 md:mr-2">{selectedIds.length} selected · Show stock to customers</span>
+          <span className="w-full text-xs font-semibold text-gray-700 md:mr-2 md:w-auto">{selectedIds.length} selected · Show stock to customers</span>
           <Button type="button" variant="outline" className="h-10 text-xs" disabled={isBulkSaving} onClick={() => handleBulkShowStock(true)}>
             Turn on
           </Button>

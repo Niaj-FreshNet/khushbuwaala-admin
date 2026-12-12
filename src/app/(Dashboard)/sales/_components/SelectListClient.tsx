@@ -963,8 +963,8 @@ const SaleListClient = () => {
                 }
               >
                 <MobileField label="Items" full>
+                  <PreOrderBadge show={saleItems.some((it) => it.isPreOrder)} className="mr-1" />
                   <span className={cn(['CANCELED', 'RETURNED'].includes(String(sale.status)) && 'line-through text-gray-400')}>{itemsText}</span>
-                  <PreOrderBadge show={saleItems.some((it) => it.isPreOrder)} className="ml-1" />
                 </MobileField>
                 {hasExchange(sale) ? (
                   <MobileField label="Exchange" full>

@@ -353,7 +353,7 @@ function buildColumns(sizeCols: { key: string; label: string }[], categories: Ca
         { id: 'name', label: 'Product', width: 250, min: 140, views: P, get: (r) => r.p.name, edit: pEdit('name', 'text', { required: true }), render: (r) => nameNode(r.p) },
         { id: 'category', label: 'Category', width: 130, views: P, get: (r) => r.p.categoryId, text: (r) => r.p.category?.categoryName || '', edit: pEdit('categoryId', 'select', { options: catOptions }), render: (r) => <span className="truncate">{r.p.category?.categoryName || '—'}</span> },
         { id: 'live', label: 'Live', width: 64, align: 'center', views: P, get: (r) => !!r.p.published, edit: pEdit('published', 'bool'), render: (r) => liveNode(!!r.p.published) },
-        { id: 'showstock', label: 'Show stock', width: 92, align: 'center', views: P, get: (r) => !!r.p.showStockPublicly, text: (r) => (r.p.showStockPublicly ? 'On' : 'Off'), edit: pEdit('showStockPublicly', 'bool'), render: (r) => showStockNode(!!r.p.showStockPublicly) },
+        { id: 'showstock', label: 'Show stock', width: 116, align: 'center', views: P, get: (r) => !!r.p.showStockPublicly, text: (r) => (r.p.showStockPublicly ? 'On' : 'Off'), edit: pEdit('showStockPublicly', 'bool'), render: (r) => showStockNode(!!r.p.showStockPublicly) },
         { id: 'pstock', label: 'Stock', width: 100, align: 'right', views: P, mono: true, get: (r) => pStock(r.p), edit: pEdit('stock', 'number'), render: (r, raw) => <span>{num(raw)}<span className="ml-1 text-[10px] opacity-60">{r.p.category?.unit || ''}</span></span> },
         ...sizeCols.map<ColDef>((sc) => ({
             id: `size:${sc.key}`, label: sc.label, width: 92, align: 'right', views: P, mono: true, money: true,
