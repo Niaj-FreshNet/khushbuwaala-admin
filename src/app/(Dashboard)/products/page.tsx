@@ -20,6 +20,8 @@ import {
   useGetAllProductsAdminQuery,
   useDeleteProductMutation,
   useUpdateProductMutation,
+  useQuickUpdateCellMutation,
+  useBulkStockVisibilityMutation,
 } from '@/redux/store/api/product/productApi';
 import { IProductResponse } from '@/types/product.types';
 import { MobileCard, MobileCardList, MobileField } from '@/components/admin/MobileCards';
@@ -27,7 +29,7 @@ import {
   Search, Plus, Trash2, Calendar, Tag, Layers,
   Star, PackageOpen, Edit, Loader2, CheckCircle2,
   XCircle, DollarSign,
-  TableProperties, Sparkles
+  TableProperties, Sparkles, CheckSquare, Square
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -51,6 +53,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import CostingModal from '../finance/_components/CostingModal';
 import { useAuth } from '@/redux/store/hooks/useAuth';
+import { apiErrorMessage } from '@/types/api.types';
 
 const ProductList = () => {
   // page, page size and search are kept in the address (refresh or share: same list)
@@ -85,6 +88,11 @@ const ProductList = () => {
 
   const [deleteProduct] = useDeleteProductMutation();
   const [updateProduct] = useUpdateProductMutation();
+  const [quickUpdateCell] = useQuickUpdateCellMutation();
+  const [bulkStockVisibility, { isLoading: isBulkSaving }] = useBulkStockVisibilityMutation();
+
+  // ticked products stay ticked while turning pages or searching
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const allProducts: IProductResponse[] = useMemo(
     () => data?.data || [],
@@ -148,6 +156,32 @@ const ProductList = () => {
     }
   };
 
+  // Off (normal): customers always see the product as available. On: at stock 0 it is a pre-order.
+  const handleShowStockChange = async (checked: boolean, productId: string) => {
+    try {
+      await quickUpdateCell({ entity: 'PRODUCT', id: productId, field: 'showStockPublicly', value: checked }).unwrap();
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not change "Show stock to customers"'));
+    }
+  };
+
+  const toggleSelected = (id: string) =>
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const pageIds = allProducts.map((p) => p.id);
+  const isPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.includes(id));
+  const togglePage = () =>
+    setSelectedIds((prev) => (isPageSelected ? prev.filter((id) => !pageIds.includes(id)) : [...new Set([...prev, ...pageIds])]));
+
+  const handleBulkShowStock = async (show: boolean) => {
+    try {
+      const res = await bulkStockVisibility({ productIds: selectedIds, showStockPublicly: show }).unwrap();
+      toast.success(`"Show stock to customers" is now ${show ? 'on' : 'off'} for ${res.data.updated} product${res.data.updated === 1 ? '' : 's'}.`);
+      setSelectedIds([]);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not change the selected products'));
+    }
+  };
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'N/A';
     return new Date(dateString).toLocaleDateString('en-GB', {
@@ -160,7 +194,7 @@ const ProductList = () => {
   const showSearchLoader = isSearching || isFetching;
 
   return (
-    <div className="w-full min-h-screen bg-gray-50/40 px-2 sm:px-4 py-2 space-y-2">
+    <div className={cn('w-full min-h-screen bg-gray-50/40 px-2 sm:px-4 py-2 space-y-2', selectedIds.length > 0 && 'pb-32 sm:pb-20')}>
 
       {/* 2. Costing Modal Renderer */}
       {costingModalConfig && (
@@ -255,10 +289,21 @@ const ProductList = () => {
             return (
               <MobileCard
                 key={product.id}
+                selected={selectedIds.includes(product.id)}
                 onOpen={() => router.push(`/products/${product.id}`)}
                 leading={
-                  <div className="relative h-12 w-12 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-                    <Image src={product.primaryImage || '/placeholder.png'} alt={product.name || 'Product'} fill sizes="48px" className="object-cover" />
+                  <div className="flex flex-col items-center gap-1">
+                    <div className="relative h-12 w-12 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                      <Image src={product.primaryImage || '/placeholder.png'} alt={product.name || 'Product'} fill sizes="48px" className="object-cover" />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={selectedIds.includes(product.id) ? `Unselect ${product.name}` : `Select ${product.name}`}
+                      onClick={() => toggleSelected(product.id)}
+                      className="flex h-10 w-10 items-center justify-center rounded-md text-gray-400"
+                    >
+                      {selectedIds.includes(product.id) ? <CheckSquare className="h-5 w-5 text-[#FB923C]" /> : <Square className="h-5 w-5" />}
+                    </button>
                   </div>
                 }
                 title={product.name || 'N/A'}
@@ -270,6 +315,15 @@ const ProductList = () => {
                 }
                 actions={
                   <>
+                    <label className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-200 px-3 text-xs font-semibold text-gray-700">
+                      Show stock to customers
+                      <Switch
+                        checked={product.showStockPublicly ?? false}
+                        onCheckedChange={(checked) => handleShowStockChange(checked, product.id)}
+                        aria-label={`Show stock of ${product.name} to customers`}
+                        className="data-[state=checked]:bg-[#4CD964]"
+                      />
+                    </label>
                     <label className="flex h-10 flex-1 items-center justify-between gap-2 rounded-md border border-gray-200 px-3 text-xs font-semibold text-gray-700">
                       Show in shop
                       <Switch
@@ -305,11 +359,17 @@ const ProductList = () => {
           <Table>
             <TableHeader className="bg-gray-50/75 border-b border-gray-200 text-gray-700">
               <TableRow>
+                <TableHead className="w-9 py-3">
+                  <button type="button" onClick={togglePage} aria-label={isPageSelected ? 'Unselect all products on this page' : 'Select all products on this page'} className="inline-flex items-center text-gray-400 hover:text-gray-900">
+                    {isPageSelected ? <CheckSquare className="h-4 w-4 text-[#FB923C]" /> : <Square className="h-4 w-4" />}
+                  </button>
+                </TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Product Details</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Category</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Price Range</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Variants & Stock</TableHead>
-                <TableHead className="font-bold py-3 text-xs sm:text-sm hidden md:table-cell">Accords</TableHead>
+                <TableHead className="font-bold py-3 text-xs sm:text-sm whitespace-nowrap" title="Off: customers always see it as available. On: at stock 0 it becomes a pre-order.">Show stock</TableHead>
+                <TableHead className="font-bold py-3 text-xs sm:text-sm hidden xl:table-cell">Accords</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm hidden lg:table-cell">Sales / Rating</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm hidden xl:table-cell">Created Date</TableHead>
                 <TableHead className="font-bold py-3 text-xs sm:text-sm">Status</TableHead>
@@ -321,7 +381,7 @@ const ProductList = () => {
               {isLoading || showSearchLoader ? (
                 Array.from({ length: 6 }).map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell colSpan={9} className="py-3">
+                    <TableCell colSpan={11} className="py-3">
                       <Skeleton className="w-full h-8 my-0.5 rounded-md" />
                     </TableCell>
                   </TableRow>
@@ -329,7 +389,7 @@ const ProductList = () => {
               ) : allProducts.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={9}
+                    colSpan={11}
                     className="text-center py-10 text-gray-500"
                   >
                     <p className="font-semibold text-sm">No products found.</p>
@@ -351,6 +411,12 @@ const ProductList = () => {
 
                   return (
                     <TableRow key={product.id} className="hover:bg-gray-50/85 transition-colors">
+                      <TableCell className="align-top py-3">
+                        <button type="button" onClick={() => toggleSelected(product.id)} aria-label={selectedIds.includes(product.id) ? `Unselect ${product.name}` : `Select ${product.name}`} className="inline-flex items-center text-gray-400 hover:text-gray-900">
+                          {selectedIds.includes(product.id) ? <CheckSquare className="h-4 w-4 text-[#FB923C]" /> : <Square className="h-4 w-4" />}
+                        </button>
+                      </TableCell>
+
                       {/* Image & Name */}
                       <TableCell className="align-top py-3 max-w-[220px]">
                         <div className="flex items-center gap-3">
@@ -486,8 +552,18 @@ const ProductList = () => {
                         </div>
                       </TableCell>
 
+                      {/* Show stock to customers */}
+                      <TableCell className="align-top py-3">
+                        <Switch
+                          checked={product.showStockPublicly ?? false}
+                          onCheckedChange={(checked) => handleShowStockChange(checked, product.id)}
+                          aria-label={`Show stock of ${product.name} to customers`}
+                          className="data-[state=checked]:bg-[#4CD964]"
+                        />
+                      </TableCell>
+
                       {/* Accords / Tags */}
-                      <TableCell className="align-top py-3 max-w-[200px] hidden md:table-cell">
+                      <TableCell className="align-top py-3 max-w-[200px] hidden xl:table-cell">
                         {accords.length > 0 ? (
                           <div className="flex flex-wrap gap-1 max-h-14 overflow-hidden">
                             {accords.map((accord: string, aIdx: number) => (
@@ -611,6 +687,22 @@ const ProductList = () => {
           </div>
         )}
       </div>
+
+      {/* Ticked products: change all of them at once */}
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-white px-3 py-2.5 shadow-lg md:bottom-4 md:left-auto md:right-4 md:rounded-xl md:border">
+          <span className="mr-auto text-xs font-semibold text-gray-700 md:mr-2">{selectedIds.length} selected · Show stock to customers</span>
+          <Button type="button" variant="outline" className="h-10 text-xs" disabled={isBulkSaving} onClick={() => handleBulkShowStock(true)}>
+            Turn on
+          </Button>
+          <Button type="button" variant="outline" className="h-10 text-xs" disabled={isBulkSaving} onClick={() => handleBulkShowStock(false)}>
+            Turn off
+          </Button>
+          <Button type="button" variant="ghost" className="h-10 text-xs text-gray-600" disabled={isBulkSaving} onClick={() => setSelectedIds([])}>
+            Clear
+          </Button>
+        </div>
+      )}
 
       {/* Delete Confirmation Alert */}
       <AlertDialog open={!!deleteId} onOpenChange={() => !isDeleting && setDeleteId(null)}>
