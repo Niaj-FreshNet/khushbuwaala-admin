@@ -163,6 +163,12 @@ export const productApi = baseApi.injectEndpoints({
       providesTags: ['Product'],
     }),
 
+    // "Show stock to customers" on or off for many products at once (ADMIN)
+    bulkStockVisibility: builder.mutation<ApiEnvelope<{ updated: number; showStockPublicly: boolean }>, { productIds: string[]; showStockPublicly: boolean }>({
+      query: (body) => ({ url: '/products/bulk-stock-visibility', method: 'PATCH', body }),
+      invalidatesTags: ['Product'],
+    }),
+
     // One cell of the Master Price Sheet
     quickUpdateCell: builder.mutation<
       ApiEnvelope<unknown>,
@@ -202,6 +208,7 @@ export const {
   useGetBestSellersQuery,
   useGetStockLogsQuery,
   useQuickUpdateCellMutation,
+  useBulkStockVisibilityMutation,
 } = productApi;
 
 export default productApi;

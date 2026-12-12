@@ -18,6 +18,7 @@ import SizesCheckboxes from '../_component/SizesCheckboxes';
 import { VariantsSection } from '../_component/VariantsSection';
 import AddVariantButton from '../_component/AddVariantButton';
 import { PublishedSwitch } from '../_component/PublishedSwitch';
+import { ShowStockSwitch } from '../_component/ShowStockSwitch';
 import { RichDescriptionEditor } from '../_component/RichDescriptionEditor';
 import CategorySizesUpdater from '../_component/CategorySizesUpdater';
 import { VariantForForm } from '@/types/product.types';
@@ -40,6 +41,7 @@ interface FormValues {
   materialIds: string[];
   fragranceIds: string[];
   published: boolean;
+  showStockPublicly: boolean;
   variants: VariantForForm[];
   primaryImage: File[];
   otherImages: File[];
@@ -316,8 +318,9 @@ const AddProductContent = ({ categories, materials, fragrances, setSelectedSizes
       {/* SECTION 8: Final Inventory & Publish State */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2.5 border-t border-gray-200/80 items-center bg-gray-50/40 p-3 rounded-xl">
         <FormInput name="stock" label="Total Store Stock Count" placeholder="0" type="number" inputClassName="border-gray-300 text-xs h-8 bg-white" />
-        <div className="flex flex-col justify-end pb-0 sm:col-span-2 items-center sm:justify-start">
+        <div className="flex flex-col justify-end pb-0 sm:col-span-2 gap-2 sm:flex-row sm:flex-wrap items-center sm:justify-start">
           <PublishedSwitch />
+          <ShowStockSwitch />
         </div>
       </div>
     </div>
@@ -349,6 +352,7 @@ const AddProductPage = () => {
     materialIds: [],
     fragranceIds: [],
     published: true,
+    showStockPublicly: false,
     variants: [],
     primaryImage: [],
     otherImages: [],
@@ -496,6 +500,7 @@ const AddProductPage = () => {
         materialIds: values.materialIds || [],
         fragranceIds: values.fragranceIds || [],
         published: values.published,
+        showStockPublicly: values.showStockPublicly,
         supplier: values.supplier || undefined,
         stock: Number(values.stock || 0),
         origin: values.origin || undefined,

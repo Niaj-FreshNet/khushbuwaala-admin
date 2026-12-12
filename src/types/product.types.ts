@@ -118,6 +118,7 @@ export interface IProduct {
   maxPrice: number;
   totalStock: number;
   inStock: boolean;
+  showStockPublicly?: boolean; // customers see this product's stock (pre-order at 0)
 
   createdAt: string;
   updatedAt: string;
@@ -290,6 +291,7 @@ export interface IProductResponse {
   maxPrice: number;
   totalStock: number;
   inStock: boolean;
+  showStockPublicly?: boolean; // customers see this product's stock (pre-order at 0)
 
   createdAt: string; // ISO date (JSON)
   updatedAt: string;
