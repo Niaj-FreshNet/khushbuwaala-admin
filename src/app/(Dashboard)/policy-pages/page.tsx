@@ -53,7 +53,7 @@ const GUIDE: [string, string][] = [
   ['!! text', 'red important line'],
   ['~ text', 'small grey text'],
   ['---', 'a divider line'],
-  ['| Inside Dhaka | ৳60 | Within 1 day |', 'a row of boxes (delivery charges)'],
+  ['| Inside Dhaka | ৳60 | 1–2 days |', 'a row of boxes (delivery charges)'],
 ];
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {

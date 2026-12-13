@@ -25,13 +25,13 @@ export const MESSAGE_TEMPLATES: Template[] = [
     key: "confirm-request",
     label: "Ask to confirm",
     text: (id) =>
-      `Assalamu Alaikum.\n\nThank you for ordering from Khushbuwaala Perfumes! We are reaching out to confirm your order (Order ID: ${id}), which was placed recently on our website.\n\nPlease reply to confirm, and you will receive your parcel within 1-2 days, Insha'Allah.\n\nTrack your order here:\n${SHOP}/track-order?query=${id}`,
+      `Assalamu Alaikum.\n\nThank you for ordering from Khushbuwaala Perfumes! We are reaching out to confirm your order (Order ID: ${id}), which was placed recently on our website.\n\nPlease reply to confirm. Delivery takes 1-2 days inside Dhaka and 2-3 days outside Dhaka, Insha'Allah.\n\nTrack your order here:\n${SHOP}/track-order?query=${id}`,
   },
   {
     key: "confirmed",
     label: "Order confirmed",
     text: (id) =>
-      `Thank you for reaching out to Khushbuwaala Perfumes! Your order (Order ID: ${id}) is now confirmed.\n\nYou will receive your parcel within 1–2 days, Insha'Allah.\n\nTrack your order here:\n${SHOP}/track-order?query=${id}`,
+      `Thank you for reaching out to Khushbuwaala Perfumes! Your order (Order ID: ${id}) is now confirmed.\n\nDelivery takes 1-2 days inside Dhaka and 2-3 days outside Dhaka, Insha'Allah.\n\nTrack your order here:\n${SHOP}/track-order?query=${id}`,
   },
   { key: "own", label: "Write my own", text: () => "" },
 ];

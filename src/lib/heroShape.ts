@@ -11,7 +11,7 @@ export const HERO_SHAPE = {
 } as const;
 
 /** Sizes to give a designer: they fill the box exactly. */
-export const HERO_ADVISED = { desktop: '1920 × 680', phone: '1080 × 1080' } as const;
+export const HERO_ADVISED = { desktop: '2880 × 1020', phone: '1080 × 1200' } as const;
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 export const ratio = (w?: number, h?: number) => (w && h && w > 0 && h > 0 ? w / h : null);

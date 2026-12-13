@@ -103,7 +103,7 @@ type Picked = { url: string; width: number; height: number };
  * what visitors get. The line under it says whether the picture is shown whole or how much is cut.
  */
 function BannerPicture({
-  device, value, width, height, boxRatio, advised, optional, onPick, onClear,
+  device, value, width, height, boxRatio, advised, optional, words, onPick, onClear,
 }: {
   device: 'phone' | 'computer';
   value?: string;
@@ -112,6 +112,8 @@ function BannerPicture({
   boxRatio: number;
   advised: string;
   optional?: boolean;
+  /** The banner's own words, drawn over the picture the way the shop does it. */
+  words?: HeroSlide;
   onPick: (picture: Picked) => void;
   onClear?: () => void;
 }) {
@@ -150,6 +152,13 @@ function BannerPicture({
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-2 text-center text-gray-400">
               <ImagePlus className="w-5 h-5" />
               <span className="text-[11px]">{optional ? 'Uses the computer picture' : 'No picture yet'}</span>
+            </div>
+          )}
+          {value && words?.title && (
+            <div className={`absolute inset-0 flex flex-col items-start p-3 ${device === 'phone' ? '' : 'justify-center pl-6'} ${words.textColor === 'dark' ? 'text-gray-900' : 'text-white'}`}>
+              <span className={`font-serif leading-tight ${device === 'phone' ? 'max-w-[58%] text-base' : 'max-w-[42%] text-lg'}`}>{words.title}</span>
+              {words.text && <span className="mt-1 max-w-[50%] text-[9px] leading-snug">{words.text}</span>}
+              {words.buttonText && <span className={`mt-1.5 rounded px-2 py-1 text-[9px] font-semibold ${words.textColor === 'dark' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-900'}`}>{words.buttonText}</span>}
             </div>
           )}
           {busy && (
@@ -308,6 +317,7 @@ export default function StorefrontContentPage() {
               <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <BannerPicture
                   device="computer"
+                  words={slide}
                   value={slide.image}
                   width={slide.imageWidth}
                   height={slide.imageHeight}
@@ -317,6 +327,7 @@ export default function StorefrontContentPage() {
                 />
                 <BannerPicture
                   device="phone"
+                  words={slide}
                   optional
                   value={slide.mobileImage}
                   width={slide.mobileWidth}
@@ -326,6 +337,40 @@ export default function StorefrontContentPage() {
                   onPick={(pic) => setSlide(i, { mobileImage: pic.url, mobileWidth: pic.width || undefined, mobileHeight: pic.height || undefined })}
                   onClear={() => setSlide(i, { mobileImage: undefined, mobileWidth: undefined, mobileHeight: undefined })}
                 />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label className="text-xs font-semibold text-gray-700">Title (optional)</Label>
+                  <Input value={slide.title ?? ''} maxLength={limits.title} onChange={(e) => setSlide(i, { title: e.target.value })} placeholder="Perfume oils and attar" className="h-10 text-sm mt-1" />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold text-gray-700">Title in Bangla</Label>
+                  <Input value={slide.titleBn ?? ''} lang="bn" maxLength={limits.title} onChange={(e) => setSlide(i, { titleBn: e.target.value })} placeholder="পারফিউম অয়েল ও আতর" className="h-10 text-sm mt-1" />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold text-gray-700">Short line under the title</Label>
+                  <Input value={slide.text ?? ''} maxLength={limits.heroText} onChange={(e) => setSlide(i, { text: e.target.value })} placeholder="Alcohol-free, in sizes from 3 ml." className="h-10 text-sm mt-1" />
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold text-gray-700">Short line in Bangla</Label>
+                  <Input value={slide.textBn ?? ''} lang="bn" maxLength={limits.heroText} onChange={(e) => setSlide(i, { textBn: e.target.value })} placeholder="অ্যালকোহলমুক্ত, ৩ মিলি থেকে শুরু।" className="h-10 text-sm mt-1" />
+                </div>
+                <p className="text-[11px] text-gray-500 sm:col-span-2">
+                  The shop writes these words on the left side of the picture, so use a picture without text and with empty space there. Leave the title empty if the picture already has its own text.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <Label className="text-xs font-semibold text-gray-700">Colour of the words</Label>
+                  <select value={slide.textColor ?? 'light'} disabled={!slide.title} onChange={(e) => setSlide(i, { textColor: e.target.value === 'dark' ? 'dark' : 'light' })} className="mt-1 h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm disabled:opacity-50">
+                    <option value="light">White (for a dark picture)</option>
+                    <option value="dark">Black (for a light picture)</option>
+                  </select>
+                </div>
+                <div>
+                  <Label className="text-xs font-semibold text-gray-700">Button text in Bangla</Label>
+                  <Input value={slide.buttonTextBn ?? ''} lang="bn" disabled={!slide.title} maxLength={limits.label} onChange={(e) => setSlide(i, { buttonTextBn: e.target.value })} placeholder="কেনাকাটা করুন" className="h-10 text-sm mt-1" />
+                </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>

@@ -12,6 +12,14 @@ export type HeroSlide = {
   /** Empty = no button; the whole banner is the link. */
   buttonText: string;
   link: string;
+  /** Words the shop writes over the picture (empty = the picture carries its own text, or none). */
+  title?: string;
+  titleBn?: string;
+  text?: string;
+  textBn?: string;
+  buttonTextBn?: string;
+  /** Colour of those words: light on a dark picture, dark on a light one. */
+  textColor?: 'light' | 'dark';
 };
 
 export type HomeRow = {
@@ -40,6 +48,7 @@ export type StorefrontLimits = {
   homeRows: number;
   title: number;
   label: number;
+  heroText: number;
   alt: number;
   query: number;
   leadText: number;
