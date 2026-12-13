@@ -9,7 +9,7 @@ import GuideTab from './_components/GuideTab';
 import VisitsTab from './_components/VisitsTab';
 
 /**
- * Khushbuwaala scent guide on the website (quiz + AI chat) and Khushbuwaala at Home (home
+ * Khushbuwaala AI on the website (khushbuwaala.com/ai: quiz + AI chat) and Khushbuwaala at Home (home
  * visits in Dhaka). Both start in preview: only staff with the preview link can use them until the
  * Super Admin opens them. The tab is kept in the address (?tab=visits).
  */
@@ -24,12 +24,12 @@ function ScentGuidePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-3 sm:p-4">
       <div>
-        <h1 className="text-xl font-bold text-gray-900">Scent guide &amp; home visits</h1>
-        <p className="text-sm text-gray-600">The scent guide on the website and home visits in Dhaka.</p>
+        <h1 className="text-xl font-bold text-gray-900">Khushbuwaala AI &amp; home visits</h1>
+        <p className="text-sm text-gray-600">The AI chat on the website and home visits in Dhaka.</p>
       </div>
       <div className="flex gap-1 border-b border-gray-200">
         {[
-          { key: 'guide', label: 'Scent guide', icon: Sparkles },
+          { key: 'guide', label: 'Khushbuwaala AI', icon: Sparkles },
           { key: 'visits', label: 'Home visits', icon: Home },
         ].map((t) => (
           <button

@@ -140,8 +140,8 @@ export const navLinks: NavLink[] = [
     roles: ["ADMIN", "SUPER_ADMIN"],
     subItems: [
       { name: "Homepage", href: "/storefront", icon: Store, roles: ["ADMIN", "SUPER_ADMIN"]},
-      // the scent guide on the website (quiz + AI chat): preview link, settings, chats
-      { name: "Scent Guide", href: "/scent-guide", icon: Sparkles, roles: ["ADMIN", "SUPER_ADMIN"]},
+      // Khushbuwaala AI on the website (quiz + AI chat): preview link, settings, chats
+      { name: "Khushbuwaala AI", href: "/scent-guide", icon: Sparkles, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Discounts", href: "/discounts", icon: BadgeDollarSign, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Blogs", href: "/blogs", icon: BookOpen, roles: ["ADMIN", "SUPER_ADMIN"]},
       // shipping, exchange, refund, privacy and terms pages of the shop (Super Admin edits them)
