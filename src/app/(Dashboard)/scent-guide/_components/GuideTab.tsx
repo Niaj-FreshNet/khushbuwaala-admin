@@ -17,6 +17,7 @@ import {
   useGetGuideOverviewQuery,
   useNewGuidePreviewKeyMutation,
   useSaveGuideSettingsMutation,
+  type GuideOverview,
   type GuideSettings,
 } from '@/redux/store/api/khushbuwaali/khushbuwaaliApi';
 
@@ -100,6 +101,47 @@ function ChatDetail({ id, onClose }: { id: string; onClose: () => void }) {
   );
 }
 
+/** What the guide brings in: each step from visiting to ordering, real customers only. */
+function Funnel({ d }: { d: GuideOverview['last30'] }) {
+  const steps = [
+    { label: 'Started (chat or questions)', n: d.chats },
+    { label: 'Asked it something', n: d.talked },
+    { label: 'Opened a suggestion', n: d.opened },
+    { label: 'Added to cart', n: d.carts },
+    { label: 'Ordered', n: d.orders },
+  ];
+  const top = Math.max(1, ...steps.map((s) => s.n));
+  return (
+    <Card title="From chat to order (customers, last 30 days)">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <ul className="space-y-2 lg:col-span-2">
+          {steps.map((s) => (
+            <li key={s.label} className="grid grid-cols-[9rem_1fr_3rem] items-center gap-2 text-xs sm:grid-cols-[11rem_1fr_3rem]">
+              <span className="text-gray-600">{s.label}</span>
+              <span className="h-3 overflow-hidden rounded bg-gray-100">
+                <span className="block h-full rounded bg-emerald-600" style={{ width: `${(s.n / top) * 100}%` }} />
+              </span>
+              <span className="text-right font-semibold tabular-nums text-gray-900">{s.n}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="grid grid-cols-2 gap-3 text-sm lg:grid-cols-1">
+          <div>
+            <dt className="text-xs text-gray-500">Order value after a chat</dt>
+            <dd className="text-lg font-bold text-gray-900">৳{Math.round(d.orderValue).toLocaleString('en-US')}</dd>
+            <dd className="text-[11px] text-gray-500">{d.boughtPick} times a suggested product was bought</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-gray-500">AI cost</dt>
+            <dd className="text-lg font-bold text-gray-900">${d.costUsd.toFixed(2)}</dd>
+            <dd className="text-[11px] text-gray-500">{d.visitors} people, {d.quiz} used the quick questions</dd>
+          </div>
+        </dl>
+      </div>
+    </Card>
+  );
+}
+
 export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const { data, isLoading } = useGetGuideOverviewQuery();
   const [save, saving] = useSaveGuideSettingsMutation();
@@ -143,10 +185,7 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       live &&
       !(await confirm({
         title: 'Open the scent guide to every customer?',
-        description:
-          data.catalogue.live === 0
-            ? 'No product has approved scent data yet, so customers would get no suggestions. Approve products in Scent Review first.'
-            : `Customers will get suggestions from the ${data.catalogue.live} products with approved scent data.`,
+        description: `Customers will get suggestions from ${data.catalogue.total} products. Products you approved in Scent Review use your data; the rest use our research until you approve them.`,
         confirmText: 'Open it',
       }))
     )
@@ -176,14 +215,16 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <div>
-              <dt className="text-xs text-gray-500">Products it can suggest when live</dt>
-              <dd className="text-lg font-bold text-gray-900">{data.catalogue.live}</dd>
-              <dd className="text-[11px] text-gray-500">approved scent data only</dd>
+              <dt className="text-xs text-gray-500">Products it can suggest</dt>
+              <dd className="text-lg font-bold text-gray-900">{data.catalogue.total}</dd>
+              <dd className="text-[11px] text-gray-500">and {data.catalogue.gifts} gift sets</dd>
             </div>
             <div>
-              <dt className="text-xs text-gray-500">In preview</dt>
-              <dd className="text-lg font-bold text-gray-900">{data.catalogue.preview}</dd>
-              <dd className="text-[11px] text-gray-500">{data.catalogue.verified} checked, rest research</dd>
+              <dt className="text-xs text-gray-500">Approved by you</dt>
+              <dd className="text-lg font-bold text-gray-900">
+                {data.catalogue.verified} of {data.catalogue.total}
+              </dd>
+              <dd className="text-[11px] text-gray-500">the rest use our research</dd>
             </div>
             <div>
               <dt className="text-xs text-gray-500">AI cost today</dt>
@@ -193,14 +234,20 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-gray-500">Last 30 days</dt>
-              <dd className="text-lg font-bold text-gray-900">{data.last30.chats} chats</dd>
+              <dt className="text-xs text-gray-500">Answers, last 30 days</dt>
+              <dd className="text-lg font-bold text-gray-900">{data.last30.answers}</dd>
               <dd className="flex items-center gap-2 text-[11px] text-gray-500">
                 <ThumbsUp className="h-3 w-3" /> {data.last30.helpful} <ThumbsDown className="h-3 w-3" /> {data.last30.notHelpful}
               </dd>
             </div>
           </dl>
-          <p className="mt-3 text-[11px] text-gray-500">Model {data.model}. A newly approved product reaches the guide within a minute.</p>
+          <p className="mt-3 text-[11px] text-gray-500">Model {data.model}. When you approve a product in Scent Review, the guide uses your data from the next answer.</p>
+          {data.catalogue.missing.length > 0 && (
+            <details className="mt-2 text-xs text-gray-600">
+              <summary className="cursor-pointer font-medium text-amber-800">{data.catalogue.missing.length} published products the guide leaves out</summary>
+              <p className="mt-1">No photo, size or scent data yet: {data.catalogue.missing.join(', ')}</p>
+            </details>
+          )}
         </Card>
 
         <Card title="Preview link">
@@ -237,6 +284,8 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           </div>
         </Card>
       </div>
+
+      <Funnel d={data.last30} />
 
       <Card title="Settings">
         <fieldset disabled={!isSuperAdmin} className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -285,6 +334,8 @@ export default function GuideTab({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                       <p className="text-[11px] text-gray-500">
                         {when(c.updatedAt)} · {c.messages} msgs · {c.signedIn ? 'customer' : 'guest'} · {c.lang}
                         {c.preview && ' · preview'} · ${c.costUsd.toFixed(3)}
+                        {c.inCart > 0 && <span className="font-semibold text-amber-700"> · {c.inCart} added to cart</span>}
+                        {c.orders > 0 && <span className="font-semibold text-emerald-700"> · {c.orders === 1 ? 'ordered' : `${c.orders} orders`}</span>}
                       </p>
                     </button>
                   </li>

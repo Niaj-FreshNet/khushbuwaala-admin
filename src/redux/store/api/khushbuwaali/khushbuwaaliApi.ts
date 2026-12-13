@@ -24,8 +24,24 @@ export type GuideOverview = {
   model: string;
   ready: boolean;
   usage: { spentUsd: number; answers: number; capUsd: number };
-  catalogue: { live: number; preview: number; verified: number };
-  last30: { chats: number; answers: number; helpful: number; notHelpful: number };
+  /** products the guide can suggest, how many are approved, gift sets, and published products it must leave out */
+  catalogue: { total: number; verified: number; gifts: number; missing: string[] };
+  /** real customers only (no preview): from the first visit to the order */
+  last30: {
+    visitors: number;
+    chats: number;
+    quiz: number;
+    talked: number;
+    opened: number;
+    carts: number;
+    orders: number;
+    orderValue: number;
+    boughtPick: number;
+    answers: number;
+    helpful: number;
+    notHelpful: number;
+    costUsd: number;
+  };
   flagged: { id: string; chatId: string; text: string; feedback: string | null; at: string }[];
   topPicks: { slug: string; name: string; n: number }[];
 };
@@ -41,6 +57,10 @@ export type GuideChatRow = {
   costUsd: number;
   page: string | null;
   firstQuestion: string | null;
+  /** how many suggested products went into the cart from this chat */
+  inCart: number;
+  /** how many orders followed this chat */
+  orders: number;
   updatedAt: string;
 };
 
