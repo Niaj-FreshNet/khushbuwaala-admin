@@ -545,7 +545,7 @@ const SaleListClient = () => {
             </Button>
           )}
 
-          {selectedSaleIds.length > 0 && (
+          {isSuperAdmin && selectedSaleIds.length > 0 && (
             <Button
               variant="destructive"
               size="sm"
@@ -954,9 +954,11 @@ const SaleListClient = () => {
                             <TrendingUp className="mr-2 h-4 w-4" /> Profit details
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem className="py-2.5 text-rose-600" onClick={() => setSaleToDelete({ id: sale.id, invoice: sale.invoice })}>
-                          <Trash2 className="mr-2 h-4 w-4" /> Delete sale
-                        </DropdownMenuItem>
+                        {isSuperAdmin && (
+                          <DropdownMenuItem className="py-2.5 text-rose-600" onClick={() => setSaleToDelete({ id: sale.id, invoice: sale.invoice })}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete sale
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </>
@@ -1347,15 +1349,17 @@ const SaleListClient = () => {
                             <Eye className="w-3.5 h-3.5" />
                           </Button>
 
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-rose-600 hover:bg-rose-50"
-                            onClick={() => setSaleToDelete({ id: sale.id, invoice: sale.invoice })}
-                            title="Delete Sale"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
+                          {isSuperAdmin && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-rose-600 hover:bg-rose-50"
+                              onClick={() => setSaleToDelete({ id: sale.id, invoice: sale.invoice })}
+                              title="Delete Sale"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

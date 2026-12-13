@@ -783,7 +783,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
               </Button>
             )}
 
-            {selectedOrderIds.length > 0 && (
+            {isSuperAdmin && selectedOrderIds.length > 0 && (
               <Button
                 variant="destructive"
                 size="sm"
@@ -1200,9 +1200,11 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                             <TrendingUp className="mr-2 h-4 w-4" /> Profit details
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem className="py-2.5 text-rose-600" onClick={() => setOrderToDelete({ id: order.id, invoice: order.invoice })}>
-                          <Trash2 className="mr-2 h-4 w-4" /> Delete order
-                        </DropdownMenuItem>
+                        {isSuperAdmin && (
+                          <DropdownMenuItem className="py-2.5 text-rose-600" onClick={() => setOrderToDelete({ id: order.id, invoice: order.invoice })}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete order
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </>
@@ -1632,15 +1634,17 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                             <Eye className="w-3.5 h-3.5" />
                           </Button>
 
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-rose-600 hover:bg-rose-50"
-                            onClick={() => setOrderToDelete({ id: order.id, invoice: order.invoice })}
-                            title="Delete Order"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
+                          {isSuperAdmin && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-rose-600 hover:bg-rose-50"
+                              onClick={() => setOrderToDelete({ id: order.id, invoice: order.invoice })}
+                              title="Delete Order"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
