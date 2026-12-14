@@ -2,6 +2,8 @@
 // (`summaryShare`, same rule as the whole-list summary); this adds the ticked ones up.
 import type { Order, OrderListSummary } from "@/types/order.types";
 
+export const EMPTY_SUMMARY: OrderListSummary = { totalCount: 0, totalValidCount: 0, totalCodAmount: 0, totalBillAmount: 0, totalRcvAmount: 0, paidCount: 0, dueCount: 0 };
+
 export const summaryOfRows = (rows: Order[]): OrderListSummary => {
   const s: OrderListSummary = { totalCount: rows.length, totalValidCount: 0, totalCodAmount: 0, totalBillAmount: 0, totalRcvAmount: 0, paidCount: 0, dueCount: 0 };
   for (const r of rows) {
@@ -19,6 +21,8 @@ export const summaryOfRows = (rows: Order[]): OrderListSummary => {
   return s;
 };
 
-/** Net profit of rows (Super Admin): the sum of their cost lines' profit. */
-export const profitOfRows = (rows: Order[]): number =>
-  rows.reduce((sum, r) => sum + (r.orderItemCosts ?? []).reduce((a, ic) => a + Number(ic.profit || 0), 0), 0);
+/** Net profit of one order (Super Admin): the backend's figure, a whole-order coupon already taken off. */
+export const profitOfOrder = (o: Order): number =>
+  o.summaryShare?.profit ?? (o.orderItemCosts ?? []).reduce((sum, ic) => sum + Number(ic.profit || 0), 0);
+
+export const profitOfRows = (rows: Order[]): number => rows.reduce((sum, r) => sum + profitOfOrder(r), 0);

@@ -46,6 +46,9 @@ function OrdersHub() {
     const next = new URLSearchParams(params.toString());
     if (key === "website") next.delete("tab");
     else next.set("tab", key);
+    // the filters stay when the tab changes; the page number and the manual-only filter do not
+    next.delete("page");
+    next.delete("platform");
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
@@ -68,7 +71,7 @@ function OrdersHub() {
                   active ? "bg-gray-900 text-white shadow-sm" : "text-gray-600 hover:bg-gray-50"
                 )}
               >
-                <Icon className="hidden h-4 w-4 shrink-0 min-[380px]:block" />
+                <Icon className="hidden h-4 w-4 shrink-0 sm:block" />
                 <span className="truncate">{label}</span>
                 <TodayCount type={type} />
               </button>

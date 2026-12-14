@@ -246,6 +246,8 @@ export type OrderSummaryShare = {
   bill: number;
   rcv: number;
   paid: boolean;
+  /** Net profit of the order, Super Admin only */
+  profit?: number;
 };
 
 /** `summary` of GET /order/get-all-orders (same formula as Finance) */
@@ -257,6 +259,14 @@ export type OrderListSummary = {
   totalRcvAmount: number;
   paidCount: number;
   dueCount: number;
+  /** Net profit of every matching order, Super Admin only */
+  totalProfit?: number;
+};
+
+/** Orders per status and per district, each counted with every other filter applied ("NONE" = no district known) */
+export type OrderListCounts = {
+  status: Record<string, number>;
+  district: { name: string; count: number }[];
 };
 
 export type OrderListResponse = {
@@ -264,6 +274,7 @@ export type OrderListResponse = {
   message?: string;
   meta: PaginationMeta;
   summary?: OrderListSummary;
+  counts?: OrderListCounts;
   data: Order[];
 };
 
@@ -278,6 +289,8 @@ export type OrderListQuery = {
   dateFrom?: string;
   dateTo?: string;
   productId?: string;
+  /** one or more districts (comma separated), OUTSIDE_DHAKA or NONE */
+  district?: string;
   orderSource?: string;
   saleType?: string;
   sort?: string;

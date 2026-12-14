@@ -110,7 +110,7 @@ export const financeApi = baseApi.injectEndpoints({
                 method: 'POST',
                 body: body ?? {},
             }),
-            invalidatesTags: ['Sales', 'Finance'],
+            invalidatesTags: ['Sales', 'Order', 'Finance'],
         }),
 
         // ✅ Add manual profit override mutation
@@ -120,7 +120,7 @@ export const financeApi = baseApi.injectEndpoints({
                 method: 'PATCH',
                 body,
             }),
-            invalidatesTags: ['Sales', 'Finance'],
+            invalidatesTags: ['Sales', 'Order', 'Finance'],
         }),
 
         getLedger: builder.query<ApiEnvelope<LedgerResponse>, { startDate?: string; endDate?: string; type?: string } | void>({

@@ -3,7 +3,7 @@
 import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
 import { hasExchange } from "@/lib/exchange";
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Table,
@@ -13,7 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -24,24 +23,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from 'sonner';
 import {
-  Search,
-  Printer,
   Eye,
-  RefreshCw,
-  Filter,
-  X,
   CheckSquare,
   Square,
   Trash2,
   Loader2,
   TrendingUp,
   Truck,
-  FileText,
-  DollarSign,
-  CheckCircle2,
-  Clock,
   ArrowUpRight,
-  ReceiptText,
   Download,
   ArrowUpDown,
   ArrowUp,
@@ -62,12 +51,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import SaleDetailsModal from './SaleDetailsModal';
 import SalesInvoice from './SalesInvoice';
 import { OrderMessageButton } from "@/components/admin/OrderMessage";
-import { profitOfRows, summaryOfRows } from "@/lib/orderSummary";
+import { EMPTY_SUMMARY, profitOfOrder, profitOfRows, summaryOfRows } from "@/lib/orderSummary";
 import { cn } from '@/lib/utils';
-import { thisMonthRange, useUrlParam } from '@/lib/useUrlParam';
-
-// the default date range, worked out once when the page opens
-const DEFAULT_RANGE = thisMonthRange();
+import OrderFilterBar from "@/components/admin/orders/OrderFilterBar";
+import { NoOrders, OrderResultBar, OrderTotals } from "@/components/admin/orders/OrderResults";
+import { useOrderFilters, useTickedRows } from "@/lib/useOrderFilters";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   AlertDialog,
@@ -80,57 +68,33 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import OrderProfitEditorModal from './OrderProfitEditorModal';
-import { PLATFORMS } from '@/lib/salePlatforms';
 import EditSaleModal from './EditSaleModal';
 import { useConfirm } from '@/components/admin/ConfirmProvider';
 import { apiErrorMessage, apiErrorStatus } from "@/lib/apiError";
-import { PAYMENT_METHOD_FILTERS, paymentMethodLabel, toMethodFilter } from '@/lib/paymentMethods';
+import { paymentMethodLabel } from '@/lib/paymentMethods';
 import { useCourierReturnPrompt } from '@/components/admin/courierReturn';
-import { isOrderStatus, orderDisplayLines } from '@/types/order.types';
-import type { Order, OrderListQuery, OrderListSummary } from '@/types/order.types';
+import { orderDisplayLines } from '@/types/order.types';
+import type { Order } from '@/types/order.types';
 
 // A sale is an Order made in the admin (types/order.types.ts)
 type Sale = Order;
 
 type SortField = 'orderTime' | 'amount' | 'status';
-type SortOrder = 'asc' | 'desc';
 
 const STATUS_OPTIONS = ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'COMPLETED', 'CANCELED', 'RETURNED'] as const;
-const PAYMENT_OPTIONS = ['ALL', 'PAID', 'DUE'] as const;
-
-const METHOD_OPTIONS = PAYMENT_METHOD_FILTERS;
-
-function useDebouncedValue<T>(value: T, delay = 350) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return debounced;
-}
-
 const SaleListClient = () => {
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
   // Every filter is kept in the page address (refresh, bookmark or share a link: same view).
   // /sales?q=<invoice> (links from the dashboard) opens the list searched for that sale.
-  const [searchTerm, setSearchTerm] = useUrlParam<string>('q', '');
-  const debouncedSearch = useDebouncedValue(searchTerm, 350);
-
-  const [page, setPage] = useUrlParam<number>('page', 1);
-  const [limit, setLimit] = useUrlParam<number>('limit', 20);
-
-  const [status, setStatus] = useUrlParam<'ALL' | (typeof STATUS_OPTIONS)[number]>('status', 'ALL');
-  const [payment, setPayment] = useUrlParam<(typeof PAYMENT_OPTIONS)[number]>('payment', 'ALL');
-  const [method, setMethod] = useUrlParam<(typeof METHOD_OPTIONS)[number]['value']>('method', 'ALL');
-  const [platformFilter, setPlatformFilter] = useUrlParam<string>('platform', 'ALL');
-
-  const [showFilters, setShowFilters] = useState(false);
-  const [datePreset, setDatePreset] = useUrlParam<string>('period', 'THIS_MONTH');
-
-  const [dateFrom, setDateFrom] = useUrlParam<string>('from', DEFAULT_RANGE.from);
-  const [dateTo, setDateTo] = useUrlParam<string>('to', DEFAULT_RANGE.to);
+  const filters = useOrderFilters("MANUAL");
+  const { values } = filters;
+  const listKey = JSON.stringify(filters.query);
+  // what was shown before stays on screen (dimmed) while a new filter loads; reopening a filter re-reads it
+  const { data, currentData, isLoading, isFetching, isError, refetch } = useGetAllSalesQuery(filters.query, { refetchOnMountOrArgChange: true });
+  const isUpdating = isFetching && !currentData;
+  const [selectedSaleIds, setSelectedSaleIds] = useTickedRows(listKey, data?.data);
 
   const [selectedSaleId, setSelectedSaleId] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -141,10 +105,6 @@ const SaleListClient = () => {
 
   const [saleToDelete, setSaleToDelete] = useState<{ id: string; invoice: string } | null>(null);
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
-  const [selectedSaleIds, setSelectedSaleIds] = useState<string[]>([]);
-
-  const [sortField, setSortField] = useUrlParam<SortField>('sort', 'orderTime');
-  const [sortOrder, setSortOrder] = useUrlParam<SortOrder>('dir', 'desc');
 
   const [editingSaleId, setEditingSaleId] = useState<string | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -157,72 +117,6 @@ const SaleListClient = () => {
 
   const [backfillCosts, { isLoading: isBackfilling }] = useBackfillHistoricalCostsMutation();
 
-  const handleDatePresetChange = useCallback((preset: string) => {
-    setDatePreset(preset);
-    const now = new Date();
-
-    const toLocalDateString = (d: Date) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-    if (preset === 'TODAY') {
-      const todayStr = toLocalDateString(now);
-      setDateFrom(todayStr);
-      setDateTo(todayStr);
-    } else if (preset === 'YESTERDAY') {
-      const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-      setDateFrom(toLocalDateString(yest));
-      setDateTo(toLocalDateString(yest));
-    } else if (preset === 'LAST_7_DAYS') {
-      const past = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
-      setDateFrom(toLocalDateString(past));
-      setDateTo(toLocalDateString(now));
-    } else if (preset === 'THIS_MONTH') {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-      setDateFrom(toLocalDateString(firstDay));
-      setDateTo(toLocalDateString(now));
-    } else if (preset === 'LAST_MONTH') {
-      const firstDayLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const lastDayLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-      setDateFrom(toLocalDateString(firstDayLastMonth));
-      setDateTo(toLocalDateString(lastDayLastMonth));
-    } else if (preset === 'LAST_3_MONTHS') {
-      const past = new Date(now.getFullYear(), now.getMonth() - 2, 1);
-      setDateFrom(toLocalDateString(past));
-      setDateTo(toLocalDateString(now));
-    } else if (preset === 'THIS_YEAR') {
-      const firstDay = new Date(now.getFullYear(), 0, 1);
-      setDateFrom(toLocalDateString(firstDay));
-      setDateTo(toLocalDateString(now));
-    } else {
-      setDateFrom('');
-      setDateTo('');
-    }
-
-    setPage(1);
-  }, [setDatePreset, setDateFrom, setDateTo, setPage]);
-
-  const queryArgs = useMemo(() => {
-    const args: OrderListQuery = {
-      searchTerm: debouncedSearch?.trim() || undefined,
-      page,
-      limit,
-    };
-    // Platform filter (it used to do nothing). Showroom = the order source, since an edited
-    // showroom sale keeps an empty platform.
-    if (platformFilter === 'SHOWROOM') args.source = 'SHOWROOM';
-    else if (platformFilter !== 'ALL') args.platform = platformFilter;
-    if (status !== 'ALL') args.status = status;
-    if (payment !== 'ALL') args.payment = payment;
-    if (method !== 'ALL') args.method = method;
-    // searching looks through all dates
-    if (!debouncedSearch?.trim()) {
-      if (dateFrom) args.dateFrom = dateFrom;
-      if (dateTo) args.dateTo = dateTo;
-    }
-    return args;
-  }, [debouncedSearch, page, limit, status, payment, method, dateFrom, dateTo, platformFilter]);
-
-  const { data, isLoading, isFetching, refetch } = useGetAllSalesQuery(queryArgs);
   const [updateSale] = useUpdateSalesMutation();
   const [deleteSale] = useDeleteSaleMutation();
 
@@ -243,9 +137,9 @@ const SaleListClient = () => {
       if (selectedSaleIds.length > 0) {
         // 1. Sync manually selected rows
         payload = { orderIds: selectedSaleIds };
-      } else if (sortedSales.length > 0) {
+      } else if (sales.length > 0) {
         // 2. Sync all sales currently visible in the filtered results
-        payload = { orderIds: sortedSales.map((s) => s.id) };
+        payload = { orderIds: sales.map((s) => s.id) };
       }
 
       const res = await backfillCosts(payload).unwrap();
@@ -267,73 +161,26 @@ const SaleListClient = () => {
     }, 50);
   };
 
-  const handleManualRefresh = () => {
-    refetch();
-  };
-
-  const allSales: Sale[] = useMemo(() => data?.data || [], [data]);
+  // the rows arrive filtered, sorted and cut into pages by the backend
+  const sales: Sale[] = useMemo(() => data?.data || [], [data]);
   const meta = data?.meta;
-
-  const summaryMetrics = useMemo(() => {
-    const fallback: OrderListSummary = {
-      totalCount: meta?.total || 0,
-      totalValidCount: 0,
-      totalCodAmount: 0,
-      totalBillAmount: 0,
-      totalRcvAmount: 0,
-      paidCount: 0,
-      dueCount: 0,
-    };
-    return data?.summary || fallback;
-  }, [data, meta]);
-
-  const sortedSales = useMemo(() => {
-    const sorted = [...allSales];
-    sorted.sort((a, b) => {
-      const key = (s: Sale): number | string =>
-        sortField === 'orderTime' ? (s.orderTime ? new Date(s.orderTime).getTime() : 0)
-          : sortField === 'amount' ? Number(s.amount || 0)
-            : String(s.status || '');
-      const valA = key(a);
-      const valB = key(b);
-
-      if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
-      if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
-      return 0;
-    });
-    return sorted;
-  }, [allSales, sortField, sortOrder]);
-
-  const toggleSort = (field: SortField) => {
-    if (field === sortField) setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    else {
-      setSortField(field);
-      setSortOrder('desc');
-    }
-  };
-
-  const renderSortIcon = (field: SortField) => {
-    if (sortField !== field) return <ArrowUpDown className="w-3.5 h-3.5 ml-1 inline text-gray-400" />;
-    return sortOrder === 'asc' ? <ArrowUp className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" /> : <ArrowDown className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" />;
-  };
-
-  const filteredNetProfit = useMemo(() => {
-    if (!isSuperAdmin) return 0;
-    return sortedSales.reduce((sum, sale) => {
-      const orderItemCosts = sale.orderItemCosts || [];
-      const orderProfit = orderItemCosts.reduce((itemSum, ic) => itemSum + Number(ic.profit || 0), 0);
-      return sum + orderProfit;
-    }, 0);
-  }, [sortedSales, isSuperAdmin]);
 
   // Ticked rows: the cards show their totals instead of the whole list's.
   const tickedRows = useMemo(() => {
     const ids = new Set(selectedSaleIds);
-    return sortedSales.filter((r) => ids.has(r.id));
-  }, [selectedSaleIds, sortedSales]);
+    return sales.filter((r) => ids.has(r.id));
+  }, [selectedSaleIds, sales]);
   const ticking = tickedRows.length > 0;
-  const shownSummary = useMemo(() => (ticking ? summaryOfRows(tickedRows) : summaryMetrics), [ticking, tickedRows, summaryMetrics]);
-  const shownProfit = ticking ? profitOfRows(tickedRows) : filteredNetProfit;
+  const shownSummary = ticking ? summaryOfRows(tickedRows) : data?.summary ?? EMPTY_SUMMARY;
+  const shownProfit = ticking ? profitOfRows(tickedRows) : data?.summary?.totalProfit ?? 0;
+
+  const toggleSort = (field: SortField) =>
+    filters.set(field === values.sort ? { dir: values.dir === "asc" ? "desc" : "asc" } : { sort: field, dir: "desc" });
+
+  const renderSortIcon = (field: SortField) => {
+    if (values.sort !== field) return <ArrowUpDown className="w-3.5 h-3.5 ml-1 inline text-gray-400" />;
+    return values.dir === "asc" ? <ArrowUp className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" /> : <ArrowDown className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" />;
+  };
 
   // A sale that went out with Steadfast and comes back: ask what the customer paid (D-025), like orders do
   const askReturnCharge = useCourierReturnPrompt();
@@ -411,10 +258,10 @@ const SaleListClient = () => {
   };
 
   const handleSelectAll = () => {
-    if (selectedSaleIds.length === sortedSales.length) {
+    if (selectedSaleIds.length === sales.length) {
       setSelectedSaleIds([]);
     } else {
-      setSelectedSaleIds(sortedSales.map((s) => s.id));
+      setSelectedSaleIds(sales.map((s) => s.id));
     }
   };
 
@@ -442,64 +289,6 @@ const SaleListClient = () => {
                 : "bg-orange-500 hover:bg-orange-600 text-white shadow-sm font-bold";
   };
 
-  const activeChips = useMemo(() => {
-    const chips: { key: string; label: string; onRemove: () => void }[] = [];
-    if (debouncedSearch?.trim()) {
-      chips.push({
-        key: 'search',
-        label: `Search: ${debouncedSearch.trim()}`,
-        onRemove: () => { setSearchTerm(''); setPage(1); },
-      });
-    }
-    if (status !== 'ALL') {
-      chips.push({
-        key: 'status',
-        label: `Status: ${status}`,
-        onRemove: () => { setStatus('ALL'); setPage(1); },
-      });
-    }
-    if (payment !== 'ALL') {
-      chips.push({
-        key: 'payment',
-        label: `Payment: ${payment}`,
-        onRemove: () => { setPayment('ALL'); setPage(1); },
-      });
-    }
-    if (method !== 'ALL') {
-      const lbl = METHOD_OPTIONS.find((x) => x.value === method)?.label || method;
-      chips.push({
-        key: 'method',
-        label: `Method: ${lbl}`,
-        onRemove: () => { setMethod('ALL'); setPage(1); },
-      });
-    }
-    if (datePreset !== 'ALL') {
-      chips.push({
-        key: 'datePreset',
-        label: `Range: ${datePreset.replace(/_/g, ' ')}`,
-        onRemove: () => { handleDatePresetChange('ALL'); },
-      });
-    } else if (dateFrom || dateTo) {
-      chips.push({
-        key: 'date',
-        label: `Date: ${dateFrom || '…'} → ${dateTo || '…'}`,
-        onRemove: () => { setDateFrom(''); setDateTo(''); setPage(1); },
-      });
-    }
-    return chips;
-  }, [debouncedSearch, status, payment, method, datePreset, dateFrom, dateTo, handleDatePresetChange, setDateFrom, setDateTo, setMethod, setPage, setPayment, setSearchTerm, setStatus]);
-
-  const clearAll = () => {
-    setSearchTerm('');
-    setStatus('ALL');
-    setPayment('ALL');
-    setMethod('ALL');
-    setDatePreset('ALL');
-    setDateFrom('');
-    setDateTo('');
-    setPage(1);
-  };
-
   function generateSlug(str: string) {
     return str
       .toLowerCase()
@@ -510,373 +299,64 @@ const SaleListClient = () => {
   }
 
   return (
-    <div className="w-full min-h-screen bg-gray-50/40 px-2 py-2 sm:px-3 sm:py-3 space-y-2">
+    <div className="w-full min-h-screen bg-gray-50/40 px-2 py-2 sm:px-3 space-y-2">
+      <OrderFilterBar state={filters} counts={data?.counts} />
 
-      {/* Top Header & Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-gray-200 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-orange-50 text-[#FB923C] rounded-lg">
-            <ReceiptText className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-sm sm:text-base font-bold tracking-tight text-gray-900 leading-tight">Sales Management</h1>
-            <p className="text-[11px] text-gray-500">Monitor transactions, update statuses, and print invoices</p>
-          </div>
-        </div>
+      <OrderResultBar
+        state={filters}
+        noun="sale"
+        total={meta?.total}
+        isUpdating={isUpdating}
+        isFetching={isFetching}
+        onRefresh={refetch}
+        menu={
+          <>
+            <DropdownMenuItem className="py-2 text-xs" onClick={handlePrint}>Print this page</DropdownMenuItem>
+            {isSuperAdmin && (
+              <DropdownMenuItem className="py-2 text-xs" onClick={handleBackfill} disabled={isBackfilling}>
+                Sync old profits {selectedSaleIds.length > 0 ? `(${selectedSaleIds.length} ticked)` : "(this page)"}
+              </DropdownMenuItem>
+            )}
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 pt-1 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-
-          {/* 🔒 SUPER ADMIN ONLY: Sync Old Profits Button */}
-          {isSuperAdmin && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleBackfill}
-              disabled={isBackfilling}
-              className="bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 h-7 text-xs px-2.5 flex items-center gap-1 shadow-xs"
-              title="Calculate missing profits for old sales"
-            >
-              {isBackfilling ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <TrendingUp className="w-3.5 h-3.5" />
-              )}
-              <span className="hidden xs:inline">Sync Old Profits</span>
+      <OrderTotals
+        summary={shownSummary}
+        profit={isSuperAdmin ? shownProfit : undefined}
+        ticked={tickedRows.length}
+        dim={isUpdating}
+        onUntick={() => setSelectedSaleIds([])}
+        actions={
+          isSuperAdmin && (
+            <Button variant="destructive" size="sm" onClick={() => setIsBulkDeleteModalOpen(true)} className="h-8 bg-rose-600 px-2.5 text-xs text-white hover:bg-rose-700">
+              <Trash2 className="h-3.5 w-3.5" /> Delete ({selectedSaleIds.length})
             </Button>
-          )}
-
-          {isSuperAdmin && selectedSaleIds.length > 0 && (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => setIsBulkDeleteModalOpen(true)}
-              className="bg-rose-600 hover:bg-rose-700 text-white h-7 text-xs px-2.5 flex items-center gap-1 shadow-xs"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> Delete ({selectedSaleIds.length})
-            </Button>
-          )}
-
-          <Button
-            variant={showFilters ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setShowFilters(!showFilters)}
-            className={cn(
-              'h-7 text-xs px-2.5 flex items-center gap-1 transition-colors',
-              showFilters ? 'bg-[#1b382b] hover:bg-[#254b3a] text-white' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'
-            )}
-          >
-            <Filter className="w-3.5 h-3.5" />
-            <span>{showFilters ? 'Hide Filters' : 'Show Filters'}</span>
-            {activeChips.length > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.2 bg-orange-500 text-white rounded-full text-[9px] font-bold">
-                {activeChips.length}
-              </span>
-            )}
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleManualRefresh}
-            disabled={isFetching}
-            className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50 h-7 text-xs px-2.5 flex items-center gap-1"
-            title="Refresh Data"
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5 text-gray-600', isFetching && 'animate-spin text-[#FB923C]')} />
-            <span className="hidden xs:inline">Refresh</span>
-          </Button>
-
-          <Button variant="outline" size="sm" className="bg-white shadow-2xs border-gray-300 h-7 text-xs px-2.5" onClick={handlePrint}>
-            <Printer className="w-3.5 h-3.5 mr-1 text-gray-600" /> Print
-          </Button>
-        </div>
-      </div>
-
-      {/* COMPACT FILTER PANEL */}
-      {showFilters && (
-        <div className="bg-white border border-gray-200 rounded-xl p-2.5 shadow-2xs space-y-2 transition-all">
-          <div className="flex items-center justify-between border-b border-gray-100 pb-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-gray-700">Filter Controls</span>
-              {activeChips.length > 0 && (
-                <span className="text-[10px] bg-orange-100 text-orange-800 rounded-full px-2 py-0.2 font-semibold">
-                  {activeChips.length} Active
-                </span>
-              )}
-            </div>
-            {activeChips.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearAll} className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 text-xs h-6 px-2">
-                Reset All
-              </Button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-2 items-end">
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Search</label>
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-                <Input
-                  placeholder="Invoice, phone, customer..."
-                  value={searchTerm}
-                  onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-                  className={cn(
-                    'pl-7 h-8 text-xs bg-white shadow-2xs transition-colors',
-                    searchTerm.trim() ? 'border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30' : 'border-gray-300 text-gray-700'
-                  )}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Date Range</label>
-              <Select value={datePreset} onValueChange={(v) => handleDatePresetChange(v)}>
-                <SelectTrigger className={cn(
-                  'bg-white h-8 text-xs transition-colors py-0',
-                  datePreset !== 'ALL' ? 'border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30' : 'border-gray-300 text-gray-700'
-                )}>
-                  <SelectValue placeholder="All Time" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Time / Max</SelectItem>
-                  <SelectItem value="TODAY">Today</SelectItem>
-                  <SelectItem value="YESTERDAY">Yesterday</SelectItem>
-                  <SelectItem value="LAST_7_DAYS">Last 7 Days</SelectItem>
-                  <SelectItem value="THIS_MONTH">This Month</SelectItem>
-                  <SelectItem value="LAST_MONTH">Last Month</SelectItem>
-                  <SelectItem value="LAST_3_MONTHS">Last 3 Months</SelectItem>
-                  <SelectItem value="THIS_YEAR">This Year</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Status</label>
-              <Select value={status} onValueChange={(v) => { setStatus(isOrderStatus(v) ? v : 'ALL'); setPage(1); }}>
-                <SelectTrigger className={cn(
-                  'bg-white h-8 text-xs transition-colors py-0',
-                  status !== 'ALL' ? 'border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30' : 'border-gray-300 text-gray-700'
-                )}>
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Status</SelectItem>
-                  {STATUS_OPTIONS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-white ${statusBadgeClass(s)}`}>
-                        {s}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Platform</label>
-              <Select value={platformFilter} onValueChange={(val) => {
-                setPlatformFilter(val);
-                setPage(1);
-              }}>
-                <SelectTrigger className="h-9 w-[160px]">
-                  <SelectValue placeholder="Filter Platform" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Platforms</SelectItem>
-                  {PLATFORMS.map((p) => (
-                    <SelectItem key={p.value} value={p.value}>
-                      <span className="flex items-center gap-2">
-                        <p.icon className="h-3.5 w-3.5 text-muted-foreground" />
-                        {p.label}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Payment</label>
-              <Select value={payment} onValueChange={(v) => { setPayment(PAYMENT_OPTIONS.find((p) => p === v) ?? 'ALL'); setPage(1); }}>
-                <SelectTrigger className={cn(
-                  'bg-white h-8 text-xs transition-colors py-0',
-                  payment !== 'ALL' ? 'border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30' : 'border-gray-300 text-gray-700'
-                )}>
-                  <SelectValue placeholder="All Payment" />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_OPTIONS.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {p === 'PAID' ? <span className="text-emerald-700 font-bold">PAID</span> : p === 'DUE' ? <span className="text-rose-600 font-bold">DUE</span> : p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Method</label>
-              <Select value={method} onValueChange={(v) => { setMethod(toMethodFilter(v)); setPage(1); }}>
-                <SelectTrigger className={cn(
-                  'bg-white h-8 text-xs transition-colors py-0',
-                  method !== 'ALL' ? 'border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30' : 'border-gray-300 text-gray-700'
-                )}>
-                  <SelectValue placeholder="All Methods" />
-                </SelectTrigger>
-                <SelectContent>
-                  {METHOD_OPTIONS.map((m) => (<SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1">
-              <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">From</label>
-                <Input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => { setDateFrom(e.target.value); setDatePreset('CUSTOM'); setPage(1); }}
-                  className={cn(
-                    'bg-white h-8 text-[11px] px-1 transition-colors',
-                    dateFrom ? 'border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30' : 'border-gray-300 text-gray-700'
-                  )}
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">To</label>
-                <Input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => { setDateTo(e.target.value); setDatePreset('CUSTOM'); setPage(1); }}
-                  className={cn(
-                    'bg-white h-8 text-[11px] px-1 transition-colors',
-                    dateTo ? 'border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30' : 'border-gray-300 text-gray-700'
-                  )}
-                />
-              </div>
-            </div>
-          </div>
-
-          {activeChips.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-gray-100">
-              {activeChips.map((c) => (
-                <span
-                  key={c.key}
-                  className="inline-flex items-center gap-1 text-[11px] bg-orange-50 text-orange-800 border border-orange-200 rounded-full px-2.5 py-0.5 font-medium shadow-2xs"
-                >
-                  {c.label}
-                  <button type="button" onClick={c.onRemove} className="hover:text-orange-900">
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {ticking && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs">
-          <span className="font-semibold text-orange-800">Totals for {tickedRows.length} ticked {tickedRows.length === 1 ? 'sale' : 'sales'}</span>
-          <button type="button" onClick={() => setSelectedSaleIds([])} className="font-semibold text-orange-700 underline underline-offset-2">Clear</button>
-        </div>
-      )}
-
-      {/* METRICS BAR */}
-      <div className={cn(
-        "grid grid-cols-2 sm:grid-cols-3 gap-2",
-        isSuperAdmin ? "lg:grid-cols-7" : "lg:grid-cols-6"
-      )}>
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">{ticking ? 'Ticked Sales' : 'Filtered Sales'}</p>
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900">{shownSummary.totalValidCount} / {shownSummary.totalCount}</h3>
-          </div>
-          <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
-            <TrendingUp className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total COD</p>
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900">৳{shownSummary.totalCodAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
-          </div>
-          <div className="p-1.5 bg-amber-50 text-amber-600 rounded-lg">
-            <Truck className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total Bill</p>
-            <h3 className="text-xs sm:text-sm font-bold text-blue-600">৳{shownSummary.totalBillAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
-          </div>
-          <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
-            <FileText className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total RCV</p>
-            <h3 className="text-xs sm:text-sm font-bold text-green-700">৳{shownSummary.totalRcvAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
-          </div>
-          <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
-            <DollarSign className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Paid Sales</p>
-            <h3 className="text-xs sm:text-sm font-bold text-emerald-600">{shownSummary.paidCount}</h3>
-          </div>
-          <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Due / Unpaid</p>
-            <h3 className="text-xs sm:text-sm font-bold text-rose-600">{shownSummary.dueCount}</h3>
-          </div>
-          <div className="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
-            <Clock className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        {/* 🔒 Super Admin Net Profit Card (7th column) */}
-        {isSuperAdmin && (
-          <div className="bg-white p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/20 shadow-2xs flex items-center justify-between col-span-2 sm:col-span-1">
-            <div>
-              <p className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider">Net Profit</p>
-              <h3 className={cn("text-xs sm:text-sm font-black", shownProfit >= 0 ? "text-emerald-700" : "text-rose-600")}>
-                ৳{shownProfit.toLocaleString('en-US', { maximumFractionDigits: 2 })}
-              </h3>
-            </div>
-            <div className="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
-              <TrendingUp className="w-3.5 h-3.5" />
-            </div>
-          </div>
-        )}
-      </div>
+          )
+        }
+      />
 
       {/* TABLE CONTAINER */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-2xs overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        {isError ? (
+          <div className="px-4 py-10 text-center">
+            <p className="text-sm font-semibold text-gray-900">The sales could not be loaded</p>
+            <button type="button" onClick={() => refetch()} className="mt-2 h-9 rounded-md border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50">Try again</button>
+          </div>
+        ) : !isLoading && sales.length === 0 ? (
+          <NoOrders state={filters} noun="sale" />
+        ) : (
+        <>
         {/* PHONE: cards */}
         <MobileCardList
-          className="bg-gray-50/60 p-2"
+          className={cn("bg-gray-50/60 p-2 transition-opacity duration-200", isUpdating && "pointer-events-none opacity-50")}
           isLoading={isLoading}
-          isEmpty={!isLoading && sortedSales.length === 0}
-          emptyText="No sales found. Try changing the filters."
         >
-          {sortedSales.map((sale) => {
+          {sales.map((sale) => {
             const isSelected = selectedSaleIds.includes(sale.id);
             const saleItems = orderDisplayLines(sale);
             const orderItemCosts = sale.orderItemCosts || [];
-            const profit = orderItemCosts.reduce((sum, ic) => sum + Number(ic.profit || 0), 0);
+            const profit = profitOfOrder(sale);
             const phone = sale.phone;
             const when = sale.orderTime ? new Date(sale.orderTime) : null;
             const source = sale.orderSource === 'SHOWROOM' ? 'Showroom' : String(sale.platform || sale.orderSource || '').replace(/_/g, ' ').toLowerCase();
@@ -1008,13 +488,13 @@ const SaleListClient = () => {
         </MobileCardList>
 
         {/* DESKTOP: table */}
-        <div className="hidden md:block overflow-x-auto w-full">
+        <div className={cn("hidden md:block overflow-x-auto w-full transition-opacity duration-200", isUpdating && "pointer-events-none opacity-50")}>
           <Table>
             <TableHeader className="bg-gray-50/75 border-b border-gray-200 text-gray-700">
               <TableRow>
                 <TableHead className="w-9 text-center py-2.5">
                   <button onClick={handleSelectAll} className="inline-flex items-center text-gray-500 hover:text-gray-900">
-                    {selectedSaleIds.length > 0 && selectedSaleIds.length === sortedSales.length ? (
+                    {selectedSaleIds.length > 0 && selectedSaleIds.length === sales.length ? (
                       <CheckSquare className="w-4 h-4 text-[#FB923C]" />
                     ) : (
                       <Square className="w-4 h-4" />
@@ -1054,15 +534,8 @@ const SaleListClient = () => {
                     </TableCell>
                   </TableRow>
                 ))
-              ) : sortedSales.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={isSuperAdmin ? 12 : 11} className="text-center py-12 text-gray-500">
-                    <p className="font-semibold text-sm">No sales records found.</p>
-                    <p className="text-xs text-gray-400 mt-0.5">Try adjusting your search criteria or filters.</p>
-                  </TableCell>
-                </TableRow>
               ) : (
-                sortedSales.map((sale) => {
+                sales.map((sale) => {
                   const isSelected = selectedSaleIds.includes(sale.id);
                   const isThisRowLoading = loadingInvoiceId === sale.id;
                   const saleItems = orderDisplayLines(sale);
@@ -1070,7 +543,7 @@ const SaleListClient = () => {
 
                   // Profit calculation for Super Admin
                   const orderItemCosts = sale.orderItemCosts || [];
-                  const totalOrderProfit = orderItemCosts.reduce((sum, ic) => sum + Number(ic.profit || 0), 0);
+                  const totalOrderProfit = profitOfOrder(sale);
 
                   return (
                     <TableRow key={sale.id} className={cn('hover:bg-gray-50/85 transition-colors', isSelected && 'bg-orange-50/40')}>
@@ -1369,9 +842,11 @@ const SaleListClient = () => {
             </TableBody>
           </Table>
         </div>
+        </>
+        )}
 
         {/* PAGINATION FOOTER */}
-        {meta && (
+        {meta && meta.total > 0 && (
           <div className="flex flex-col sm:flex-row justify-between items-center gap-2 px-3 py-2.5 bg-gray-50/50 border-t border-gray-200">
             <div className="flex items-center gap-2">
               <p className="text-xs text-gray-600 font-semibold">
@@ -1380,15 +855,9 @@ const SaleListClient = () => {
 
               <div className="flex items-center gap-1">
                 <span className="text-xs text-gray-600 font-semibold">Rows:</span>
-                <Select
-                  value={limit.toString()}
-                  onValueChange={(val) => {
-                    setLimit(Number(val));
-                    setPage(1);
-                  }}
-                >
+                <Select value={values.limit.toString()} onValueChange={(val) => filters.set({ limit: Number(val) })}>
                   <SelectTrigger className="h-9 sm:h-7 w-[76px] bg-white text-xs font-semibold">
-                    <SelectValue placeholder={limit.toString()} />
+                    <SelectValue placeholder={values.limit.toString()} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="20">20</SelectItem>
@@ -1404,18 +873,18 @@ const SaleListClient = () => {
               <Button
                 variant="outline"
                 size="sm"
-                disabled={page === 1}
-                onClick={() => setPage((prev) => prev - 1)}
-                className="bg-white border-gray-300 text-gray-700 h-7 text-xs px-3 font-semibold"
+                disabled={meta.page <= 1}
+                onClick={() => filters.update({ page: meta.page - 1 })}
+                className="bg-white border-gray-300 text-gray-700 h-9 md:h-7 text-xs px-3 font-semibold"
               >
                 Previous
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                disabled={page >= (meta.totalPage || 1)}
-                onClick={() => setPage((prev) => prev + 1)}
-                className="bg-white border-gray-300 text-gray-700 h-7 text-xs px-3 font-semibold"
+                disabled={meta.page >= (meta.totalPage || 1)}
+                onClick={() => filters.update({ page: meta.page + 1 })}
+                className="bg-white border-gray-300 text-gray-700 h-9 md:h-7 text-xs px-3 font-semibold"
               >
                 Next
               </Button>

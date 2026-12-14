@@ -90,7 +90,7 @@ export const orderApi = baseApi.injectEndpoints({
         // returnChargeCollected: only for a courier parcel that came back (see components/admin/courierReturn.ts)
         body: returnChargeCollected === undefined ? { status } : { status, returnChargeCollected },
       }),
-      invalidatesTags: ['Order'],
+      invalidatesTags: ['Order', 'Sales'],
     }),
 
     updatePaymentStatus: builder.mutation<IOrderResponse, { id: string; isPaid: boolean }>({
@@ -99,7 +99,7 @@ export const orderApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body: { isPaid },
       }),
-      invalidatesTags: ['Order'],
+      invalidatesTags: ['Order', 'Sales'],
     }),
 
     updateOrder: builder.mutation<IOrderResponse, IUpdateOrderPayload>({
@@ -108,7 +108,7 @@ export const orderApi = baseApi.injectEndpoints({
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["Order"],
+      invalidatesTags: ['Order', 'Sales'],
     }),
 
     getDashboardMetrics: builder.query<ApiResponse<DashboardMetrics>, { type?: DashboardType } | void>({
@@ -147,7 +147,7 @@ export const orderApi = baseApi.injectEndpoints({
         url: `/order/delete-order/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Order'],
+      invalidatesTags: ['Order', 'Sales'],
     }),
   }),
   overrideExisting: true,

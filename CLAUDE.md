@@ -106,3 +106,10 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 - `Product.showStockPublicly` (off = customers always see the product as available; on = a pre-order at stock 0). Admin screens always show the real stock. Changed in: product add/edit form (`products/_component/ShowStockSwitch.tsx`), products list (toggle, and tick products for the bulk bar, `useBulkStockVisibilityMutation`), Master Price Sheet (column `showstock`, drawer, Bulk edit).
 - `isPreOrder` on order lines is set by the server and never sent back; shown with `components/admin/PreOrderBadge.tsx` on order and sale lists, details and edit screens (`orderDisplayLines`, `toEditableLines` carry it).
 - The customers' note (English, Bangla) and the longest wait in days are on `/storefront` ("Pre-order note"). Needs the backend that returns `settings.preOrder`: deploy the backend first.
+
+## Order lists: filters and totals (2026-12-14)
+- Orders (tabs Website, All, Manual) and `/sales` share one set of parts: `src/lib/useOrderFilters.ts` (filter values, the request they make, `useTickedRows`), `src/components/admin/orders/OrderFilterBar.tsx` (search, dates, district, payment, method, platform, product, status row with counts) and `OrderResults.tsx` (result bar, totals, empty state). Change a filter there, not in the two lists.
+- The address is the only place filters are kept (`src/lib/useUrlFilters.ts`). Only the period's name goes in it; its dates come from today in Bangladesh (`src/lib/datePeriods.ts`). Filters stay when the tab changes.
+- A search looks through every date (and on the Website tab through manual sales too) until the user picks "Only <dates>" or chooses dates.
+- Filtering, sorting, counts and totals are done by the backend over the whole result. Never add up or sort the page's rows in the browser; only ticked rows are added up here (`orderSummary.ts`). Profit of a row is `profitOfOrder` (Super Admin).
+- Ticks belong to the rows on screen: a changed filter or page unticks them, so a bulk delete cannot reach an unseen order.

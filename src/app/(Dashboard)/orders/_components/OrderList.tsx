@@ -5,11 +5,11 @@ import { exchangeCreditOf } from "@/lib/exchange";
 import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
 import { hasExchange } from "@/lib/exchange";
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { IOrderData } from "@/redux/store/api/order/ordersApi";
-import { isOrderStatus, orderDisplayLines } from "@/types/order.types";
-import type { Order, OrderListQuery, OrderListSummary } from "@/types/order.types";
+import { orderDisplayLines } from "@/types/order.types";
+import type { Order } from "@/types/order.types";
 import {
   Table,
   TableBody,
@@ -18,46 +18,32 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import {
-  Search,
-  Printer,
   Eye,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
   Download,
   Loader2,
-  X,
   Trash2,
-  AlertCircle,
   CheckSquare,
   Square,
   TrendingUp,
-  DollarSign,
-  CheckCircle2,
-  Clock,
   MapPin,
   FileText,
   Truck,
-  RefreshCw,
   ArrowUpRight,
-  Filter,
   MoreVertical,
   Phone,
   Pencil,
 } from "lucide-react";
 import { MobileCard, MobileCardList, MobileField } from "@/components/admin/MobileCards";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
-import { ChevronsUpDown, Check } from "lucide-react";
-import { profitOfRows, summaryOfRows } from "@/lib/orderSummary";
+import { EMPTY_SUMMARY, profitOfOrder, profitOfRows, summaryOfRows } from "@/lib/orderSummary";
 import { cn } from "@/lib/utils";
-import { useGetAllProductsAdminQuery } from "@/redux/store/api/product/productApi";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -88,7 +74,9 @@ import { useSendOrderToSteadfastMutation } from "@/redux/store/api/steadfast/ste
 import { useAuth } from "@/redux/store/hooks/useAuth";
 import { useBackfillHistoricalCostsMutation } from "@/redux/store/api/finance/financeApi";
 import EditOrderModal from "./EditOrderModal";
-import { thisMonthRange, useUrlParam } from "@/lib/useUrlParam";
+import OrderFilterBar from "@/components/admin/orders/OrderFilterBar";
+import { NoOrders, OrderResultBar, OrderTotals } from "@/components/admin/orders/OrderResults";
+import { useOrderFilters, useTickedRows } from "@/lib/useOrderFilters";
 import { OrderMessageButton } from "@/components/admin/OrderMessage";
 import SaleDetailsModal from "../../sales/_components/SaleDetailsModal";
 import EditSaleModal from "../../sales/_components/EditSaleModal";
@@ -96,16 +84,11 @@ import OrderProfitEditorModal from "../../sales/_components/OrderProfitEditorMod
 import { useCourierReturnPrompt } from "@/components/admin/courierReturn";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import { apiErrorMessage, apiErrorStatus } from "@/lib/apiError";
-import { PAYMENT_METHOD_FILTERS, isCashOnDelivery, paymentMethodLabel } from "@/lib/paymentMethods";
+import { isCashOnDelivery, paymentMethodLabel } from "@/lib/paymentMethods";
 
 type SortField = "orderTime" | "amount" | "status";
-type SortOrder = "asc" | "desc";
 
 const STATUS_OPTIONS = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "COMPLETED", "CANCELED", "RETURNED"] as const;
-const PAYMENT_OPTIONS = ["ALL", "PAID", "DUE"] as const;
-
-const METHOD_OPTIONS = PAYMENT_METHOD_FILTERS;
-
 // Money shown per order (bill, what the courier pays us, profit). One place for both layouts.
 function getOrderRowMoney(order: Order) {
   const orderItems = orderDisplayLines(order);
@@ -145,12 +128,7 @@ function getOrderRowMoney(order: Order) {
   const rcvColorClass = rcvColorByStatus[orderStatus] ?? "text-orange-500";
 
   const orderItemCosts = order.orderItemCosts || [];
-  // Profit rows are per item at the listed price; a whole-order coupon comes off here (the
-  // Finance report already subtracts order discounts in its own totals).
-  // (a cancelled or returned order has no profit left to take the coupon from)
-  const profitFromLines = orderItemCosts.reduce((sum, ic) => sum + Number(ic.profit || 0), 0);
-  const totalOrderProfit =
-    profitFromLines - (discountIsOutsideLines && !isCanceledOrReturned && orderItemCosts.length ? orderDiscount : 0);
+  const totalOrderProfit = profitOfOrder(order);
 
   return {
     orderItems, shipping, productBill, courierDeliveryCharge, isShippingIncludedInCod, isCod, codCharge,
@@ -158,106 +136,8 @@ function getOrderRowMoney(order: Order) {
   };
 }
 
-function useDebouncedValue<T>(value: T, delay = 350) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return debounced;
-}
-
-function ProductPicker({
-  value,
-  onPick,
-  searchValue,
-  onSearchChange,
-}: {
-  value: string;
-  onPick: (product: { id: string; name: string } | null) => void;
-  searchValue: string;
-  onSearchChange: (v: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [localSearch, setLocalSearch] = useState(searchValue);
-  const debouncedProductSearch = useDebouncedValue(localSearch, 300);
-
-  const { data, isLoading } = useGetAllProductsAdminQuery(
-    { page: 1, limit: 100, searchTerm: debouncedProductSearch },
-    { skip: !open }
-  );
-
-  const products = data?.data || [];
-  const selected = products.find((p) => p.id === value);
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          className={cn(
-            "w-full justify-between bg-white text-left font-normal truncate h-8 text-xs px-2 transition-colors",
-            value ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-          )}
-        >
-          <span className="truncate">{value ? (selected?.name ?? "Selected product") : "All Products"}</span>
-          <ChevronsUpDown className="ml-1 h-3 w-3 opacity-60 flex-shrink-0" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="p-0 w-[280px]" align="start">
-        <Command shouldFilter={false}>
-          <CommandInput
-            placeholder="Search products..."
-            value={localSearch}
-            onValueChange={(val) => {
-              setLocalSearch(val);
-              onSearchChange(val);
-            }}
-          />
-          <CommandEmpty>
-            {isLoading ? (
-              <span className="flex items-center gap-2 p-2 text-xs text-gray-500 justify-center">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FB923C]" /> Searching...
-              </span>
-            ) : (
-              <div className="p-2 text-center text-xs text-gray-500">No products found.</div>
-            )}
-          </CommandEmpty>
-          <CommandGroup className="max-h-56 overflow-y-auto text-xs">
-            <CommandItem
-              onSelect={() => {
-                onPick(null);
-                setOpen(false);
-              }}
-              className="cursor-pointer font-medium text-gray-700"
-            >
-              <Check className={cn("mr-2 h-3.5 w-3.5", !value ? "opacity-100" : "opacity-0")} />
-              All Products
-            </CommandItem>
-            {products.map((p) => (
-              <CommandItem
-                key={p.id}
-                onSelect={() => {
-                  onPick({ id: p.id, name: p.name });
-                  setOpen(false);
-                }}
-                className="cursor-pointer"
-              >
-                <Check className={cn("mr-2 h-3.5 w-3.5", value === p.id ? "opacity-100" : "opacity-0")} />
-                <span className="truncate">{p.name}</span>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 /** Website orders only (as before), or everything: website orders and manual sales together. */
 export type OrderScope = "WEBSITE" | "ALL";
-// the default date range, worked out once when the page opens
-const DEFAULT_RANGE = thisMonthRange();
 const isManual = (o: { orderSource?: string | null }) => String(o.orderSource || "WEBSITE").toUpperCase() !== "WEBSITE";
 const SOURCE_LABEL: Record<string, string> = { SHOWROOM: "Showroom", MANUAL: "Manual", WHOLESALE: "Wholesale" };
 
@@ -269,22 +149,13 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
   // Every filter is kept in the page address (refresh, bookmark or share a link: same view).
-  const [searchTerm, setSearchTerm] = useUrlParam<string>("q", "");
-  const debouncedSearch = useDebouncedValue(searchTerm, 350);
-
-  const [page, setPage] = useUrlParam<number>("page", 1);
-  const [limit, setLimit] = useUrlParam<number>("limit", 20);
-
-  const [status, setStatus] = useUrlParam<"ALL" | (typeof STATUS_OPTIONS)[number]>("status", "ALL");
-  const [payment, setPayment] = useUrlParam<(typeof PAYMENT_OPTIONS)[number]>("payment", "ALL");
-  const [method, setMethod] = useUrlParam<(typeof METHOD_OPTIONS)[number]["value"]>("method", "ALL");
-  const [activeTab, setActiveTab] = useUrlParam<"all" | "pending_online">("view", "all");
-
-  const [showFilters, setShowFilters] = useState(false);
-  const [datePreset, setDatePreset] = useUrlParam<string>("period", "THIS_MONTH");
-
-  const [dateFrom, setDateFrom] = useUrlParam<string>("from", DEFAULT_RANGE.from);
-  const [dateTo, setDateTo] = useUrlParam<string>("to", DEFAULT_RANGE.to);
+  const filters = useOrderFilters(scope);
+  const { values } = filters;
+  const listKey = JSON.stringify(filters.query);
+  // what was shown before stays on screen (dimmed) while a new filter loads; reopening a filter re-reads it
+  const { data, currentData, isLoading, isFetching, isError, refetch } = useGetAllOrdersQuery(filters.query, { refetchOnMountOrArgChange: true });
+  const isUpdating = isFetching && !currentData;
+  const [selectedOrderIds, setSelectedOrderIds] = useTickedRows(listKey, data?.data);
 
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -296,14 +167,6 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
 
   const [orderToDelete, setOrderToDelete] = useState<{ id: string; invoice: string } | null>(null);
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
-  const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
-
-  const [sortField, setSortField] = useUrlParam<SortField>("sort", "orderTime");
-  const [sortOrder, setSortOrder] = useUrlParam<SortOrder>("dir", "desc");
-
-  const [productId, setProductId] = useUrlParam<string>("product", "");
-  const [productQ, setProductQ] = useState<string>("");
-  const [selectedProductName, setSelectedProductName] = useUrlParam<string>("productName", "");
 
   const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -311,81 +174,6 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
   // ✅ Profit Editor Modal State
   const [profitEditorOrder, setProfitEditorOrder] = useState<Order | null>(null);
   const [isProfitEditorVisible, setIsProfitEditorVisible] = useState(false);
-
-  const handleDatePresetChange = useCallback((preset: string) => {
-    setDatePreset(preset);
-    const now = new Date();
-
-    const toLocalDateString = (d: Date) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-    if (preset === 'TODAY') {
-      const todayStr = toLocalDateString(now);
-      setDateFrom(todayStr);
-      setDateTo(todayStr);
-    } else if (preset === 'YESTERDAY') {
-      const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-      setDateFrom(toLocalDateString(yest));
-      setDateTo(toLocalDateString(yest));
-    } else if (preset === 'LAST_7_DAYS') {
-      const past = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
-      setDateFrom(toLocalDateString(past));
-      setDateTo(toLocalDateString(now));
-    } else if (preset === 'THIS_MONTH') {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-      setDateFrom(toLocalDateString(firstDay));
-      setDateTo(toLocalDateString(now));
-    } else if (preset === 'LAST_MONTH') {
-      const firstDayLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const lastDayLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-      setDateFrom(toLocalDateString(firstDayLastMonth));
-      setDateTo(toLocalDateString(lastDayLastMonth));
-    } else if (preset === 'LAST_3_MONTHS') {
-      const past = new Date(now.getFullYear(), now.getMonth() - 2, 1);
-      setDateFrom(toLocalDateString(past));
-      setDateTo(toLocalDateString(now));
-    } else if (preset === 'THIS_YEAR') {
-      const firstDay = new Date(now.getFullYear(), 0, 1);
-      setDateFrom(toLocalDateString(firstDay));
-      setDateTo(toLocalDateString(now));
-    } else {
-      setDateFrom('');
-      setDateTo('');
-    }
-
-    setPage(1);
-  }, [setDatePreset, setDateFrom, setDateTo, setPage]);
-
-  const queryArgs = useMemo(() => {
-    const args: OrderListQuery = {
-      searchTerm: debouncedSearch?.trim() || undefined,
-      page,
-      limit,
-      // a search looks through website orders AND manual sales (the Website tab used to hide the sheet orders)
-      ...(scope === "WEBSITE" && !debouncedSearch?.trim() ? { orderSource: "WEBSITE" } : {}),
-    };
-
-    if (activeTab === "pending_online") {
-      args.method = "online";
-      args.payment = "DUE";
-      args.status = "PENDING";
-    } else {
-      if (status !== "ALL") args.status = status;
-      if (payment !== "ALL") args.payment = payment;
-      if (method !== "ALL") args.method = method;
-    }
-
-    // searching looks through ALL dates (the default "this month" used to hide older orders)
-    if (!debouncedSearch?.trim()) {
-      if (dateFrom) args.dateFrom = dateFrom;
-      if (dateTo) args.dateTo = dateTo;
-    }
-    if (productId) args.productId = productId;
-
-    return args;
-  }, [debouncedSearch, page, limit, status, payment, method, activeTab, dateFrom, dateTo, productId, scope]);
-
-  const { data, isLoading, isFetching, refetch } = useGetAllOrdersQuery(queryArgs);
 
   // ✅ Enhanced Backfill Hook (Supports manual selection & filtered list sync)
   const [backfillCosts, { isLoading: isBackfilling }] = useBackfillHistoricalCostsMutation();
@@ -396,8 +184,8 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
 
       if (selectedOrderIds.length > 0) {
         payload.orderIds = selectedOrderIds;
-      } else if (sortedOrders.length > 0) {
-        payload.orderIds = sortedOrders.map((o) => o.id);
+      } else if (orders.length > 0) {
+        payload.orderIds = orders.map((o) => o.id);
       }
 
       const res = await backfillCosts(payload).unwrap();
@@ -406,10 +194,6 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
     } catch (e) {
       toast.error(apiErrorMessage(e, "Failed to sync profits"));
     }
-  };
-
-  const handleManualRefresh = () => {
-    refetch();
   };
 
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
@@ -442,69 +226,25 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
     }, 50);
   };
 
-  const allOrders: Order[] = useMemo(() => data?.data || [], [data]);
+  // the rows arrive filtered, sorted and cut into pages by the backend
+  const orders: Order[] = useMemo(() => data?.data || [], [data]);
   const meta = data?.meta;
-
-  const sortedOrders = useMemo(() => {
-    const sorted = [...allOrders];
-    sorted.sort((a, b) => {
-      const key = (o: Order): number | string =>
-        sortField === "orderTime" ? (o.orderTime ? new Date(o.orderTime).getTime() : 0)
-          : sortField === "amount" ? Number(o.amount || 0)
-            : String(o.status || "");
-      const valA = key(a);
-      const valB = key(b);
-
-      if (valA < valB) return sortOrder === "asc" ? -1 : 1;
-      if (valA > valB) return sortOrder === "asc" ? 1 : -1;
-      return 0;
-    });
-    return sorted;
-  }, [allOrders, sortField, sortOrder]);
-
-  const summaryMetrics = useMemo(() => {
-    const fallback: OrderListSummary = {
-      totalCount: meta?.total || 0,
-      totalValidCount: 0,
-      totalCodAmount: 0,
-      totalBillAmount: 0,
-      totalRcvAmount: 0,
-      paidCount: 0,
-      dueCount: 0,
-    };
-    return data?.summary || fallback;
-  }, [data, meta]);
-
-  // ✅ Net Profit Sum for Filtered Orders
-  const filteredNetProfit = useMemo(() => {
-    if (!isSuperAdmin) return 0;
-    return sortedOrders.reduce((sum, order) => {
-      const orderItemCosts = order.orderItemCosts || [];
-      const orderProfit = orderItemCosts.reduce((itemSum, ic) => itemSum + Number(ic.profit || 0), 0);
-      return sum + orderProfit;
-    }, 0);
-  }, [sortedOrders, isSuperAdmin]);
 
   // Ticked rows: the cards show their totals instead of the whole list's.
   const tickedRows = useMemo(() => {
     const ids = new Set(selectedOrderIds);
-    return sortedOrders.filter((r) => ids.has(r.id));
-  }, [selectedOrderIds, sortedOrders]);
+    return orders.filter((r) => ids.has(r.id));
+  }, [selectedOrderIds, orders]);
   const ticking = tickedRows.length > 0;
-  const shownSummary = useMemo(() => (ticking ? summaryOfRows(tickedRows) : summaryMetrics), [ticking, tickedRows, summaryMetrics]);
-  const shownProfit = ticking ? profitOfRows(tickedRows) : filteredNetProfit;
+  const shownSummary = ticking ? summaryOfRows(tickedRows) : data?.summary ?? EMPTY_SUMMARY;
+  const shownProfit = ticking ? profitOfRows(tickedRows) : data?.summary?.totalProfit ?? 0;
 
-  const toggleSort = (field: SortField) => {
-    if (field === sortField) setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-    else {
-      setSortField(field);
-      setSortOrder("desc");
-    }
-  };
+  const toggleSort = (field: SortField) =>
+    filters.set(field === values.sort ? { dir: values.dir === "asc" ? "desc" : "asc" } : { sort: field, dir: "desc" });
 
   const renderSortIcon = (field: SortField) => {
-    if (sortField !== field) return <ArrowUpDown className="w-3.5 h-3.5 ml-1 inline text-gray-400" />;
-    return sortOrder === "asc" ? <ArrowUp className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" /> : <ArrowDown className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" />;
+    if (values.sort !== field) return <ArrowUpDown className="w-3.5 h-3.5 ml-1 inline text-gray-400" />;
+    return values.dir === "asc" ? <ArrowUp className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" /> : <ArrowDown className="w-3.5 h-3.5 ml-1 inline text-[#FB923C]" />;
   };
 
   const askReturnCharge = useCourierReturnPrompt();
@@ -595,10 +335,10 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
   };
 
   const handleSelectAll = () => {
-    if (selectedOrderIds.length === sortedOrders.length) {
+    if (selectedOrderIds.length === orders.length) {
       setSelectedOrderIds([]);
     } else {
-      setSelectedOrderIds(sortedOrders.map((o) => o.id));
+      setSelectedOrderIds(orders.map((o) => o.id));
     }
   };
 
@@ -628,67 +368,6 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                 : "bg-orange-500 hover:bg-orange-600 text-white shadow-sm font-bold";
   };
 
-  const activeChips = useMemo(() => {
-    const chips: { key: string; label: string; onRemove: () => void }[] = [];
-    if (activeTab === "pending_online") {
-      chips.push({
-        key: "tab",
-        label: "View: Pending Online Checkouts",
-        onRemove: () => setActiveTab("all"),
-      });
-    }
-    if (debouncedSearch?.trim()) {
-      chips.push({
-        key: "search",
-        label: `Search: ${debouncedSearch.trim()}`,
-        onRemove: () => { setSearchTerm(""); setPage(1); },
-      });
-    }
-    if (status !== "ALL") {
-      chips.push({
-        key: "status",
-        label: `Status: ${status}`,
-        onRemove: () => { setStatus("ALL"); setPage(1); },
-      });
-    }
-    if (payment !== "ALL") {
-      chips.push({
-        key: "payment",
-        label: `Payment: ${payment}`,
-        onRemove: () => { setPayment("ALL"); setPage(1); },
-      });
-    }
-    if (method !== "ALL") {
-      const lbl = METHOD_OPTIONS.find((x) => x.value === method)?.label || method;
-      chips.push({
-        key: "method",
-        label: `Method: ${lbl}`,
-        onRemove: () => { setMethod("ALL"); setPage(1); },
-      });
-    }
-    if (datePreset !== "ALL") {
-      chips.push({
-        key: "datePreset",
-        label: `Range: ${datePreset.replace(/_/g, " ")}`,
-        onRemove: () => { handleDatePresetChange("ALL"); },
-      });
-    } else if (dateFrom || dateTo) {
-      chips.push({
-        key: "date",
-        label: `Date: ${dateFrom || "…"} → ${dateTo || "…"}`,
-        onRemove: () => { setDateFrom(""); setDateTo(""); setPage(1); },
-      });
-    }
-    if (productId) {
-      chips.push({
-        key: "product",
-        label: `Product: ${selectedProductName || "Selected"}`,
-        onRemove: () => { setProductId(""); setProductQ(""); setPage(1); },
-      });
-    }
-    return chips;
-  }, [debouncedSearch, status, payment, method, activeTab, datePreset, dateFrom, dateTo, productId, selectedProductName, handleDatePresetChange, setActiveTab, setDateFrom, setDateTo, setMethod, setPage, setPayment, setProductId, setSearchTerm, setStatus]);
-
   function generateSlug(str: string) {
     return str
       .toLowerCase()
@@ -697,20 +376,6 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
       .replace(/[\s_-]+/g, "-")
       .replace(/^-+|-+$/g, "");
   }
-
-  const clearAll = () => {
-    setSearchTerm("");
-    setStatus("ALL");
-    setPayment("ALL");
-    setMethod("ALL");
-    setActiveTab("all");
-    setDatePreset("ALL");
-    setDateFrom("");
-    setDateTo("");
-    setProductId("");
-    setProductQ("");
-    setPage(1);
-  };
 
   const openDetails = (order: { id: string; orderSource?: string | null }) => {
     if (isManual(order)) setSaleDetailsId(order.id);
@@ -728,383 +393,60 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gray-50/40 px-2 py-2 sm:px-3 sm:py-3 space-y-2">
-      {/* Top Header & Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-gray-200 shadow-xs">
-        <div className="flex items-center justify-between sm:justify-start gap-3">
-          <div>
-            <h1 className="text-sm sm:text-base font-bold tracking-tight text-gray-900 leading-tight">Order Management</h1>
-            <p className="text-[11px] text-gray-500">{scope === "ALL" ? "Website orders and manual sales together" : "Website orders overview"}</p>
-          </div>
-          <div className="flex items-center gap-1 border-l pl-2 sm:pl-3 border-gray-200">
-            <button
-              onClick={() => { setActiveTab("all"); setPage(1); }}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${activeTab === "all"
-                ? "bg-orange-50 text-[#FB923C] border border-orange-200 shadow-2xs"
-                : "text-gray-600 hover:bg-gray-100"
-                }`}
-            >
-              All Active
-            </button>
-            <button
-              onClick={() => { setActiveTab("pending_online"); setPage(1); }}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all flex items-center gap-1 ${activeTab === "pending_online"
-                ? "bg-orange-50 text-[#FB923C] border border-orange-200 shadow-2xs"
-                : "text-gray-600 hover:bg-gray-100"
-                }`}
-            >
-              <AlertCircle className="w-3.5 h-3.5 text-amber-500" /> Pending Online
-            </button>
-          </div>
-        </div>
+    <div className="w-full min-h-screen bg-gray-50/40 px-2 py-2 sm:px-3 space-y-2">
+      <OrderFilterBar state={filters} counts={data?.counts} />
 
-        <div className="flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-
-          <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto sm:ml-0">
-
-            {/* 🔒 SUPER ADMIN ONLY: Sync Old Profits Button */}
+      <OrderResultBar
+        state={filters}
+        noun="order"
+        total={meta?.total}
+        isUpdating={isUpdating}
+        isFetching={isFetching}
+        onRefresh={refetch}
+        menu={
+          <>
+            <DropdownMenuItem className="py-2 text-xs" onClick={handlePrint}>Print this page</DropdownMenuItem>
             {isSuperAdmin && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleBackfill}
-                disabled={isBackfilling}
-                className="bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 h-7 text-xs px-2.5 flex items-center gap-1 shadow-xs"
-                title="Calculate missing profits for old orders"
-              >
-                {isBackfilling ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <TrendingUp className="w-3.5 h-3.5" />
-                )}
-                <span className="hidden xs:inline">
-                  {selectedOrderIds.length > 0 ? `Sync Selected (${selectedOrderIds.length})` : "Sync Old Profits"}
-                </span>
-              </Button>
+              <DropdownMenuItem className="py-2 text-xs" onClick={handleBackfill} disabled={isBackfilling}>
+                Sync old profits {selectedOrderIds.length > 0 ? `(${selectedOrderIds.length} ticked)` : "(this page)"}
+              </DropdownMenuItem>
             )}
+          </>
+        }
+      />
 
-            {isSuperAdmin && selectedOrderIds.length > 0 && (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => setIsBulkDeleteModalOpen(true)}
-                className="bg-rose-600 hover:bg-rose-700 text-white h-7 text-xs px-2.5 flex items-center gap-1 shadow-xs"
-              >
-                <Trash2 className="w-3.5 h-3.5" /> Delete ({selectedOrderIds.length})
-              </Button>
-            )}
-
-            <Button
-              variant={showFilters ? "default" : "outline"}
-              size="sm"
-              onClick={() => setShowFilters(!showFilters)}
-              className={cn(
-                "h-7 text-xs px-2.5 flex items-center gap-1 transition-colors",
-                showFilters ? "bg-[#1b382b] hover:bg-[#254b3a] text-white" : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-              )}
-            >
-              <Filter className="w-3.5 h-3.5" />
-              <span>{showFilters ? "Hide Filters" : "Show Filters"}</span>
-              {activeChips.length > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.2 bg-orange-500 text-white rounded-full text-[9px] font-bold">
-                  {activeChips.length}
-                </span>
-              )}
+      <OrderTotals
+        summary={shownSummary}
+        profit={isSuperAdmin ? shownProfit : undefined}
+        ticked={tickedRows.length}
+        dim={isUpdating}
+        onUntick={() => setSelectedOrderIds([])}
+        actions={
+          isSuperAdmin && (
+            <Button variant="destructive" size="sm" onClick={() => setIsBulkDeleteModalOpen(true)} className="h-8 bg-rose-600 px-2.5 text-xs text-white hover:bg-rose-700">
+              <Trash2 className="h-3.5 w-3.5" /> Delete ({selectedOrderIds.length})
             </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleManualRefresh}
-              disabled={isFetching}
-              className="bg-white border-gray-300 text-gray-700 hover:bg-gray-50 h-7 text-xs px-2.5 flex items-center gap-1"
-              title="Refresh Data"
-            >
-              <RefreshCw className={cn("w-3.5 h-3.5 text-gray-600", isFetching && "animate-spin text-[#FB923C]")} />
-              <span className="hidden xs:inline">Refresh</span>
-            </Button>
-
-            <Button variant="outline" size="sm" className="bg-white shadow-xs border-gray-300 h-7 text-xs px-2.5" onClick={handlePrint}>
-              <Printer className="w-3.5 h-3.5 mr-1 text-gray-600" /> Print
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* COMPACT FILTER PANEL */}
-      {showFilters && (
-        <div className="bg-white border border-gray-200 rounded-xl p-2.5 shadow-xs space-y-2 transition-all">
-          <div className="flex items-center justify-between border-b border-gray-100 pb-1">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-gray-700">Filter Controls</span>
-              {activeChips.length > 0 && (
-                <span className="text-[10px] bg-orange-100 text-orange-800 rounded-full px-2 py-0.2 font-semibold">
-                  {activeChips.length} Active
-                </span>
-              )}
-            </div>
-            {activeChips.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={clearAll} className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 text-xs h-6 px-2">
-                Reset All
-              </Button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2 items-end">
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Search</label>
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-                <Input
-                  placeholder="Phone, name, invoice... (all dates)"
-                  value={searchTerm}
-                  onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-                  className={cn(
-                    "pl-7 h-8 text-xs bg-white shadow-xs transition-colors",
-                    searchTerm.trim() ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-                  )}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Date Range</label>
-              <Select value={datePreset} onValueChange={(v) => handleDatePresetChange(v)}>
-                <SelectTrigger className={cn(
-                  "bg-white h-8 text-xs transition-colors py-0",
-                  datePreset !== "ALL" ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-                )}>
-                  <SelectValue placeholder="All Time" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Time / Max</SelectItem>
-                  <SelectItem value="TODAY">Today</SelectItem>
-                  <SelectItem value="YESTERDAY">Yesterday</SelectItem>
-                  <SelectItem value="LAST_7_DAYS">Last 7 Days</SelectItem>
-                  <SelectItem value="THIS_MONTH">This Month</SelectItem>
-                  <SelectItem value="LAST_MONTH">Last Month</SelectItem>
-                  <SelectItem value="LAST_3_MONTHS">Last 3 Months</SelectItem>
-                  <SelectItem value="THIS_YEAR">This Year</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Status</label>
-              <Select value={status} onValueChange={(v) => { setStatus(isOrderStatus(v) ? v : "ALL"); setPage(1); }}>
-                <SelectTrigger className={cn(
-                  "bg-white h-8 text-xs transition-colors py-0",
-                  status !== "ALL" ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-                )}>
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Status</SelectItem>
-                  {STATUS_OPTIONS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold text-white ${statusBadgeClass(s)}`}>
-                        {s}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Payment</label>
-              <Select value={payment} onValueChange={(v) => { setPayment(PAYMENT_OPTIONS.find((p) => p === v) ?? "ALL"); setPage(1); }}>
-                <SelectTrigger className={cn(
-                  "bg-white h-8 text-xs transition-colors py-0",
-                  payment !== "ALL" ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-                )}>
-                  <SelectValue placeholder="All Payment" />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_OPTIONS.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {p === "PAID" ? <span className="text-emerald-700 font-bold">PAID</span> : p === "DUE" ? <span className="text-rose-600 font-bold">DUE</span> : p}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Method</label>
-              <Select value={method} onValueChange={(v) => { setMethod(METHOD_OPTIONS.find((o) => o.value === v)?.value ?? "ALL"); setPage(1); }}>
-                <SelectTrigger className={cn(
-                  "bg-white h-8 text-xs transition-colors py-0",
-                  method !== "ALL" ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-                )}>
-                  <SelectValue placeholder="All Methods" />
-                </SelectTrigger>
-                <SelectContent>
-                  {METHOD_OPTIONS.map((m) => (<SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Product</label>
-              <div className="h-8">
-                <ProductPicker
-                  value={productId}
-                  searchValue={productQ}
-                  onSearchChange={(v) => setProductQ(v)}
-                  onPick={(p) => {
-                    setProductId(p?.id ?? "");
-                    setSelectedProductName(p?.name ?? "");
-                    setPage(1);
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1">
-              <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">From</label>
-                <Input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e) => { setDateFrom(e.target.value); setDatePreset("CUSTOM"); setPage(1); }}
-                  className={cn(
-                    "bg-white h-8 text-[11px] px-1 transition-colors",
-                    dateFrom ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-                  )}
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">To</label>
-                <Input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e) => { setDateTo(e.target.value); setDatePreset("CUSTOM"); setPage(1); }}
-                  className={cn(
-                    "bg-white h-8 text-[11px] px-1 transition-colors",
-                    dateTo ? "border-[#FB923C] text-[#FB923C] font-semibold bg-orange-50/30" : "border-gray-300 text-gray-700"
-                  )}
-                />
-              </div>
-            </div>
-          </div>
-
-          {activeChips.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-gray-100">
-              {activeChips.map((c) => (
-                <span
-                  key={c.key}
-                  className="inline-flex items-center gap-1 text-[11px] bg-orange-50 text-orange-800 border border-orange-200 rounded-full px-2.5 py-0.5 font-medium shadow-2xs"
-                >
-                  {c.label}
-                  <button type="button" onClick={c.onRemove} className="hover:text-orange-900">
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {ticking && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs">
-          <span className="font-semibold text-orange-800">Totals for {tickedRows.length} ticked {tickedRows.length === 1 ? 'order' : 'orders'}</span>
-          <button type="button" onClick={() => setSelectedOrderIds([])} className="font-semibold text-orange-700 underline underline-offset-2">Clear</button>
-        </div>
-      )}
-
-      {/* METRICS BAR */}
-      <div className={cn(
-        "grid grid-cols-2 sm:grid-cols-3 gap-2",
-        isSuperAdmin ? "lg:grid-cols-7" : "lg:grid-cols-6"
-      )}>
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">{ticking ? 'Ticked Orders' : 'Filtered Orders'}</p>
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900">{shownSummary.totalValidCount} / {shownSummary.totalCount}</h3>
-          </div>
-          <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
-            <TrendingUp className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total COD</p>
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900">৳{shownSummary.totalCodAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
-          </div>
-          <div className="p-1.5 bg-amber-50 text-amber-600 rounded-lg">
-            <Truck className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total Bill</p>
-            <h3 className="text-xs sm:text-sm font-bold text-blue-600">৳{shownSummary.totalBillAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
-          </div>
-          <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
-            <FileText className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Total RCV</p>
-            <h3 className="text-xs sm:text-sm font-bold text-green-700">৳{shownSummary.totalRcvAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })}</h3>
-          </div>
-          <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
-            <DollarSign className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Paid Orders</p>
-            <h3 className="text-xs sm:text-sm font-bold text-emerald-600">{shownSummary.paidCount}</h3>
-          </div>
-          <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        <div className="bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Due / Unpaid</p>
-            <h3 className="text-xs sm:text-sm font-bold text-rose-600">{shownSummary.dueCount}</h3>
-          </div>
-          <div className="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
-            <Clock className="w-3.5 h-3.5" />
-          </div>
-        </div>
-
-        {/* 🔒 Super Admin Net Profit Card (7th column) */}
-        {isSuperAdmin && (
-          <div className="bg-white p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/20 shadow-2xs flex items-center justify-between col-span-2 sm:col-span-1">
-            <div>
-              <p className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider">Net Profit</p>
-              <h3 className={cn("text-xs sm:text-sm font-black", shownProfit >= 0 ? "text-emerald-700" : "text-rose-600")}>
-                ৳{shownProfit.toLocaleString('en-US', { maximumFractionDigits: 2 })}
-              </h3>
-            </div>
-            <div className="p-1.5 bg-emerald-100 text-emerald-700 rounded-lg">
-              <TrendingUp className="w-3.5 h-3.5" />
-            </div>
-          </div>
-        )}
-      </div>
+          )
+        }
+      />
 
       {/* TABLE CONTAINER */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+        {isError ? (
+          <div className="px-4 py-10 text-center">
+            <p className="text-sm font-semibold text-gray-900">The orders could not be loaded</p>
+            <button type="button" onClick={() => refetch()} className="mt-2 h-9 rounded-md border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50">Try again</button>
+          </div>
+        ) : !isLoading && orders.length === 0 ? (
+          <NoOrders state={filters} noun="order" />
+        ) : (
+        <>
         {/* PHONE: cards */}
         <MobileCardList
-          className="bg-gray-50/60 p-2"
+          className={cn("bg-gray-50/60 p-2 transition-opacity duration-200", isUpdating && "pointer-events-none opacity-50")}
           isLoading={isLoading}
-          isEmpty={!isLoading && sortedOrders.length === 0}
-          emptyText="No orders found. Try changing the filters."
         >
-          {sortedOrders.map((order) => {
+          {orders.map((order) => {
             const m = getOrderRowMoney(order);
             const isSelected = selectedOrderIds.includes(order.id);
             const phone = order.shipping?.phone || order.customer?.phone;
@@ -1241,13 +583,13 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
         </MobileCardList>
 
         {/* DESKTOP: table */}
-        <div className="hidden md:block overflow-x-auto w-full">
+        <div className={cn("hidden md:block overflow-x-auto w-full transition-opacity duration-200", isUpdating && "pointer-events-none opacity-50")}>
           <Table>
             <TableHeader className="bg-gray-50/75 border-b border-gray-200 text-gray-700">
               <TableRow>
                 <TableHead className="w-9 text-center py-2.5">
                   <button onClick={handleSelectAll} className="inline-flex items-center text-gray-500 hover:text-gray-900">
-                    {selectedOrderIds.length > 0 && selectedOrderIds.length === sortedOrders.length ? (
+                    {selectedOrderIds.length > 0 && selectedOrderIds.length === orders.length ? (
                       <CheckSquare className="w-4 h-4 text-[#FB923C]" />
                     ) : (
                       <Square className="w-4 h-4" />
@@ -1290,15 +632,8 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                     </TableCell>
                   </TableRow>
                 ))
-              ) : sortedOrders.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={isSuperAdmin ? 12 : 11} className="text-center py-10 text-gray-500">
-                    <p className="font-semibold text-sm">No orders found.</p>
-                    <p className="text-xs text-gray-400 mt-0.5">Try adjusting your search criteria or filters.</p>
-                  </TableCell>
-                </TableRow>
               ) : (
-                sortedOrders.map((order) => {
+                orders.map((order) => {
                   const isSelected = selectedOrderIds.includes(order.id);
                   const isThisRowLoading = loadingInvoiceId === order.id;
                   const {
@@ -1654,9 +989,11 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
             </TableBody>
           </Table>
         </div>
+        </>
+        )}
 
         {/* PAGINATION FOOTER */}
-        {meta && (
+        {meta && meta.total > 0 && (
           <div className="flex flex-col sm:flex-row justify-between items-center gap-2 px-3 py-2.5 bg-gray-50/50 border-t border-gray-200">
             <div className="flex items-center gap-2">
               <p className="text-xs text-gray-600 font-semibold">
@@ -1665,15 +1002,9 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
 
               <div className="flex items-center gap-1">
                 <span className="text-xs text-gray-600 font-semibold">Rows:</span>
-                <Select
-                  value={limit.toString()}
-                  onValueChange={(val) => {
-                    setLimit(Number(val));
-                    setPage(1);
-                  }}
-                >
+                <Select value={values.limit.toString()} onValueChange={(val) => filters.set({ limit: Number(val) })}>
                   <SelectTrigger className="h-9 sm:h-7 w-[76px] bg-white text-xs font-semibold">
-                    <SelectValue placeholder={limit.toString()} />
+                    <SelectValue placeholder={values.limit.toString()} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="20">20</SelectItem>
@@ -1689,18 +1020,18 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
               <Button
                 variant="outline"
                 size="sm"
-                disabled={page === 1}
-                onClick={() => setPage((prev) => prev - 1)}
-                className="bg-white border-gray-300 text-gray-700 h-7 text-xs px-3 font-semibold"
+                disabled={meta.page <= 1}
+                onClick={() => filters.update({ page: meta.page - 1 })}
+                className="bg-white border-gray-300 text-gray-700 h-9 md:h-7 text-xs px-3 font-semibold"
               >
                 Previous
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                disabled={page >= (meta.totalPage || 1)}
-                onClick={() => setPage((prev) => prev + 1)}
-                className="bg-white border-gray-300 text-gray-700 h-7 text-xs px-3 font-semibold"
+                disabled={meta.page >= (meta.totalPage || 1)}
+                onClick={() => filters.update({ page: meta.page + 1 })}
+                className="bg-white border-gray-300 text-gray-700 h-9 md:h-7 text-xs px-3 font-semibold"
               >
                 Next
               </Button>

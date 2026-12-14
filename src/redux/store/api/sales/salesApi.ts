@@ -48,7 +48,7 @@ const salesApi = baseApi.injectEndpoints({
         method: 'PATCH',
         body,
       }),
-      invalidatesTags: ['Sales'],
+      invalidatesTags: ['Sales', 'Order'],
     }),
 
     deleteSale: builder.mutation<ApiEnvelope<Order | null>, string>({
@@ -56,7 +56,7 @@ const salesApi = baseApi.injectEndpoints({
         url: `/sales/delete-sale/${id}`,
         method: 'DELETE',
       }),
-      invalidatesTags: ['Sales'],
+      invalidatesTags: ['Sales', 'Order'],
     }),
 
     addSale: builder.mutation<ApiEnvelope<Order | null>, CreateSalePayload>({
@@ -65,7 +65,7 @@ const salesApi = baseApi.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Sales"],
+      invalidatesTags: ['Sales', 'Order'],
     }),
 
     getSaleById: builder.query<ApiEnvelope<Order | null>, string>({
