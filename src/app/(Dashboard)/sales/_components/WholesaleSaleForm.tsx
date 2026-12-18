@@ -4,6 +4,7 @@
  * Bulk Sales — fast, compact, responsive bulk order and wholesale entry.
  */
 
+import CustomerLookupCard from '@/components/admin/customers/CustomerLookupCard';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -256,6 +257,8 @@ const BulkSalesPage = () => {
 
   // Customer
   const [phone, setPhone] = useState('');
+  // owner's rule 2026-12-19: every sale has the customer's number, or says they would not give one
+  const [phoneRefused, setPhoneRefused] = useState(false);
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [email, setEmail] = useState('');
@@ -367,11 +370,11 @@ const BulkSalesPage = () => {
       else if (variants?.length && !line.variantId) e.items[line.key] = 'Select a variant';
       else if (!(parseFloat(line.unitPrice) >= 0)) e.items[line.key] = 'Enter a valid price';
     });
-    if (platform !== 'SHOWROOM' && !phone.trim()) e.phone = 'Phone is required for wholesale/remote orders';
+    if (!phone.trim() && !(platform === 'SHOWROOM' && phoneRefused)) e.phone = platform === 'SHOWROOM' ? "Enter the customer's number, or tick 'Would not give a number'" : 'Phone is required for wholesale/remote orders';
     else if (phone.trim() && !/^\+?[\d\s-]{7,16}$/.test(phone.trim())) e.phone = 'Invalid phone number';
     if (isPaid && !method) e.method = 'Select a payment method';
     return e;
-  }, [active, variantsMap, platform, phone, isPaid, method]);
+  }, [active, variantsMap, platform, phone, phoneRefused, isPaid, method]);
 
   const handlePhoneBlur = async () => {
     const p = phone.replace(/[\s-]/g, '');
@@ -450,6 +453,7 @@ const BulkSalesPage = () => {
         saleTime: when,
         discount: extra,
         deliveryCharge: delivery,
+        phoneRefused: !phone.trim() && phoneRefused ? true : undefined,
         customerInfo: {
           name: customerName,
           phone: phone.trim(),
@@ -779,6 +783,13 @@ const BulkSalesPage = () => {
                   />
                 </Field>
               </div>
+              {platform === 'SHOWROOM' && !phone.trim() && (
+                  <label className="mt-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+                      <input type="checkbox" checked={phoneRefused} onChange={(e) => setPhoneRefused(e.target.checked)} className="h-3.5 w-3.5" />
+                      Would not give a number
+                  </label>
+              )}
+              <CustomerLookupCard phone={phone} className="mt-1.5" />
               <Field label="Notes" className="mt-2">
                 <Textarea
                   value={notes}

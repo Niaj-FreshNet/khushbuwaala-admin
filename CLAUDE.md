@@ -113,3 +113,10 @@ USER, SALESMAN, ADMIN, SUPER_ADMIN, INVESTOR.
 - A search looks through every date (and on the Website tab through manual sales too) until the user picks "Only <dates>" or chooses dates.
 - Filtering, sorting, counts and totals are done by the backend over the whole result. Never add up or sort the page's rows in the browser; only ticked rows are added up here (`orderSummary.ts`). Profit of a row is `profitOfOrder` (Super Admin).
 - Ticks belong to the rows on screen: a changed filter or page unticks them, so a bulk delete cannot reach an unseen order.
+
+## Customers (Phase 1 of the customer journey plan, 2026-12-19)
+- `/customer-list`: one record per person by mobile number (website, showroom and manual sales together), built by the backend. Tabs `?tab=customers|follow-ups`. Customers tab (`_components/CustomersTab.tsx`): search, sort, filters, stage chips (counted by the backend with the other filters on), whole-result totals, table / phone cards, CSV export (`all=1`). Follow-ups tab (`FollowUpsTab.tsx`): due / coming up / done, Done asks what happened.
+- `/customer-list/[id]` (record id, linked account id, `#ref` or phone): totals, orders, history, follow-ups, staff notes, what they buy, birthday (age group), tags, VIP mark, offers on/off, New sale (`/sales/add-sales?phone=`), merge (Super Admin).
+- Stage colours and the owner's stage rules in words: `components/admin/customers/stage.ts`. `CustomerBadge` (stage and order count) sits under the name on order and sale lists. `CustomerLookupCard` shows who a typed number is on both sale forms.
+- Sale forms: a phone is needed for showroom sales too, or the tick "Would not give a number" (sends `phoneRefused: true`; counted on the backend).
+- API `src/redux/store/api/customers/customersApi.ts` (tags `Customer`, `CustomerFollowUp`), types `src/types/customer.types.ts`. Plan: `D:\Projects\khushbuwaala\KHUSHBUWAALA_CUSTOMER_JOURNEY_PLAN.md`.

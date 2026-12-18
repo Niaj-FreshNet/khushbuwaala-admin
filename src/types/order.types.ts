@@ -1,4 +1,5 @@
 import type { ExchangeItem, ExchangedOut } from '@/lib/exchange';
+import type { CustomerBadge } from './customer.types';
 // Orders as the backend sends them (Prisma `Order` + the relations the admin endpoints include).
 // Dates arrive as ISO strings. Keep in step with khushbuwaala-backend/prisma/schema.prisma.
 
@@ -213,6 +214,8 @@ export type Order = {
   orderItemCosts?: OrderItemCostRow[];
   /** This row's part of the list summary, worked out by the backend's finance rule. */
   summaryShare?: OrderSummaryShare;
+  /** The customer record of the number on this order (list rows only): stage and order count */
+  customerProfile?: CustomerBadge | null;
   /** Exchange (lib/exchange.ts): on a new sale, items brought back and their credit; on an old order, where they went. */
   exchange?: { items?: ExchangeItem[] } | null;
   exchangeCredit?: number | null;

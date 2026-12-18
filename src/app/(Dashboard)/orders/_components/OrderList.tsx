@@ -1,6 +1,7 @@
 // File: components/OrderList.tsx
 "use client";
 
+import CustomerBadge from '@/components/admin/customers/CustomerBadge';
 import { exchangeCreditOf } from "@/lib/exchange";
 import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
@@ -473,6 +474,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                 title={
                   <span>
                     #{order.invoice} · {order.shipping?.name || order.customer?.name || order.name || "Guest"}
+                    <CustomerBadge badge={order.customerProfile} className="ml-1.5" />
                     {isManual(order) ? (
                       <span className="ml-1.5 rounded bg-violet-100 px-1 py-0.5 align-middle text-[10px] font-bold uppercase text-violet-800">
                         {SOURCE_LABEL[String(order.orderSource)] || "Manual"}
@@ -711,6 +713,7 @@ export const OrderList = ({ scope = "WEBSITE" }: { scope?: OrderScope }) => {
                         <div className="font-bold text-[13px] truncate text-gray-900" title={order.shipping?.name || order.customer?.name || "Guest"}>
                           {order.shipping?.name || order.customer?.name || "Guest"}
                         </div>
+                        <CustomerBadge badge={order.customerProfile} className="mt-0.5" />
 
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-xs text-gray-700 font-semibold truncate">

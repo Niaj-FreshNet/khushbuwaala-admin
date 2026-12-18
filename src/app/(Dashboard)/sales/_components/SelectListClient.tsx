@@ -1,5 +1,6 @@
 'use client';
 
+import CustomerBadge from '@/components/admin/customers/CustomerBadge';
 import PreOrderBadge from "@/components/admin/PreOrderBadge";
 import ExchangeBadge from "@/components/admin/ExchangeBadge";
 import { hasExchange } from "@/lib/exchange";
@@ -378,7 +379,7 @@ const SaleListClient = () => {
                     {isSelected ? <CheckSquare className="h-5 w-5 text-[#FB923C]" /> : <Square className="h-5 w-5" />}
                   </button>
                 }
-                title={<span>#{sale.invoice} · {sale.name || 'Walk-in'}</span>}
+                title={<span>#{sale.invoice} · {sale.name || 'Walk-in'} <CustomerBadge badge={sale.customerProfile} className="ml-1" /></span>}
                 subtitle={`${when ? `${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}, ${when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })}` : 'No date'}${sale.shipping?.district ? ` · ${sale.shipping.district}` : ''} · ${source}`}
                 badge={
                   <Badge className={`${statusBadgeClass(sale.status)} text-[10px] px-2 py-0.5`}>{sale.status}</Badge>
@@ -639,6 +640,7 @@ const SaleListClient = () => {
                         <div className="font-bold text-[13px] truncate text-gray-900" title={sale.name ?? undefined}>
                           {sale.name || 'Walk-in Customer'}
                         </div>
+                        <CustomerBadge badge={sale.customerProfile} className="mt-0.5" />
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-xs text-gray-700 font-semibold truncate">
                             {sale.phone || 'No phone'}

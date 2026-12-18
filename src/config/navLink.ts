@@ -29,6 +29,7 @@ import {
   Receipt,
   Home,
   FileText,
+  CalendarCheck,
 } from "lucide-react";
 
 import { MdReviews } from "react-icons/md";
@@ -106,6 +107,7 @@ export const navLinks: NavLink[] = [
     roles: ["ADMIN", "SUPER_ADMIN"],
     subItems: [
       { name: "All Customers", href: "/customer-list", icon: Users2, roles: ["ADMIN", "SUPER_ADMIN"]},
+      { name: "Follow-ups", href: "/customer-list?tab=follow-ups", icon: CalendarCheck, roles: ["ADMIN", "SUPER_ADMIN"]},
       { name: "Messages", href: "/messages", icon: MessageSquareText, roles: ["ADMIN", "SUPER_ADMIN"]},
       // Khushbuwaala at Home: visit requests to call, confirm and assign
       { name: "Home Visits", href: "/scent-guide?tab=visits", icon: Home, roles: ["ADMIN", "SUPER_ADMIN"]},

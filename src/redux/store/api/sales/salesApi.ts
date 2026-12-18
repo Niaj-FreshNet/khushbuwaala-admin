@@ -26,6 +26,8 @@ export type CreateSalePayload = {
   additionalNotes?: string;
   /** Items the customer brings back from earlier orders; the backend works out the credit and the total */
   exchange?: { orderId: string; lineId: string; quantity: number }[];
+  /** The customer would not give a mobile number (the backend asks for a number or this) */
+  phoneRefused?: boolean;
 };
 
 /** PATCH /sales/update-sale/:id: any subset of the sale's fields */

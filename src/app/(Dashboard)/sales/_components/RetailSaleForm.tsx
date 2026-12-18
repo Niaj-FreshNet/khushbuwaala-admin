@@ -4,6 +4,7 @@
  * Add Sale — fast, compact, responsive point-of-sale entry.
  */
 
+import CustomerLookupCard from '@/components/admin/customers/CustomerLookupCard';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { BD_DISTRICTS, detectDistrict } from '@/lib/bdDistrict';
@@ -259,6 +260,12 @@ const AddSalesPage = () => {
 
     // Customer
     const [phone, setPhone] = useState('');
+    // owner's rule 2026-12-19: every sale has the customer's number, or says they would not give one
+    const [phoneRefused, setPhoneRefused] = useState(false);
+    useEffect(() => {
+        const p = new URLSearchParams(window.location.search).get('phone');
+        if (p) setPhone(p);
+    }, []);
     const [name, setName] = useState('');
     const [address, setAddress] = useState('');
     // District: read from the address as staff type; a pick from the list overrides it.
@@ -397,11 +404,11 @@ const AddSalesPage = () => {
             else if (variants?.length && !line.variantId) e.items[line.key] = 'Select a variant';
             else if (!(parseFloat(line.unitPrice) >= 0)) e.items[line.key] = 'Enter a valid price';
         });
-        if (platform !== 'SHOWROOM' && !phone.trim()) e.phone = 'Phone is required for remote orders';
+        if (!phone.trim() && !(platform === 'SHOWROOM' && phoneRefused)) e.phone = platform === 'SHOWROOM' ? "Enter the customer's number, or tick 'Would not give a number'" : 'Phone is required for remote orders';
         else if (phone.trim() && !/^\+?[\d\s-]{7,16}$/.test(phone.trim())) e.phone = 'Invalid phone number';
         if (isPaid && !method) e.method = 'Select a payment method';
         return e;
-    }, [active, variantsMap, platform, phone, isPaid, method]);
+    }, [active, variantsMap, platform, phone, phoneRefused, isPaid, method]);
 
     const handlePhoneBlur = async () => {
         const p = phone.replace(/[\s-]/g, '');
@@ -484,6 +491,7 @@ const AddSalesPage = () => {
                 saleTime: when,
                 discount: extra,
                 deliveryCharge: delivery,
+                phoneRefused: !phone.trim() && phoneRefused ? true : undefined,
                 customerInfo: {
                     name: customerName,
                     phone: phone.trim(),
@@ -850,7 +858,7 @@ const AddSalesPage = () => {
                         <section className="rounded-xl border bg-white p-3 shadow-2xs">
                             <h2 className="mb-2 text-sm font-bold text-gray-800">Customer</h2>
                             <div className="grid grid-cols-2 gap-2">
-                                <Field label={platform === 'SHOWROOM' ? 'Phone' : 'Phone *'} error={attempted ? errors.phone : undefined}>
+                                <Field label="Phone *" error={attempted ? errors.phone : undefined}>
                                     <Input
                                         type="tel"
                                         inputMode="tel"
@@ -871,6 +879,13 @@ const AddSalesPage = () => {
                                     />
                                 </Field>
                             </div>
+                            {platform === 'SHOWROOM' && !phone.trim() && (
+                                <label className="mt-1.5 flex items-center gap-1.5 text-xs text-gray-600">
+                                    <input type="checkbox" checked={phoneRefused} onChange={(e) => setPhoneRefused(e.target.checked)} className="h-3.5 w-3.5" />
+                                    Would not give a number
+                                </label>
+                            )}
+                            <CustomerLookupCard phone={phone} className="mt-1.5" />
                             <Field label="Notes" className="mt-2">
                                 <Textarea
                                     value={notes}
